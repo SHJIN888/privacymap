@@ -527,10 +527,25 @@ function loadDoc() {
   if (raw) {
     try {
       const d = JSON.parse(raw);
-      if (d && d.meta && Array.isArray(d.flows)) return normalise(d);
+      if (d && d.meta && Array.isArray(d.flows)) return migrateDoc(normalise(d));
     } catch (e) {}
   }
   return presetPleos();
+}
+/* a document saved before 제3자 제공처를 회사별로 나누기 전이면, 묶여 있던 제공처를 회사별로 풀어 준다 */
+function migrateDoc(d) {
+  const lump = (d.exts || []).filter(x => x.id === 'x_third' && x.kind === 'third')[0];
+  if (!lump || (d.exts || []).some(x => String(x.id).indexOf('x_td_') === 0)) return d;
+  const fresh = presetPleos().exts.filter(x => String(x.id).indexOf('x_td_') === 0);
+  const i = d.exts.indexOf(lump);
+  d.exts.splice.apply(d.exts, [i, 1].concat(fresh.map(x => clone(x))));
+  const out = [];
+  (d.flows || []).forEach(f => {
+    if (f.dst !== 'x_third') { out.push(f); return; }
+    fresh.forEach((x, k) => { const c = clone(f); c.id = uid('f'); c.dst = x.id; if (k) c.label = f.label; out.push(c); });
+  });
+  d.flows = out;
+  return d;
 }
 function loadUi() {
   try {
