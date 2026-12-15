@@ -1,0 +1,2263 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
+<title>개인정보 흐름도</title>
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#eef1f6; --sheet:#ffffff; --panel:#ffffff; --panel2:#f8fafc;
+  --ink:#0f172a; --ink2:#475569; --mute:#64748b; --faint:#94a3b8;
+  --line:#e2e8f0; --line2:#eef2f7;
+  --accent:#4f46e5; --accentSoft:#eef2ff; --accentLine:#c7d2fe;
+  --warn:#b45309;
+  --shadow:0 1px 2px rgba(15,23,42,.05), 0 14px 40px rgba(15,23,42,.09);
+}
+body[data-theme="dark"]{
+  --bg:#070b14; --sheet:#0f172a; --panel:#0d1524; --panel2:#131c2e;
+  --ink:#e6ebf3; --ink2:#b6c2d4; --mute:#8a9ab0; --faint:#64748b;
+  --line:#22304a; --line2:#1a2438;
+  --accent:#a5a3ff; --accentSoft:#1b2046; --accentLine:#3a3580;
+  --warn:#f0a35e;
+  --shadow:0 1px 2px rgba(0,0,0,.5), 0 16px 44px rgba(0,0,0,.5);
+}
+html,body{margin:0;padding:0;height:100%}
+body{
+  font-family:Pretendard,"Noto Sans KR","Noto Sans CJK KR",system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  background:var(--bg); color:var(--ink);
+  -webkit-text-size-adjust:100%; -webkit-font-smoothing:antialiased;
+  display:flex; flex-direction:column; height:100dvh; overflow:hidden;
+}
+button,input,select,textarea{font-family:inherit}
+/* ---------- top bar ---------- */
+.topbar{
+  flex:0 0 auto; display:flex; align-items:center; justify-content:space-between;
+  gap:12px; padding:10px 16px 10px 16px; background:var(--panel); border-bottom:1px solid var(--line);
+  padding-top:calc(10px + env(safe-area-inset-top));
+}
+.brand{display:flex; align-items:center; gap:10px; min-width:0}
+.mark{
+  width:26px;height:26px;border-radius:8px;flex:0 0 auto;
+  background:var(--accentSoft); border:1px solid var(--accentLine);
+  display:grid;place-items:center;
+}
+.mark svg{display:block}
+.brand h1{margin:0;font-size:13.5px;font-weight:700;letter-spacing:-.01em;white-space:nowrap}
+.brand p{margin:2px 0 0;font-size:9.5px;color:var(--mute);letter-spacing:.055em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tb-actions{display:flex;gap:6px;align-items:center;flex:0 0 auto}
+.iconbtn{
+  width:32px;height:32px;border-radius:9px;border:1px solid var(--line);background:transparent;
+  color:var(--ink2);font-size:13px;display:grid;place-items:center;cursor:pointer;
+}
+.iconbtn:active{background:var(--accentSoft)}
+/* ---------- tab bar (mobile) ---------- */
+.tabbar{display:none;flex:0 0 auto;gap:4px;padding:6px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
+.tab{
+  flex:1;border:1px solid transparent;background:transparent;color:var(--mute);
+  font-size:12.5px;font-weight:600;padding:8px 0;border-radius:9px;cursor:pointer;
+}
+.tab.on{background:var(--accentSoft);color:var(--accent);border-color:var(--accentLine)}
+/* ---------- layout ---------- */
+.wrap{flex:1 1 auto;min-height:0;display:flex;flex-direction:row}
+.chartPane{display:flex;flex-direction:column;min-width:0;flex:1 1 auto;background:var(--bg)}
+.editorPane{
+  order:-1;flex:0 0 366px;min-width:0;overflow-y:auto;overscroll-behavior:contain;
+  background:var(--panel);border-right:1px solid var(--line);
+  padding:2px 14px calc(64px + env(safe-area-inset-bottom));
+}
+/* ---------- toolbar ---------- */
+.toolbar{
+  flex:0 0 auto;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;
+  padding:8px 12px;border-bottom:1px solid var(--line);background:var(--panel);
+}
+.tgroup{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.tbtn{
+  height:29px;min-width:29px;padding:0 10px;border-radius:8px;border:1px solid var(--line);
+  background:transparent;color:var(--ink2);font-size:11.5px;font-weight:600;cursor:pointer;
+  white-space:nowrap;display:inline-flex;align-items:center;gap:6px;
+}
+.tbtn:active{background:var(--accentSoft)}
+.tbtn .dot{width:7px;height:7px;border-radius:50%;background:var(--faint);transition:background .15s}
+.tbtn.on{background:var(--accentSoft);color:var(--accent);border-color:var(--accentLine)}
+.tbtn.on .dot{background:var(--accent)}
+.zpct{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10.5px;color:var(--mute);min-width:38px;text-align:center}
+.sep{width:1px;height:18px;background:var(--line);margin:0 3px}
+/* ---------- canvas ---------- */
+.canvas{
+  flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;
+  padding:18px 18px calc(26px + env(safe-area-inset-bottom));
+  background:
+    radial-gradient(circle at 1px 1px, color-mix(in srgb, var(--ink) 7%, transparent) 1px, transparent 0) 0 0/20px 20px,
+    var(--bg);
+}
+.svgWrap{display:inline-block;min-width:100%;text-align:center;line-height:0}
+.svgWrap svg{
+  display:inline-block;border-radius:6px;box-shadow:var(--shadow);background:#fff;
+  user-select:none;
+}
+.hint{
+  display:none;margin:0;padding:7px 14px calc(9px + env(safe-area-inset-bottom));
+  font-size:10.5px;color:var(--mute);text-align:center;background:var(--panel);border-top:1px solid var(--line);
+}
+/* ---------- editor ---------- */
+.ehead{position:sticky;top:0;z-index:2;background:var(--panel);padding:10px 0 8px;border-bottom:1px solid var(--line);margin-bottom:2px}
+.ehead h2{margin:0;font-size:12px;font-weight:700;letter-spacing:.01em}
+.ehead p{margin:2px 0 0;font-size:10px;color:var(--mute);line-height:1.5}
+details.sec{border-bottom:1px solid var(--line2);padding:2px 0}
+details.sec>summary{
+  cursor:pointer;list-style:none;display:flex;align-items:center;gap:7px;
+  font-size:12px;font-weight:700;padding:11px 0;color:var(--ink);
+}
+details.sec>summary::-webkit-details-marker{display:none}
+details.sec>summary::before{
+  content:"";width:6px;height:6px;border-right:1.6px solid var(--faint);border-bottom:1.6px solid var(--faint);
+  transform:rotate(-45deg);transition:transform .18s;flex:0 0 auto;margin-left:2px;
+}
+details.sec[open]>summary::before{transform:rotate(45deg)}
+details.sec>summary .cnt{margin-left:auto;font-size:9.5px;font-weight:600;color:var(--faint);font-family:"JetBrains Mono",ui-monospace,monospace}
+.secBody{padding:0 0 12px}
+label.lb{display:block;font-size:9.5px;font-weight:700;letter-spacing:.05em;color:var(--mute);margin:9px 0 3px}
+label.lb:first-child{margin-top:2px}
+.f{
+  width:100%;font-size:12.5px;padding:6px 8px;border:1px solid var(--line);border-radius:8px;
+  background:var(--panel2);color:var(--ink);min-height:32px;line-height:1.35;
+}
+.f:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 2px color-mix(in srgb, var(--accent) 15%, transparent);background:var(--panel)}
+textarea.f{resize:vertical;line-height:1.55}
+select.f{appearance:none;background-image:linear-gradient(45deg,transparent 50%,var(--faint) 50%),linear-gradient(135deg,var(--faint) 50%,transparent 50%);background-position:calc(100% - 13px) 14px,calc(100% - 9px) 14px;background-size:4px 4px,4px 4px;background-repeat:no-repeat;padding-right:24px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:7px}
+.card{border:1px solid var(--line);border-radius:10px;padding:8px 9px 10px;margin:8px 0;background:var(--panel)}
+.card .hd{display:flex;align-items:center;gap:6px;margin:0 0 2px}
+.card .hd .idx{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:9px;color:var(--mute);letter-spacing:.02em}
+.card .hd .ttl{font-size:10.5px;font-weight:700;color:var(--ink2);flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.card .hd .mini{flex:0 0 auto;white-space:nowrap}
+.mini{
+  border:1px solid var(--line);background:transparent;color:var(--ink2);border-radius:7px;
+  font-size:10.5px;padding:3px 6px;cursor:pointer;line-height:1.1;
+}
+.mini:active{background:var(--accentSoft)}
+.mini.del{color:var(--warn)}
+.addbtn{
+  width:100%;margin-top:8px;border:1px dashed var(--line);background:transparent;color:var(--accent);
+  border-radius:9px;padding:8px;font-size:11.5px;font-weight:700;cursor:pointer;
+}
+.addbtn:active{background:var(--accentSoft)}
+.note{font-size:9.5px;color:var(--mute);line-height:1.5;margin:6px 0 0}
+/* ---------- toast ---------- */
+.toast{
+  position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));transform:translate(-50%,14px);
+  background:var(--ink);color:var(--panel);font-size:11.5px;font-weight:600;padding:9px 15px;border-radius:20px;
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;z-index:50;box-shadow:0 8px 22px rgba(0,0,0,.25);
+  max-width:88vw;text-align:center;
+}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+/* ---------- responsive ---------- */
+@media (max-width:1000px){
+  .tabbar{display:flex}
+  .wrap{flex-direction:column}
+  .editorPane{order:0;flex:1 1 auto;border-right:none;padding:2px 13px calc(72px + env(safe-area-inset-bottom))}
+  .chartPane{flex:1 1 auto}
+  body[data-pane="chart"] .editorPane{display:none}
+  body[data-pane="edit"] .chartPane{display:none}
+  .hint{display:block}
+  .canvas{padding:12px 10px calc(18px + env(safe-area-inset-bottom))}
+  .brand p{display:none}
+  .topbar{padding-left:12px;padding-right:12px}
+  .tbtn{height:26px;padding:0 8px;font-size:10.5px;border-radius:7px;gap:5px}
+  .zpct{font-size:9.5px;min-width:32px}
+  .toolbar{padding:6px 8px;gap:5px}
+  .tabbar{padding:4px 8px;gap:4px}
+  .tab{font-size:12px;padding:7px 0}
+  .hint{font-size:9.5px;padding:5px 12px calc(7px + env(safe-area-inset-bottom));line-height:1.45}
+}
+@media print{
+  .topbar,.toolbar,.tabbar,.editorPane,.hint,.toast{display:none!important}
+  body{display:block;height:auto;overflow:visible;background:#fff}
+  .wrap{display:block}
+  .chartPane{display:block}
+  .canvas{overflow:visible;padding:0;background:none}
+  .svgWrap svg{box-shadow:none;width:100%!important;height:auto!important}
+}
+</style>
+</head>
+<body data-pane="chart" data-theme="light">
+<header class="topbar">
+  <div class="brand">
+    <span class="mark" aria-hidden="true">
+      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#4f46e5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="7" height="6" rx="1.6"/><rect x="14" y="4" width="7" height="6" rx="1.6"/>
+        <rect x="8.5" y="14" width="7" height="6" rx="1.6"/>
+        <path d="M6.5 10v2.2h5.5M17.5 10v2.2H12M12 12.2V14"/>
+      </svg>
+    </span>
+    <div>
+      <h1>개인정보 흐름도</h1>
+      <p>PERSONAL DATA FLOW · 업무별 처리 도식</p>
+    </div>
+  </div>
+  <div class="tb-actions">
+    <button class="iconbtn" id="themeBtn" title="밝게/어둡게" aria-label="테마 바꾸기">◐</button>
+  </div>
+</header>
+<div class="tabbar" role="tablist">
+  <button class="tab on" data-pane="chart" role="tab">흐름도</button>
+  <button class="tab" data-pane="edit" role="tab">정보 입력</button>
+</div>
+<main class="wrap">
+  <section class="chartPane">
+    <div class="toolbar">
+      <div class="tgroup">
+        <button class="tbtn" data-zoom="-" aria-label="축소">−</button>
+        <span class="zpct" id="zPct">100%</span>
+        <button class="tbtn" data-zoom="+" aria-label="확대">＋</button>
+        <button class="tbtn" data-zoom="fit">화면폭</button>
+        <span class="sep"></span>
+        <button class="tbtn" id="extraBtn" aria-pressed="false"><span class="dot"></span>설명·체크포인트</button>
+      </div>
+      <div class="tgroup">
+        <button class="tbtn" data-dl="pptx">PPTX</button>
+        <button class="tbtn" data-dl="png">PNG</button>
+        <button class="tbtn" data-dl="svg">SVG</button>
+        <button class="tbtn" data-dl="pdf">PDF</button>
+        <span class="sep"></span>
+        <button class="tbtn" data-dl="json">JSON</button>
+        <button class="tbtn" data-dl="load" title="JSON 불러오기">열기</button>
+      </div>
+    </div>
+    <div class="canvas" id="canvas"><div class="svgWrap" id="svgHost"></div></div>
+    <p class="hint" id="hint">두 손가락으로 확대하거나 옆으로 밀어서 볼 수 있어요 · PPTX로 저장하면 파워포인트에서 바로 고칠 수 있습니다</p>
+  </section>
+  <aside class="editorPane" id="editor"></aside>
+</main>
+<input type="file" id="fileIn" accept="application/json,.json" hidden>
+<div class="toast" id="toast"></div>
+<script>
+(() => {
+'use strict';
+
+/* ============================================================
+   0. helpers
+   ============================================================ */
+const $ = (s, r) => (r || document).querySelector(s);
+const $$ = (s, r) => Array.prototype.slice.call((r || document).querySelectorAll(s));
+const E = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = p => (p || 'i') + Math.random().toString(36).slice(2, 9);
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const clone = o => JSON.parse(JSON.stringify(o));
+const LS = {
+  get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+  set(k, v) { try { localStorage.setItem(k, v); } catch (e) {} }
+};
+function debounce(fn, ms) {
+  let t = 0;
+  return function () { const a = arguments, c = this; clearTimeout(t); t = setTimeout(() => fn.apply(c, a), ms); };
+}
+let toastT = 0;
+function toast(msg) {
+  const el = $('#toast'); if (!el) return;
+  el.textContent = msg; el.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove('on'), 2100);
+}
+function download(name, blob) {
+  const a = document.createElement('a');
+  const url = URL.createObjectURL(blob);
+  a.href = url; a.download = name; a.rel = 'noopener';
+  document.body.appendChild(a); a.click();
+  setTimeout(() => { URL.revokeObjectURL(url); a.remove(); }, 4000);
+}
+
+/* ============================================================
+   1. text measurement + wrapping
+   ============================================================ */
+const FONT_STACK = 'Pretendard, "Noto Sans KR", "Noto Sans CJK KR", "Apple SD Gothic Neo", "Malgun Gothic", system-ui, sans-serif';
+const MONO_STACK = '"JetBrains Mono", ui-monospace, "SF Mono", monospace';
+const _mc = document.createElement('canvas').getContext('2d');
+const fontSpec = (size, weight, mono) => `${weight || 400} ${size}px ${mono ? MONO_STACK : FONT_STACK}`;
+function measure(s, size, weight, mono) {
+  _mc.font = fontSpec(size, weight, mono);
+  return _mc.measureText(s).width;
+}
+/* breaks on spaces when a line is long enough, otherwise on characters */
+function wrapText(str, maxW, size, weight, mono, maxLines) {
+  const s = String(str == null ? '' : str).replace(/\s+/g, ' ').trim();
+  if (!s) return [];
+  const lim = maxLines || 20;
+  const out = [];
+  let line = '';
+  const chars = Array.from(s);
+  for (let i = 0; i < chars.length; i++) {
+    const ch = chars[i];
+    const test = line + ch;
+    if (measure(test, size, weight, mono) > maxW && line) {
+      const sp = line.lastIndexOf(' ');
+      if (sp > 0 && sp > line.length * 0.55) {
+        out.push(line.slice(0, sp).trim());
+        line = line.slice(sp + 1) + ch;
+      } else {
+        out.push(line.trim());
+        line = (ch === ' ' ? '' : ch);
+      }
+      if (out.length === lim) {
+        out[lim - 1] = out[lim - 1].replace(/.{1}$/, '') + '…';
+        return out;
+      }
+    } else {
+      line = test;
+    }
+  }
+  if (line.trim()) out.push(line.trim());
+  return out.slice(0, lim);
+}
+function wrapMulti(s, width, size, weight, mono, maxLines) {
+  const parts = String(s == null ? '' : s).split('\n');
+  let out = [];
+  parts.forEach(part => {
+    const rest = maxLines ? maxLines - out.length : 20;
+    if (rest <= 0) return;
+    out = out.concat(wrapText(part, width, size, weight, mono, rest));
+  });
+  return out;
+}
+function splitItems(s) {
+  return String(s || '').split(/[,;\n]/).map(x => x.trim()).filter(Boolean);
+}
+
+/* ============================================================
+   2. content model + presets
+   ============================================================ */
+const MODE = {
+  online:    { ko: '온라인',       en: 'Online',         dash: null,        key: 'online' },
+  offline:   { ko: '위탁·오프라인', en: 'Outsourced',     dash: '5 4',       key: 'offline' },
+  encrypted: { ko: '암호화 전송',   en: 'Encrypted',      dash: null,        key: 'encrypted' },
+  cross:     { ko: '국외이전',      en: 'Cross-border',   dash: '8 3 2 3',   key: 'cross' }
+};
+const KINDS = {
+  trust:   { ko: '위탁',       en: 'Outsourced' },
+  retrust: { ko: '재위탁',     en: 'Re-trusted' },
+  third:   { ko: '제3자 제공', en: '3rd party' },
+  cross:   { ko: '국외이전',   en: 'Cross-border' }
+};
+
+function presetPleos() {
+  return {
+    meta: {
+      service: 'Pleos Account', enName: 'Pleos Account', version: 'v1.8', date: '2026-12-01',
+      org: '현대오토에버', dept: '개인정보보호팀', en: false
+    },
+    actors: [
+      { id: 'a_member',  kind: 'subject', name: '이용자 (회원)',        en: 'Member' },
+      { id: 'a_legacy',  kind: 'subject', name: '기존 현대차·기아 회원', en: 'Existing HMC/Kia member' },
+      { id: 'a_browser', kind: 'subject', name: '이용자 (브라우저·앱)',  en: 'Visitor (web/app)' },
+      { id: 'a_guard',   kind: 'subject', name: '법정대리인',            en: 'Legal guardian' },
+      { id: 'a_ops',     kind: 'staff',   name: '계정 운영담당자',       en: 'Account operations' },
+      { id: 'a_cs',      kind: 'staff',   name: '고객센터 담당자',      en: 'Customer center' }
+    ],
+    dbs: [
+      { id: 'd_pleos', name: 'Pleos 통합계정 DB', en: 'Pleos account DB', retention: '탈퇴 시까지 · CI 최대 72시간', note: '암호화 저장 · 접근통제' },
+      { id: 'd_legal', name: '법정 분리보관 DB',  en: 'Segregated DB',    retention: '전자상거래 3년 · 통신비밀 6개월', note: '별도 분리 · 만료 즉시 파기' }
+    ],
+    exts: [
+      { id: 'x_hk',    kind: 'trust',   country: 'KR',     basis: '§26①',      name: '현대자동차㈜ · 기아㈜', en: 'Hyundai · Kia', sub: '본인인증·계정 운영' },
+      { id: 'x_nice',  kind: 'retrust', country: 'KR',     basis: '§26⑥',      name: '나이스평가정보 · KCB', en: 'NICE · KCB', sub: '현대차·기아 경유', parent: 'x_hk', stage: 1 },
+      { id: 'x_aws',   kind: 'cross',   country: 'US · DE', basis: '§28의8①3', name: 'Amazon Web Services Inc.', en: 'AWS Inc.', sub: '인프라 운영 · 데이터 보관' },
+      { id: 'x_nhn',   kind: 'retrust', country: 'KR',     basis: '§26⑥',      name: 'NHN Cloud', en: 'NHN Cloud', sub: '알림톡 · SMS 발송 재위탁', parent: 'x_hk', stage: 2 },
+      { id: 'x_hyo',   kind: 'trust',   country: 'KR',     basis: '§26①',      name: '효성ITX', en: 'Hyosung ITX', sub: '문의 · 상담 · 분쟁 처리 위탁' },
+      { id: 'x_third', kind: 'third',   country: 'KR',     basis: '§17①1',     name: '현대차 · 기아 · 포티투닷 · 현대엔지니어링', en: 'Hyundai · Kia · 42dot · HEC', sub: '개별 서비스 연동' }
+    ],
+    sets: [
+      { id: 's1', title: '회원가입·로그인', en: 'Sign-up · sign-in',
+        required: '이메일, 비밀번호, 휴대전화번호', optional: '간편비밀번호(6자리)' },
+      { id: 's2', title: '기존 계정 전환', en: 'Account migration',
+        required: '계정 식별번호, 이름, 생년월일, 성별, 내외국인, CI, 이메일, 휴대전화번호, 서비스 이용기록', optional: '비밀번호' },
+      { id: 's3', title: '본인인증·법정대리인', en: 'Identity verification',
+        required: '이름, 생년월일, 성별, 내외국인, 휴대전화번호, 통신사, CI, 카드사정보', optional: '법정대리인 정보(14세 미만)' },
+      { id: 's4', title: '접속정보 자동수집', en: 'Automatic collection',
+        required: '접속 IP, 접속국가, 가입국가, 접속일시, 쿠키', optional: '기기·브라우저 정보' },
+      { id: 's5', title: '문의·상담 기록', en: 'Support records',
+        required: '문의 내용, 이름, 연락처, 처리 이력', optional: '첨부파일' }
+    ],
+    flows: [
+      { id: 'f1', stage: 1, src: 'a_member',  module: '회원가입 · 로그인',        label: '가입 · 로그인 입력',        mode: 'encrypted', set: 1, tags: '',  dst: 'd_pleos' },
+      { id: 'f2', stage: 1, src: 'a_legacy',  module: '통합계정 전환처리',        label: '전환 동의 · 데이터 이전',    mode: 'encrypted', set: 2, tags: '',  dst: 'd_pleos' },
+      { id: 'f3', stage: 1, src: 'a_browser', module: '접속국가 · 로그 자동수집', label: '접속 시 자동 수집',          mode: 'online',    set: 4, tags: 'F', dst: 'd_pleos' },
+      { id: 'f4', stage: 1, src: 'a_member',  module: '본인인증 · 법정대리인 확인', label: '휴대폰·카드 인증 → CI 회신', mode: 'encrypted', set: 3, tags: 'A', dst: 'x_hk' },
+      { id: 'f8', stage: 2, src: 'a_cs',      module: '문의 · 분쟁 처리',          label: '상담 · 분쟁 기록',          mode: 'offline',   set: 5, tags: '',  dst: 'd_legal' },
+      { id: 'f9', stage: 2, src: 'd_legal',   module: '문의 · 분쟁 처리 위탁',     label: '상담 · 분쟁 대응 위탁',      mode: 'offline',   set: 5, tags: 'D', dst: 'x_hyo' },
+      { id: 'f5', stage: 2, src: 'd_pleos',   module: '인프라 운영 · 데이터 보관', label: '국외이전 · 암호화 전송',     mode: 'cross',     set: 2, tags: 'C', dst: 'x_aws' },
+      { id: 'f6', stage: 2, src: 'd_pleos',   module: '알림톡 · SMS 발송 위탁',     label: '위탁 발송 · 재위탁',          mode: 'offline',   set: 1, tags: 'D', dst: 'x_hk' },
+      { id: 'f7', stage: 2, src: 'd_pleos',   module: '개별 서비스 연동',          label: '제3자 제공 · 동의',         mode: 'online',    set: 2, tags: 'B', dst: 'x_third' }
+    ],
+    destroy: {
+      criteria: [
+        { id: 'c1', title: '탈퇴 시 즉시 파기', sub: 'CI는 부정이용 방지 목적 최대 72시간 내 삭제', db: 'd_pleos', tags: 'E' },
+        { id: 'c2', title: '법정 보관기간 만료 후 파기', sub: '전자상거래 3년 · 통신비밀 6개월 경과 시', db: 'd_legal', tags: '' }
+      ],
+      method: '전자적 파일 재생 불가 파기 · 종이 문서 분쇄 · 소각 · 파기대장 기록 (연 1회 점검)'
+    },
+    notes: [
+      '이용자는 웹·앱에서 이메일·비밀번호로 가입·로그인하며, 입력값은 암호화되어 Pleos 통합계정 DB에 저장된다.',
+      '기존 현대차·기아 회원은 전환에 동의한 경우에만 계정 식별정보·CI·이용기록이 통합계정으로 이전된다.',
+      '본인인증은 현대차·기아 위탁을 거쳐 나이스평가정보·KCB 재위탁으로 수행되고, 결과값(CI)만 통합계정에 보관된다.',
+      '접속국가·가입국가는 접속 시 자동 수집되어 리전(KR/US/DE) 분기와 부정이용 방지에 사용된다.',
+      '고객센터 상담은 효성ITX에 위탁되어 있으며, 상담·분쟁 기록은 법정 분리보관 DB에 기록되고 전자상거래 3년·통신비밀 6개월 경과 후 파기된다.',
+      '알림톡·SMS 발송은 현대차·기아 공동 재위탁으로 NHN Cloud가 수행하며, 발송에 필요한 연락처·이름만 전달된다.',      '개별 서비스 연동은 별도 동의를 받은 경우에만 제3자 제공으로 이루어지며, 동의 철회 시 즉시 중단된다.'
+    ],
+    risks: [
+      { tag: 'A', text: '본인인증 위탁 구간의 재위탁(나이스·KCB) 동의·공개가 처리방침에 함께 표시되어야 함 (§26⑥)' },
+      { tag: 'B', text: '개별 서비스 연동은 제3자 제공 동의를 항목별로 구분해 받아야 하며, 미동의 시 서비스 이용이 제한되지 않도록 설계 (§17①1)' },
+      { tag: 'C', text: 'AWS US·DE 국외이전 — 이전받는 자·국가·시기·방법·항목·목적·보유기간을 처리방침에 기재하고 계약이행 근거를 유지 (§28의8①3)' },
+      { tag: 'D', text: '수탁·재위탁사(NHN Cloud 공동 재위탁·효성ITX 상담 위탁) 사실을 처리방침에 공개하고, 접근권한 최소화·교육과 계약 종료 시 파기 확인 필요 (§26①·§26⑥)' },
+      { tag: 'E', text: 'CI 72시간 내 삭제와 파기대장 기록·연 1회 파기 점검으로 파기 이행을 입증 (§21)' },
+      { tag: 'F', text: '접속기록 위·변조 방지 및 최소 1년 보관, 국외 리전 로그의 국내 이전 경로 확인 (안전성 확보조치 기준 §8)' }
+    ]
+  };
+}
+
+function presetKr() {
+  return {
+    meta: { service: '국내 일반 서비스', enName: 'Domestic service', version: 'v1.0', date: new Date().toISOString().slice(0, 10), org: '', dept: '', en: false },
+    actors: [
+      { id: 'a_u', kind: 'subject', name: '이용자 (회원)', en: 'Member' },
+      { id: 'a_cs', kind: 'staff', name: '고객센터 담당자', en: 'Customer center' },
+      { id: 'a_op', kind: 'staff', name: '서비스 운영담당자', en: 'Service operations' }
+    ],
+    dbs: [
+      { id: 'd_mem', name: '회원 DB', en: 'Member DB', retention: '탈퇴 시까지', note: '암호화 저장 · 접근통제' },
+      { id: 'd_ord', name: '주문·결제 DB', en: 'Order DB', retention: '5년 (전자상거래법)', note: '결제정보 분리 보관' }
+    ],
+    exts: [
+      { id: 'x_cloud', kind: 'trust', country: 'KR', basis: '§26①', name: '클라우드 수탁사 (국내 리전)', en: 'Cloud (KR)', sub: '인프라 운영' },
+      { id: 'x_sms', kind: 'retrust', country: 'KR', basis: '§26⑥', name: '알림 발송 수탁사', en: 'Notification', sub: '알림톡 · SMS' },
+      { id: 'x_dlv', kind: 'third', country: 'KR', basis: '§17①1', name: '배송 · 제휴사', en: 'Delivery partner', sub: '배송 목적 제공' }
+    ],
+    sets: [
+      { id: 's1', title: '회원가입', en: 'Sign-up', required: '이메일, 비밀번호, 휴대전화번호', optional: '주소' },
+      { id: 's2', title: '주문·결제', en: 'Order & payment', required: '이름, 주소, 휴대전화번호, 결제수단 정보', optional: '' },
+      { id: 's3', title: '문의·상담', en: 'Inquiry', required: '문의 내용, 이메일, 휴대전화번호', optional: '' }
+    ],
+    flows: [
+      { id: 'f1', stage: 1, src: 'a_u', module: '웹·앱 회원가입', label: '가입 정보 입력', mode: 'encrypted', set: 1, tags: '', dst: 'd_mem' },
+      { id: 'f2', stage: 1, src: 'a_u', module: '주문 · 결제', label: '주문·결제 정보', mode: 'encrypted', set: 2, tags: '', dst: 'd_ord' },
+      { id: 'f3', stage: 1, src: 'a_u', module: '고객센터 · 1:1 문의', label: '문의 접수', mode: 'online', set: 3, tags: '', dst: 'd_mem' },
+      { id: 'f4', stage: 2, src: 'd_mem', module: '인프라 운영', label: '위탁 운영', mode: 'offline', set: 1, tags: '', dst: 'x_cloud' },
+      { id: 'f5', stage: 2, src: 'd_mem', module: '알림 발송', label: '알림톡·SMS', mode: 'offline', set: 1, tags: '', dst: 'x_sms' },
+      { id: 'f6', stage: 2, src: 'd_ord', module: '배송 처리', label: '배송 정보 제공', mode: 'online', set: 2, tags: '', dst: 'x_dlv' }
+    ],
+    destroy: {
+      criteria: [
+        { id: 'c1', title: '탈퇴 시 즉시 파기', sub: '회원정보·접속기록 재생 불가 파기', db: 'd_mem' },
+        { id: 'c2', title: '법정 보존기간 만료 후 파기', sub: '주문·결제 기록 5년 경과 시', db: 'd_ord' }
+      ],
+      method: '전자적 파일 재생 불가 파기 · 종이 문서 분쇄 · 파기대장 기록'
+    },
+    notes: [
+      '이용자는 웹·앱에서 회원가입 후 주문·결제를 진행하며, 입력값은 암호화되어 각 DB에 저장된다.',
+      '배송 목적의 개인정보는 수령인에게 필요한 항목만 제공되고 배송 완료 시 파기된다.'
+    ],
+    risks: [
+      { tag: 'A', text: '수집 항목 중 선택 항목 미동의 시 서비스 이용 제한이 없도록 분리 동의 (§15①1)' },
+      { tag: 'B', text: '수탁사 접근권한 최소화 및 위탁계약서 내 재위탁 제한 조항 확인 (§26)' }
+    ]
+  };
+}
+
+function presetBlank() {
+  return {
+    meta: { service: '새 업무', enName: 'New process', version: 'v0.1', date: new Date().toISOString().slice(0, 10), org: '', dept: '', en: false },
+    actors: [
+      { id: 'a_u', kind: 'subject', name: '정보주체', en: 'Data subject' },
+      { id: 'a_s', kind: 'staff', name: '업무 담당자', en: 'Staff' }
+    ],
+    dbs: [{ id: 'd1', name: '업무 DB', en: 'Process DB', retention: '', note: '' }],
+    exts: [{ id: 'x1', kind: 'trust', country: 'KR', basis: '§26①', name: '수탁사', en: 'Processor', sub: '' }],
+    sets: [{ id: 's1', title: '수집 항목', en: 'Items', required: '이름, 연락처', optional: '' }],
+    flows: [
+      { id: 'f1', stage: 1, src: 'a_u', module: '신청 · 접수', label: '신청서 제출', mode: 'online', set: 1, tags: '', dst: 'd1' },
+      { id: 'f2', stage: 2, src: 'd1', module: '업무 처리', label: '위탁 처리', mode: 'offline', set: 1, tags: '', dst: 'x1' }
+    ],
+    destroy: {
+      criteria: [{ id: 'c1', title: '목적 달성 시 즉시 파기', sub: '보유기간 경과 또는 동의 철회 시', db: 'd1' }],
+      method: '재생 불가 파기'
+    },
+    notes: ['정보주체가 신청서를 제출하면 담당자가 접수·처리하고, 처리 결과를 정보주체에게 안내한다.'],
+    risks: [{ tag: 'A', text: '수집 근거와 보유기간이 처리방침에 기재되어 있는지 확인 (§15, §21)' }]
+  };
+}
+const PRESETS = { pleos: presetPleos, kr: presetKr, blank: presetBlank };
+
+function normalise(d) {
+  const base = presetBlank();
+  const out = Object.assign({}, base, d || {});
+  out.meta = Object.assign({}, base.meta, d && d.meta);
+  out.destroy = Object.assign({}, base.destroy, d && d.destroy);
+  out.destroy.criteria = (d && d.destroy && d.destroy.criteria) || base.destroy.criteria;
+  ['actors', 'dbs', 'exts', 'sets', 'flows', 'notes', 'risks'].forEach(k => {
+    if (!Array.isArray(out[k])) out[k] = base[k];
+  });
+  out.flows.forEach(f => { f.stage = Number(f.stage) || 1; });
+  return out;
+}
+
+/* ============================================================
+   3. document state
+   ============================================================ */
+let doc = null;
+let ui = { scale: 1, fit: true, theme: 'light', pane: 'chart', extras: false };
+
+function loadDoc() {
+  const raw = LS.get('pf.v3.doc');   /* v2 documents are not read: this page has its own schema + presets */
+  if (raw) {
+    try {
+      const d = JSON.parse(raw);
+      if (d && d.meta && Array.isArray(d.flows)) return normalise(d);
+    } catch (e) {}
+  }
+  return presetPleos();
+}
+function loadUi() {
+  try {
+    const u = JSON.parse(LS.get('pf.v3.ui') || LS.get('pf.v2.ui') || '{}');
+    if (u && u.theme) ui.theme = u.theme;
+    if (u && typeof u.extras === 'boolean') ui.extras = u.extras;
+  } catch (e) {}
+}
+const saveDoc = debounce(() => LS.set('pf.v3.doc', JSON.stringify(doc)), 420);
+const saveUi = debounce(() => LS.set('pf.v3.ui', JSON.stringify({ theme: ui.theme, extras: ui.extras })), 300);
+
+/* ============================================================
+   4. labels
+   ============================================================ */
+const L = {
+  ko: {
+    eyebrow: 'PERSONAL DATA FLOW · 개인정보 처리 흐름도',
+    titleSuffix: '개인정보 처리 흐름도',
+    stamp: 'KISA 표준 도식 기반',
+    colA: '정보주체 · 취급자', colC: 'DB · 저장소', colD: '외부 연계 · 제공', colE: '처리 개인정보',
+    b1: '수집', b2: '보유 · 이용 · 제공', b3: '파기',
+    b1e: 'COLLECT', b2e: 'STORE · USE · DISCLOSE', b3e: 'DESTROY',
+    required: '필수', optional: '선택', method: '파기 방법', target: '대상',
+    subject: '정보주체·취급자', staff: '개인정보취급자', db: 'DB', ext: '외부 연계',
+    online: '온라인', offline: '위탁·오프라인', encrypted: '암호화 전송', cross: '국외이전',
+    legendNum: '처리 개인정보 번호',
+    sumEyebrow: 'SUMMARY · 업무흐름과 법적 체크포인트',
+    sumTitle: '주요 업무흐름 & 법적 체크포인트',
+    sumNotes: '주요 업무흐름', sumRisks: '우려사항 · 체크포인트',
+    sumNoteCap: '업무별 처리 절차', sumRiskCap: '법적 검토 포인트',
+    empty: '편집에서 내용을 입력하세요.', emptyFlow: '이 단계에 흐름을 추가하세요.'
+  },
+  en: {
+    eyebrow: 'PERSONAL DATA FLOW — DETAILED',
+    titleSuffix: 'Personal Data Flow',
+    stamp: 'KISA FORMAT',
+    colA: 'DATA SUBJECT · PROCESSOR', colC: 'DATABASE', colD: 'EXTERNAL · TRANSFER', colE: 'PERSONAL DATA',
+    b1: 'Collect', b2: 'Store · Use · Provide', b3: 'Destroy',
+    b1e: 'COLLECT', b2e: 'STORE · USE · DISCLOSE', b3e: 'DESTROY',
+    required: 'Required', optional: 'Optional', method: 'Disposal method', target: 'From',
+    subject: 'Data subject', staff: 'Processor', db: 'Database', ext: 'External',
+    online: 'Online', offline: 'Outsourced', encrypted: 'Encrypted', cross: 'Cross-border',
+    legendNum: 'Data set',
+    sumEyebrow: 'SUMMARY — WORKFLOW & CHECKPOINTS',
+    sumTitle: 'Workflow notes & legal checkpoints',
+    sumNotes: 'WORKFLOW NOTES', sumRisks: 'CONCERNS / CHECKPOINTS',
+    sumNoteCap: 'Step by step', sumRiskCap: 'Legal review points',
+    empty: 'Add content in the editor.', emptyFlow: 'Add a flow in this stage.'
+  }
+};
+const lang = () => (doc && doc.meta && doc.meta.en ? 'en' : 'ko');
+const T = () => L[lang()];
+const label = (o) => (lang() === 'en' && o && o.en) ? o.en : (o && o.name) || '';
+const setLabel = (s) => (lang() === 'en' && s && s.en) ? s.en : (s && s.title) || '';
+const modeLabel = (m) => (MODE[m] || MODE.online)[lang()] || (MODE[m] || MODE.online).ko;
+const kindLabel = (k) => (KINDS[k] || KINDS.trust)[lang()] || (KINDS[k] || KINDS.trust).ko;
+
+/* ============================================================
+   5. palette
+   ============================================================ */
+const P = {
+  light: {
+    paper: '#ffffff', lane: '#f8fafc', ink: '#0f172a', ink2: '#475569', mute: '#64748b', faint: '#94a3b8',
+    hair: '#e2e8f0', hair2: '#eef2f7', sep: '#cbd5e1',
+    card: '#ffffff', cardLine: '#e2e8f0',
+    sl: '#64748b', slTint: '#f1f5f9',
+    ind: '#4f46e5', indTint: '#eef2ff', indLine: '#c7d2fe',
+    teal: '#0d9488', tealTint: '#f0fdfa', tealLine: '#99f6e4',
+    sky: '#0284c7', skyTint: '#f0f9ff', skyLine: '#bae6fd',
+    vio: '#7c3aed', vioTint: '#f5f3ff', vioLine: '#ddd6fe',
+    amb: '#b45309', ambTint: '#fffbeb', ambLine: '#fde68a',
+    badge: '#4f46e5', badgeInk: '#ffffff',
+    arw: '#94a3b8', arwEnc: '#4f46e5', arwCross: '#7c3aed',
+    tick: '#cbd5e1'
+  },
+  dark: {
+    paper: '#0f172a', lane: '#131c2e', ink: '#e6ebf3', ink2: '#b6c2d4', mute: '#8a9ab0', faint: '#64748b',
+    hair: '#243044', hair2: '#1a2438', sep: '#334155',
+    card: '#131c2e', cardLine: '#26344b',
+    sl: '#9aa8bb', slTint: '#1b2536',
+    ind: '#a5a3ff', indTint: '#1b2046', indLine: '#3a3580',
+    teal: '#2dd4bf', tealTint: '#0c2b28', tealLine: '#155e56',
+    sky: '#38bdf8', skyTint: '#0a2537', skyLine: '#124d6b',
+    vio: '#c4b5fd', vioTint: '#221a44', vioLine: '#443173',
+    amb: '#f0a35e', ambTint: '#2a1f10', ambLine: '#5c3f16',
+    badge: '#6366f1', badgeInk: '#ffffff',
+    arw: '#64748b', arwEnc: '#a5a3ff', arwCross: '#c4b5fd',
+    tick: '#334155'
+  }
+};
+const pal = (force) => P[(force || ui.theme) === 'dark' ? 'dark' : 'light'];
+const modeColor = (m, p) => m === 'encrypted' ? p.arwEnc : m === 'cross' ? p.arwCross : p.arw;
+
+/* ============================================================
+   6. line icons (24 × 24 grid, shared by SVG and PPTX)
+   ============================================================ */
+const ICONS = {
+  person: [
+    ['circle', 12, 8.3, 3.4],
+    ['path', [['M', 4.9, 20.4], ['C', 4.9, 16.4, 8.1, 14, 12, 14], ['C', 15.9, 14, 19.1, 16.4, 19.1, 20.4]]]
+  ],
+  device: [
+    ['rect', 2.6, 4.2, 18.8, 12.6, 2.2],
+    ['path', [['M', 8.6, 20.3], ['L', 15.4, 20.3]]],
+    ['path', [['M', 12, 16.8], ['L', 12, 20.3]]]
+  ],
+  system: [
+    ['rect', 3.2, 3.6, 17.6, 6.2, 1.8],
+    ['rect', 3.2, 14.2, 17.6, 6.2, 1.8],
+    ['circle', 7.3, 6.7, 0.85],
+    ['circle', 7.3, 17.3, 0.85],
+    ['path', [['M', 10.4, 6.7], ['L', 17.4, 6.7]]],
+    ['path', [['M', 10.4, 17.3], ['L', 17.4, 17.3]]]
+  ],
+  db: [
+    ['ellipse', 12, 5.6, 6.5, 2.5],
+    ['path', [['M', 5.5, 5.6], ['L', 5.5, 18.4]]],
+    ['path', [['M', 18.5, 5.6], ['L', 18.5, 18.4]]],
+    ['path', [['M', 5.5, 18.4], ['C', 5.5, 19.8, 8.4, 20.9, 12, 20.9], ['C', 15.6, 20.9, 18.5, 19.8, 18.5, 18.4]]],
+    ['path', [['M', 5.5, 12], ['C', 5.5, 13.4, 8.4, 14.5, 12, 14.5], ['C', 15.6, 14.5, 18.5, 13.4, 18.5, 12]]]
+  ],
+  building: [
+    ['path', [['M', 4.8, 20.4], ['L', 4.8, 9.4], ['L', 12, 3.8], ['L', 19.2, 9.4], ['L', 19.2, 20.4]]],
+    ['path', [['M', 2.8, 20.4], ['L', 21.2, 20.4]]],
+    ['path', [['M', 9.7, 20.4], ['L', 9.7, 15.2], ['L', 14.3, 15.2], ['L', 14.3, 20.4]]],
+    ['path', [['M', 8.1, 10.8], ['L', 10.3, 10.8]]],
+    ['path', [['M', 13.7, 10.8], ['L', 15.9, 10.8]]]
+  ],
+  cloud: [
+    ['path', [['M', 7.3, 18.6], ['C', 4.7, 18.6, 3, 16.9, 3, 14.7], ['C', 3, 12.5, 4.8, 10.8, 7, 10.9],
+              ['C', 7.8, 7.6, 10.5, 5.5, 13.5, 6.1], ['C', 16.3, 6.7, 18.2, 9, 18.5, 11.4],
+              ['C', 20.3, 11.9, 21.4, 13.4, 21.4, 15], ['C', 21.4, 16.9, 19.9, 18.6, 17.8, 18.6], ['Z']]]
+  ],
+  globe: [
+    ['circle', 12, 12, 8.6],
+    ['ellipse', 12, 12, 4.1, 8.6],
+    ['path', [['M', 3.6, 8.9], ['L', 20.4, 8.9]]],
+    ['path', [['M', 3.6, 15.1], ['L', 20.4, 15.1]]]
+  ],
+  trash: [
+    ['path', [['M', 4.6, 6.6], ['L', 19.4, 6.6]]],
+    ['path', [['M', 9.4, 6.6], ['L', 9.4, 4.4], ['L', 14.6, 4.4], ['L', 14.6, 6.6]]],
+    ['path', [['M', 6.4, 6.6], ['L', 7.4, 20.2], ['L', 16.6, 20.2], ['L', 17.6, 6.6]]],
+    ['path', [['M', 10.4, 10.4], ['L', 10.4, 16.6]]],
+    ['path', [['M', 13.6, 10.4], ['L', 13.6, 16.6]]]
+  ],
+  check: [
+    ['path', [['M', 4.4, 12.6], ['L', 9.6, 17.8], ['L', 19.6, 6.6]]]
+  ]
+};
+function iconPathD(icon) {
+  let d = '';
+  const n = v => Math.round(v * 1000) / 1000;
+  icon.forEach(pr => {
+    if (pr[0] === 'circle') {
+      const [, cx, cy, r] = pr;
+      d += `M${n(cx - r)},${n(cy)}a${n(r)},${n(r)} 0 1,0 ${n(2 * r)},0a${n(r)},${n(r)} 0 1,0 ${n(-2 * r)},0`;
+    } else if (pr[0] === 'ellipse') {
+      const [, cx, cy, rx, ry] = pr;
+      d += `M${n(cx - rx)},${n(cy)}a${n(rx)},${n(ry)} 0 1,0 ${n(2 * rx)},0a${n(rx)},${n(ry)} 0 1,0 ${n(-2 * rx)},0`;
+    } else if (pr[0] === 'rect') {
+      const [, x, y, w, h, r] = pr;
+      const rr = Math.min(r || 0, w / 2, h / 2);
+      d += `M${n(x + rr)},${n(y)}H${n(x + w - rr)}a${n(rr)},${n(rr)} 0 0,1 ${n(rr)},${n(rr)}V${n(y + h - rr)}` +
+           `a${n(rr)},${n(rr)} 0 0,1 ${n(-rr)},${n(rr)}H${n(x + rr)}a${n(rr)},${n(rr)} 0 0,1 ${n(-rr)},${n(-rr)}V${n(y + rr)}` +
+           `a${n(rr)},${n(rr)} 0 0,1 ${n(rr)},${n(-rr)}Z`;
+    } else if (pr[0] === 'path') {
+      pr[1].forEach(seg => {
+        const c = seg[0];
+        if (c === 'M') d += `M${n(seg[1])},${n(seg[2])}`;
+        else if (c === 'L') d += `L${n(seg[1])},${n(seg[2])}`;
+        else if (c === 'C') d += `C${n(seg[1])},${n(seg[2])} ${n(seg[3])},${n(seg[4])} ${n(seg[5])},${n(seg[6])}`;
+        else if (c === 'Z') d += 'Z';
+      });
+    }
+  });
+  return d;
+}
+const pickIcon = (o, kind) => {
+  if (kind === 'actor') {
+    if (o && o.kind === 'staff') return 'person';
+    if (o && /브라우저|앱|방문|visitor|browser|web/i.test(o.name || o.en || '')) return 'device';
+    return 'person';
+  }
+  if (kind === 'db') return 'db';
+  if (kind === 'ext') {
+    if (o && o.kind === 'cross') return /cloud|aws|azure|gcp|클라우드/i.test((o.name || '') + ' ' + (o.en || '')) ? 'cloud' : 'globe';
+    return 'building';
+  }
+  if (kind === 'destroy') return 'trash';
+  return 'system';
+};
+
+/* ============================================================
+   7. display-list primitives
+   ============================================================ */
+function pushRect(a, x, y, w, h, o) {
+  a.push({ t: 'rect', x, y, w, h, rx: (o && o.rx) || 0, fill: o && o.fill, stroke: o && o.stroke, sw: o && o.sw != null ? o.sw : 1, dash: (o && o.dash) || null });
+}
+function pushOval(a, x, y, w, h, o) {
+  a.push({ t: 'oval', x, y, w, h, fill: o && o.fill, stroke: o && o.stroke, sw: o && o.sw != null ? o.sw : 1, dash: (o && o.dash) || null });
+}
+function pushLine(a, x1, y1, x2, y2, o) {
+  a.push({ t: 'line', x1, y1, x2, y2, stroke: (o && o.stroke) || '#000', sw: (o && o.sw) || 1, dash: (o && o.dash) || null });
+}
+function pushArrow(a, pts, mode, sw) {
+  a.push({ t: 'arrow', pts, mode: mode || 'online', sw: sw || 1.5 });
+}
+function pushIcon(a, x, y, size, name, color, sw) {
+  a.push({ t: 'icon', x, y, size, name, color, sw: sw || 1.5 });
+}
+function pushText(a, x, y, w, h, s, o) {
+  o = o || {};
+  const lines = Array.isArray(s) ? s : [String(s == null ? '' : s)];
+  a.push({
+    t: 'text', x, y, w, h, lines: lines.filter(l => l !== ''), size: o.size || 10.5, weight: o.weight || 400,
+    color: o.color || '#000', align: o.align || 'center', valign: o.valign || 'middle',
+    lh: o.lh || (o.size || 10.5) * 1.36, ls: o.ls || 0, mono: !!o.mono, opacity: o.opacity == null ? 1 : o.opacity
+  });
+}
+
+/* ============================================================
+   8. geometry
+   ============================================================ */
+const G = {
+  W: 1600, M: 44,
+  A: [44, 284], C: [592, 848], D: [1044, 1300], E: [1340, 1556],
+  sep: 1318,
+  hdr: 88, colh: 26, bandT: 22, padT: 8, padB: 12, gap: 10, rowMin: 50, foot: 36
+};
+
+const liveFlows = () => (doc.flows || []).filter(f => {
+  if (!f || !f.src || !f.dst) return false;
+  const srcOk = f.src[0] === 'a' ? doc.actors.some(a => a.id === f.src) : doc.dbs.some(d => d.id === f.src);
+  const dstOk = f.dst[0] === 'x' ? doc.exts.some(x => x.id === f.dst) : doc.dbs.some(d => d.id === f.dst);
+  return !!(srcOk && dstOk);
+});
+function stageRows(st) {
+  const rows = liveFlows().filter(f => Number(f.stage) === st);
+  const grp = f => (f.dst[0] === 'd' ? 0 : (f.src[0] === 'd' ? 1 : 2));
+  return rows.map((f, i) => ({ f, g: grp(f), i }))
+    .sort((a, b) => (a.g - b.g) || (a.i - b.i))
+    .map(o => o.f);
+}
+
+/* ---------- card sketches ---------- */
+function extStyle(x, p) {
+  if (x.kind === 'cross') return { fg: p.vio, tint: p.vioTint, line: p.vioLine };
+  if (x.kind === 'third') return { fg: p.sky, tint: p.skyTint, line: p.cardLine };
+  return { fg: p.teal, tint: p.tealTint, line: p.cardLine };
+}
+function tagsFor(extId, stage) {
+  const out = [];
+  (doc.flows || []).forEach(f => {
+    if (f.dst !== extId) return;
+    if (stage && Number(f.stage) !== Number(stage)) return;
+    String(f.tags || '').split(/[,\s]+/).filter(Boolean).forEach(t => { if (out.indexOf(t) < 0) out.push(t); });
+  });
+  return out;
+}
+function extSpec(x, tags, p, w) {
+  const cw = w || (G.D[1] - G.D[0]);
+  const tw = cw - 46 - 12;
+  const tagW = (tags && tags.length) ? tags.length * 20 + 6 : 0;
+  const name = wrapMulti(label(x), tw - tagW, 10.4, 600, false, 3);
+  const meta = wrapMulti([kindLabel(x.kind), x.country, x.basis].filter(Boolean).join(' · '), tw, 8.2, 500, false, 2);
+  const sub = x.sub ? wrapMulti(x.sub, tw, 8, 500, false, 2) : [];
+  const h = 9 + name.length * 13.4 + (meta.length ? 4 + meta.length * 11 : 0) + (sub.length ? 3 + sub.length * 10 : 0) + 9;
+  return { name, meta, sub, h: Math.max(G.rowMin, Math.round(h)) };
+}
+/* 재위탁 자식: 도착지로 쓰이지 않고 위탁 모체가 있는 외부 연계 */
+function isChildExt(x) {
+  if (!x || !x.parent) return false;
+  if ((doc.flows || []).some(f => f.dst === x.id)) return false;
+  return (doc.exts || []).some(o => o.id === x.parent);
+}
+function kidsOf(extId, stage, p) {
+  return (doc.exts || []).filter(x => x.parent === extId && isChildExt(x) &&
+    (!x.stage || Number(x.stage) === Number(stage)));
+}
+function kidsHeight(extId, stage, p) {
+  const ks = kidsOf(extId, stage, p);
+  if (!ks.length) return 0;
+  return ks.reduce((s, k) => s + Math.max(G.rowMin, extSpec(k, ui.extras ? tagsFor(k.id, stage) : [], p).h) + 10, 0) + 6;
+}
+function actSpec(act, p) {
+  const tw = (G.A[1] - G.A[0]) - 46 - 12;
+  const name = wrapMulti(label(act), tw, 10.4, 600, false, 3);
+  const sub = act.kind === 'staff' ? [(lang() === 'en' ? 'Processor' : '개인정보취급자')] : [];
+  const h = 9 + name.length * 13.4 + (sub.length ? 2 + 10 : 0) + 9;
+  return { name, sub, h: Math.max(G.rowMin, Math.round(h)) };
+}
+function rowNeed(f, p, stage) {
+  let h = G.rowMin;
+  const ext = (doc.exts || []).filter(x => x.id === f.dst)[0];
+  if (ext) h = Math.max(h, extSpec(ext, ui.extras ? tagsFor(ext.id, stage) : [], p).h + kidsHeight(ext.id, stage, p));
+  const act = (doc.actors || []).filter(x => x.id === f.src)[0];
+  if (act) h = Math.max(h, actSpec(act, p).h);
+  return Math.round(h);
+}
+
+/* ---------- cards ---------- */
+function iconBadge(a, x, y, size, name, fg, tint, p) {
+  pushRect(a, x, y, size, size, { rx: size * 0.27, fill: tint });
+  const is = size * 0.62;
+  pushIcon(a, x + (size - is) / 2, y + (size - is) / 2, is, name, fg, 1.55);
+}
+function numBadge(a, x, y, n, p, r) {
+  r = r || 8.5;
+  pushOval(a, x - r, y - r, r * 2, r * 2, { fill: p.badge });
+  pushText(a, x - r, y - r - 0.3, r * 2, r * 2, String(n), { size: r * 1.05, weight: 600, color: p.badgeInk });
+}
+function tagPill(a, x, y, text, p, w) {
+  const tw = w || (measure(String(text), 7.6, 600, false) + 12);
+  pushRect(a, x, y, tw, 14, { rx: 7, fill: p.ambTint, stroke: p.ambLine, sw: 0.8 });
+  pushText(a, x, y, tw, 14, String(text), { size: 7.6, weight: 600, color: p.amb });
+  return tw;
+}
+function drawTagPills(fg, rightX, y, tags, p) {
+  if (!tags || !tags.length) return;
+  let px = rightX;
+  for (let i = tags.length - 1; i >= 0; i--) {
+    const pw = measure(tags[i], 7.6, 600, false) + 11;
+    px -= pw;
+    tagPill(fg, px, y, tags[i], p, pw);
+    px -= 5;
+  }
+}
+function drawActorCard(mid, fg, x, y, w, h, act, p) {
+  pushRect(mid, x, y, w, h, { rx: 7, fill: p.card, stroke: p.cardLine, sw: 1 });
+  const staff = act.kind === 'staff';
+  iconBadge(mid, x + 12, y + h / 2 - 13, 26, pickIcon(act, 'actor'), staff ? p.sky : p.sl, staff ? p.skyTint : p.slTint, p);
+  const spec = actSpec(act, p);
+  const tw = w - 46 - 12;
+  const blockH = spec.name.length * 13.4 + (spec.sub.length ? 2 + 10 : 0);
+  let ty = y + (h - blockH) / 2;
+  pushText(fg, x + 46, ty, tw, spec.name.length * 13.4, spec.name, { size: 10.4, weight: 600, color: p.ink, align: 'left', lh: 13.4, valign: 'top' });
+  ty += spec.name.length * 13.4 + 2;
+  if (spec.sub.length && h > 52) pushText(fg, x + 46, ty, tw, 10, spec.sub[0], { size: 7.8, weight: 600, color: p.faint, align: 'left', lh: 10, valign: 'top' });
+}
+function drawDbCard(mid, fg, x, y, w, h, db, p, spread, tags) {
+  pushRect(mid, x, y, w, h, { rx: 7, fill: p.card, stroke: p.cardLine, sw: 1 });
+  const tw = w - 46 - 12 - ((tags && tags.length) ? tags.length * 20 + 4 : 0);
+  const nl = wrapMulti(label(db), tw, 11, 600, false, 3);
+  const rl = db.retention ? wrapMulti(db.retention, tw, 8.4, 500, false, 2) : [];
+  const sl = db.note ? wrapMulti(db.note, tw, 8, 500, false, 1) : [];
+  const metaH = (rl.length ? rl.length * 11 : 0) + (sl.length ? 3 + sl.length * 10.4 : 0);
+  const blockH = nl.length * 14 + (metaH ? 4 + metaH : 0);
+  if (spread && h > 104) {
+    iconBadge(mid, x + 12, y + 14, 26, 'db', p.ind, p.indTint, p);
+    pushText(fg, x + 46, y + 14, tw, nl.length * 14, nl, { size: 11, weight: 600, color: p.ink, align: 'left', lh: 14, valign: 'top' });
+    pushLine(mid, x + 1, y + 14 + nl.length * 14 + 10, x + w - 1, y + 14 + nl.length * 14 + 10, { stroke: p.hair2, sw: 1 });
+    drawTagPills(fg, x + w - 11, y + 12, tags, p);
+    let my = y + h - 14 - metaH;
+    if (rl.length) { pushText(fg, x + 46, my, tw, rl.length * 11, rl, { size: 8.4, weight: 500, color: p.ink2, align: 'left', lh: 11, valign: 'top' }); my += rl.length * 11 + 3; }
+    if (sl.length) pushText(fg, x + 46, my, tw, sl.length * 10.4, sl, { size: 8, weight: 500, color: p.mute, align: 'left', lh: 10.4, valign: 'top' });
+    return;
+  }
+  iconBadge(mid, x + 12, y + h / 2 - 13, 26, 'db', p.ind, p.indTint, p);
+  drawTagPills(fg, x + w - 11, y + 9, tags, p);
+  let ty = y + (h - blockH) / 2;
+  pushText(fg, x + 46, ty, tw, nl.length * 14, nl, { size: 11, weight: 600, color: p.ink, align: 'left', lh: 14, valign: 'top' });
+  ty += nl.length * 14 + 4;
+  if (rl.length) { pushText(fg, x + 46, ty, tw, rl.length * 11, rl, { size: 8.4, weight: 500, color: p.ink2, align: 'left', lh: 11, valign: 'top' }); ty += rl.length * 11 + 3; }
+  if (sl.length) pushText(fg, x + 46, ty, tw, sl.length * 10.4, sl, { size: 8, weight: 500, color: p.mute, align: 'left', lh: 10.4, valign: 'top' });
+}
+function drawExtCard(mid, fg, b, p, tags) {
+  const x = b.x != null ? b.x : G.D[0], w = b.w != null ? b.w : (G.D[1] - G.D[0]);
+  const y = b.y, h = b.h, st = extStyle(b.ext, p);
+  pushRect(mid, x, y, w, h, { rx: 7, fill: p.card, stroke: b.ext.kind === 'cross' ? p.vioLine : p.cardLine, sw: 1 });
+  iconBadge(mid, x + 12, y + h / 2 - 13, 26, pickIcon(b.ext, 'ext'), st.fg, st.tint, p);
+  const tw = w - 46 - 12;
+  const spec = extSpec(b.ext, tags, p, w);
+  const blockH = spec.name.length * 13.4 + (spec.meta.length ? 4 + spec.meta.length * 11 : 0) + (spec.sub.length ? 3 + spec.sub.length * 10 : 0);
+  let ty = y + Math.max(9, (h - blockH) / 2);
+  pushText(fg, x + 46, ty, tw, spec.name.length * 13.4, spec.name, { size: 10.4, weight: 600, color: p.ink, align: 'left', lh: 13.4, valign: 'top' });
+  drawTagPills(fg, x + w - 11, y + 8, tags, p);
+  ty += spec.name.length * 13.4 + 4;
+  if (spec.meta.length) {
+    pushText(fg, x + 46, ty, tw, spec.meta.length * 11, spec.meta, { size: 8.2, weight: 500, color: b.ext.kind === 'cross' ? p.vio : p.ink2, align: 'left', lh: 11, valign: 'top' });
+    ty += spec.meta.length * 11 + 3;
+  }
+  if (spec.sub.length) pushText(fg, x + 46, ty, tw, spec.sub.length * 10, spec.sub, { size: 8, weight: 500, color: p.mute, align: 'left', lh: 10, valign: 'top' });
+}
+
+/* ============================================================
+   9. flow sheet
+   ============================================================ */
+function planExt(rows, centers, hs, p, stage) {
+  const use = {};
+  rows.forEach((f, i) => { if (f.dst[0] === 'x') (use[f.dst] = use[f.dst] || []).push(i); });
+  const boxes = [];
+  (doc.exts || []).forEach(x => {
+    if (!use[x.id]) return;
+    const idx = use[x.id];
+    const tags = ui.extras ? tagsFor(x.id, stage) : [];
+    const spec = extSpec(x, tags, p);
+    const a = centers[idx[0]], z = centers[idx[idx.length - 1]];
+    const span = (z - a) + (hs[idx[0]] + hs[idx[idx.length - 1]]) / 2 - 8;
+    const kids = kidsOf(x.id, stage, p);
+    const h = kids.length ? spec.h : Math.max(spec.h, Math.min(span, spec.h + 46));
+    boxes.push({ ext: x, spec, tags, idx, h, cy: (a + z) / 2, y: 0 });
+  });
+  const roots = boxes.filter(b => b.idx.length).sort((a, b) => (a.cy - a.h / 2) - (b.cy - b.h / 2));
+  let floor = -1e9;
+  roots.forEach(b => {
+    b.y = Math.max(b.cy - b.h / 2, floor);
+    let bottom = b.y + b.h;
+    kidsOf(b.ext.id, stage, p).forEach(k => {
+      const tags = ui.extras ? tagsFor(k.id, stage) : [];
+      const spec = extSpec(k, tags, p);
+      boxes.push({ ext: k, spec, tags, idx: [], h: spec.h, below: b.ext.id, y: bottom + 16 });
+      bottom = bottom + 16 + spec.h;
+    });
+    floor = bottom + 10;
+  });
+  return boxes.filter(b => b.y != null);
+}
+
+function drawStage(stage, y0, rows, o) {
+  const { p, Lx, bg, mid, fg } = o;
+  const n = rows.length;
+  const hs = rows.map(f => rowNeed(f, p, stage));
+  const centers = [];
+  let yy2 = y0 + G.bandT + G.padT;
+  rows.forEach((f, i) => { centers.push(yy2 + hs[i] / 2); yy2 += hs[i] + G.gap; });
+  const rowsBottom = n ? (yy2 - G.gap) : (y0 + G.bandT + G.padT + 34);
+
+  const extBoxes = n ? planExt(rows, centers, hs, p, stage) : [];
+  const extBottom = extBoxes.reduce((m, b) => Math.max(m, b.y + b.h), rowsBottom);
+  const bandBottom = Math.max(rowsBottom, extBottom) + G.padB;
+  const bandH = bandBottom - y0;
+
+  pushRect(bg, 0, y0, G.sep, bandH, { fill: p.lane });
+  const lbl = stage === 1 ? Lx.b1 : Lx.b2;
+  const enl = stage === 1 ? Lx.b1e : Lx.b2e;
+  pushOval(bg, G.M, y0 + 9, 6, 6, { fill: p.ind });
+  pushText(fg, G.M + 14, y0 + 2, 240, 18, lbl, { size: 10.5, weight: 600, color: p.ink, align: 'left', lh: 14 });
+  pushText(fg, G.M + 14 + measure(lbl, 10.5, 600, false) + 9, y0 + 3, 300, 17, enl, { size: 8, weight: 600, color: p.faint, align: 'left', ls: 1.1, lh: 14 });
+  pushLine(bg, 0, y0 + G.bandT, G.sep, y0 + G.bandT, { stroke: p.hair, sw: 1 });
+
+  if (!n) {
+    pushText(fg, G.M, y0 + G.bandT + 8, 500, 24, Lx.emptyFlow, { size: 9.5, weight: 500, color: p.faint, align: 'left' });
+    return bandBottom;
+  }
+
+  /* --- actor cards --- */
+  const startX = [];
+  for (let i = 0; i < n; i++) startX[i] = G.A[1];
+  const groups = [];
+  for (let i = 0; i < n; i++) {
+    const f = rows[i];
+    if (f.src[0] !== 'a') continue;
+    let j = i;
+    while (j + 1 < n && rows[j + 1].src === f.src) j++;
+    groups.push({ from: i, to: j, id: f.src });
+    i = j;
+  }
+  groups.forEach(g => {
+    const act = (doc.actors || []).filter(a => a.id === g.id)[0];
+    if (!act) return;
+    const top = centers[g.from] - hs[g.from] / 2 + 4;
+    const bot = centers[g.to] + hs[g.to] / 2 - 4;
+    let h = bot - top, y = top;
+    const nat = actSpec(act, p).h;
+    if (g.from === g.to) {
+      h = nat; y = centers[g.from] - h / 2;
+    } else if (h > 104) {
+      const cy = (top + bot) / 2;
+      h = 96; y = cy - h / 2;
+      const sx = G.A[1] + 14;
+      pushLine(mid, G.A[1], cy, sx, cy, { stroke: p.tick, sw: 1 });
+      pushLine(mid, sx, centers[g.from], sx, centers[g.to], { stroke: p.tick, sw: 1 });
+      for (let k = g.from; k <= g.to; k++) {
+        if (centers[k] < y - 2 || centers[k] > y + h + 2) startX[k] = sx;
+      }
+    }
+    drawActorCard(mid, fg, G.A[0], y, G.A[1] - G.A[0], h, act, p);
+  });
+
+  /* --- db cards --- */
+  const dbUse = {};
+  rows.forEach((f, i) => {
+    [f.src, f.dst].forEach(id => {
+      if (id[0] !== 'd') return;
+      const r = dbUse[id] || (dbUse[id] = { min: 1e9, max: -1e9 });
+      r.min = Math.min(r.min, i); r.max = Math.max(r.max, i);
+    });
+  });
+  Object.keys(dbUse).forEach(id => {
+    const r = dbUse[id];
+    const db = (doc.dbs || []).filter(d => d.id === id)[0];
+    if (!db) return;
+    const spanTop = centers[r.min], spanBot = centers[r.max];
+    const needH = Math.max(56, Math.min(104,
+      24 + wrapMulti(label(db), G.C[1] - G.C[0] - 58, 11, 700, false, 3).length * 14 +
+      (db.retention ? 4 + wrapMulti(db.retention, G.C[1] - G.C[0] - 58, 8.4, 500, false, 2).length * 11 : 0) +
+      (db.note ? 3 + 10.4 : 0)));
+    const hh = Math.max(needH, spanBot - spanTop + 26);
+    const top = (spanTop + spanBot) / 2 - hh / 2, bot = top + hh;
+    const enters = rows.some((f, i) => f.dst === id && (centers[i] < top - 2 || centers[i] > bot + 2));
+    const leaves = rows.some((f, i) => f.src === id && (centers[i] < top - 2 || centers[i] > bot + 2));
+    if (spanBot - spanTop > 2) {
+      if (enters) pushLine(mid, G.C[0], spanTop, G.C[0], spanBot, { stroke: p.arw, sw: 1 });
+      if (leaves) pushLine(mid, G.C[1], spanTop, G.C[1], spanBot, { stroke: p.arw, sw: 1 });
+    }
+    drawDbCard(mid, fg, G.C[0], top, G.C[1] - G.C[0], hh, db, p, false, ui.extras ? tagsFor(id, stage) : []);
+  });
+
+  /* --- connectors --- */
+  rows.forEach((f, i) => {
+    const ry = centers[i];
+    const srcDb = f.src[0] === 'd';
+    const dstDb = f.dst[0] === 'd';
+    const x1 = srcDb ? G.C[1] : (startX[i] != null ? startX[i] : G.A[1]);
+    const x2 = dstDb ? G.C[0] : G.D[0];
+    if (x2 <= x1 + 12) return;
+    pushArrow(mid, [[x1, ry], [x2, ry]], f.mode);
+    const setNo = Number(f.set) || 0;
+    if (setNo) numBadge(fg, x1 + 15, ry, setNo, p);
+    const lx = x1 + 28, lw = x2 - lx - 8;
+    if (lw < 60) return;
+    const ml = f.module ? wrapMulti(f.module, lw, 9.2, 600, false, 2) : [];
+    const ll = f.label ? wrapMulti(f.label, lw, 8.4, 500, false, 2) : [];
+    const bh = ml.length * 12 + ll.length * 11;
+    let ty = ry - 8 - bh;
+    if (ml.length) {
+      pushText(fg, lx, ty, lw, ml.length * 12, ml, { size: 9.2, weight: 600, color: p.ink2, align: 'left', lh: 12, valign: 'top' });
+      ty += ml.length * 12;
+    }
+    if (ll.length) pushText(fg, lx, ty, lw, ll.length * 11, ll, { size: 8.4, weight: 500, color: p.mute, align: 'left', lh: 11, valign: 'top' });
+  });
+
+  /* --- external cards --- */
+  extBoxes.forEach(b => drawExtCard(mid, fg, b, p, b.tags));
+
+  /* --- re-trust connector --- */
+  extBoxes.filter(b => !b.idx.length && b.below).forEach(b => {
+    const sib = extBoxes.filter(o => o !== b && o.below === b.below && !o.idx.length && o.y + o.h <= b.y + 1);
+    const from = sib.length ? sib.sort((a, c) => c.y - a.y)[0] : extBoxes.filter(o => o.ext.id === b.below)[0];
+    if (!from) return;
+    const x = G.D[0] + 24;
+    pushArrow(mid, [[x, from.y + from.h + 1], [x, b.y - 2]], 'offline', 1.2);
+    const midY = (from.y + from.h + b.y) / 2;
+    pushText(fg, x + 9, midY - 7, 120, 14, lang() === 'en' ? 're-trusted' : '재위탁', { size: 7.4, weight: 600, color: p.faint, align: 'left', lh: 12 });
+  });
+
+  return bandBottom;
+}
+
+/* ---------- destroy ---------- */
+function drawDestroy(y0, o) {
+  const { p, Lx, bg, mid, fg } = o;
+  const crits = (doc.destroy && doc.destroy.criteria) || [];
+  const method = (doc.destroy && doc.destroy.method) || '';
+  const cw = 332, chh = 54, gapx = 16;
+  const cols = crits.length > 1 ? 2 : 1;
+  const rowsN = Math.max(1, Math.ceil(crits.length / cols));
+  const methodLines = method ? wrapMulti(method, 286, 8.8, 500, false, 4) : [];
+  const methodH = methodLines.length ? methodLines.length * 11.4 + 18 : 0;
+  const bandH = G.bandT + 6 + Math.max(rowsN * (chh + 10) - 10, methodH) + 12;
+
+  pushRect(bg, 0, y0, G.sep, bandH, { fill: p.lane });
+  pushOval(bg, G.M, y0 + 9, 6, 6, { fill: p.ind });
+  pushText(fg, G.M + 14, y0 + 2, 240, 18, Lx.b3, { size: 10.5, weight: 600, color: p.ink, align: 'left', lh: 14 });
+  pushText(fg, G.M + 14 + measure(Lx.b3, 10.5, 600, false) + 9, y0 + 3, 300, 17, Lx.b3e, { size: 8, weight: 600, color: p.faint, align: 'left', ls: 1.1, lh: 14 });
+  pushLine(bg, 0, y0 + G.bandT, G.sep, y0 + G.bandT, { stroke: p.hair, sw: 1 });
+
+  const top = y0 + G.bandT + 6;
+  const centers = [];
+  crits.forEach((c, i) => {
+    const cx = G.M + 240 + (i % cols) * (cw + gapx);
+    const cy = top + Math.floor(i / cols) * (chh + 10);
+    centers.push({ cx: cx + cw / 2, cy });
+    pushRect(mid, cx, cy, cw, chh, { rx: 7, fill: p.card, stroke: p.cardLine, sw: 1 });
+    iconBadge(mid, cx + 12, cy + chh / 2 - 13, 26, 'trash', p.sl, p.slTint, p);
+    const tw = cw - 46 - 12;
+    const title = wrapMulti(c.title || '', tw, 10.2, 600, false, 2);
+    const db = (doc.dbs || []).filter(d => d.id === c.db)[0];
+    const cap = db ? Lx.target + ' · ' + label(db) : '';
+    const sl = c.sub ? wrapMulti(c.sub, tw, 8.2, 500, false, 2) : [];
+    let ty = cy + 7;
+    pushText(fg, cx + 46, ty, tw, title.length * 12.6, title, { size: 10.2, weight: 600, color: p.ink, align: 'left', lh: 12.6, valign: 'top' });
+    ty += title.length * 12.6 + 2;
+    if (sl.length) { pushText(fg, cx + 46, ty, tw, sl.length * 10, sl, { size: 8, weight: 500, color: p.mute, align: 'left', lh: 10, valign: 'top' }); }
+    if (cap) pushText(fg, cx + 46, cy + chh - 15, tw, 9, cap, { size: 7.4, weight: 600, color: p.faint, align: 'left', lh: 9, valign: 'top' });
+    if (ui.extras && c.tags) drawTagPills(fg, cx + cw - 10, cy + 8, String(c.tags).split(/[,\s]+/).filter(Boolean), p);
+  });
+
+  if (methodLines.length) {
+    const mx = G.M + 240 + (cols === 2 ? 2 * (cw + gapx) + 8 : cw + gapx);
+    pushText(fg, mx, top, 200, 12, Lx.method, { size: 8, weight: 600, color: p.mute, align: 'left', lh: 12 });
+    pushText(fg, mx, top + 14, 300, methodLines.length * 11.4, methodLines, { size: 8.8, weight: 500, color: p.ink2, align: 'left', lh: 11.4, valign: 'top' });
+  }
+
+  /* rail from the DB lane into the destroy cards */
+  if (crits.length) {
+    const dropX = (G.C[0] + G.C[1]) / 2;
+    const railY = y0 + 12;
+    const xs = centers.map(c => c.cx);
+    pushLine(mid, dropX, y0 - 14, dropX, railY, { stroke: p.tick, sw: 1, dash: '4 3' });
+    pushLine(mid, Math.min(dropX, ...xs) - 2, railY, Math.max(dropX, ...xs) + 2, railY, { stroke: p.tick, sw: 1, dash: '4 3' });
+    centers.forEach(c => {
+      pushArrow(mid, [[c.cx, railY], [c.cx, c.cy - 2]], 'offline', 1.1);
+    });
+  }
+  return y0 + bandH;
+}
+
+/* ---------- data sidebar ---------- */
+function setSpecs(w, p) {
+  const tw = w - 34 - 12;
+  const iw = w - 40 - 12;
+  const out = [];
+  (doc.sets || []).forEach((s, i) => {
+    const title = wrapMulti(setLabel(s), tw, 11.5, 600, false, 2);
+    const req = splitItems(s.required), opt = splitItems(s.optional);
+    const rl = req.length ? wrapMulti(req.join(', '), iw, 9, 500, false, 6) : [];
+    const ol = opt.length ? wrapMulti(opt.join(', '), iw, 9, 500, false, 4) : [];
+    const h = 13 + title.length * 14.2 + (rl.length ? 6 + 10 + rl.length * 11.6 : 0) + (ol.length ? 5 + 10 + ol.length * 11.6 : 0) + 13;
+    out.push({ i, s, title, req: rl, opt: ol, h: Math.round(h), no: i + 1 });
+  });
+  return out;
+}
+function drawData(yTop, yBot, o) {
+  const { p, Lx, bg, mid, fg } = o;
+  const x = G.E[0], w = G.E[1] - G.E[0];
+  const blocks = setSpecs(w, p);
+  let y = yTop + 16;
+  blocks.forEach(b => {
+    pushRect(mid, x, y, w, b.h, { rx: 7, fill: p.card, stroke: p.cardLine, sw: 1 });
+    numBadge(fg, x + 20, y + 19, b.no, p, 8);
+    pushText(fg, x + 34, y + 10, w - 46, b.title.length * 14.2, b.title, { size: 11.5, weight: 600, color: p.ink, align: 'left', lh: 14.2, valign: 'top' });
+    let ty = y + 13 + b.title.length * 14.2 + 6;
+    if (b.req.length) {
+      pushText(fg, x + 12, ty, 26, 11, Lx.required, { size: 7.6, weight: 600, color: p.faint, align: 'left', lh: 11 });
+      pushText(fg, x + 40, ty, w - 52, b.req.length * 11.6, b.req, { size: 9, weight: 500, color: p.ink2, align: 'left', lh: 11.6, valign: 'top' });
+      ty += 10 + b.req.length * 11.6 + 5;
+    }
+    if (b.opt.length) {
+      pushText(fg, x + 12, ty, 26, 11, Lx.optional, { size: 7.6, weight: 600, color: p.faint, align: 'left', lh: 11 });
+      pushText(fg, x + 40, ty, w - 52, b.opt.length * 11.6, b.opt, { size: 9, weight: 500, color: p.mute, align: 'left', lh: 11.6, valign: 'top' });
+    }
+    y += b.h + 14;
+  });
+  if (!blocks.length) {
+    pushText(fg, x, yTop + 16, w, 20, Lx.empty, { size: 9, color: p.faint, align: 'left' });
+    return;
+  }
+  let reqN = 0, optN = 0;
+  (doc.sets || []).forEach(s => { reqN += splitItems(s.required).length; optN += splitItems(s.optional).length; });
+  pushLine(bg, x, yBot - 34, x + w, yBot - 34, { stroke: p.hair, sw: 1 });
+  pushText(fg, x, yBot - 27, w, 12, (lang() === 'en' ? 'Required ' : '필수 ') + reqN + (lang() === 'en' ? ' · Optional ' : ' · 선택 ') + optN,
+    { size: 8, weight: 600, color: p.mute, align: 'left', lh: 12 });
+  pushText(fg, x, yBot - 15, w, 12, lang() === 'en' ? 'Numbers match the flow badges.' : '번호는 흐름도 화살표 배지와 대응합니다.',
+    { size: 7.6, weight: 500, color: p.faint, align: 'left', lh: 12 });
+}
+
+/* ---------- legend ---------- */
+function drawLegend(y, o) {
+  const { p, Lx, bg, fg } = o;
+  pushLine(bg, 0, y, G.W, y, { stroke: p.hair, sw: 1 });
+  const cy = y + 19;
+  let x = G.M;
+  const label = (t) => {
+    pushText(fg, x, cy - 6, 240, 12, t, { size: 8.2, weight: 500, color: p.mute, align: 'left', lh: 12 });
+    x += measure(t, 8.2, 500, false) + 18;
+  };
+  const ic = (name, color, t) => {
+    pushIcon(bg, x, cy - 7, 14, name, color, 1.45);
+    x += 20; label(t);
+  };
+  ic('person', p.sl, Lx.subject);
+  ic('db', p.ind, Lx.db);
+  ic('building', p.teal, Lx.ext);
+  const ln = (mode, t) => {
+    pushArrow(bg, [[x, cy], [x + 18, cy]], mode, 1.4);
+    x += 24; label(t);
+  };
+  ln('online', Lx.online);
+  ln('offline', Lx.offline);
+  ln('encrypted', Lx.encrypted);
+  ln('cross', Lx.cross);
+  numBadge(fg, x + 7, cy, 1, p, 7.5);
+  x += 20; label(Lx.legendNum);
+}
+
+/* ---------- sheet header ---------- */
+function sheetHeader(o, eyebrow, title, rightNote) {
+  const { p, bg, fg } = o;
+  pushText(fg, G.M, 16, 1040, 13, eyebrow, { size: 9, weight: 600, color: p.faint, align: 'left', ls: 1.5, lh: 13 });
+  pushText(fg, G.M - 2, 30, 1060, 30, title, { size: 24, weight: 600, color: p.ink, align: 'left', lh: 29 });
+  const metaLine = [doc.meta.date ? doc.meta.date : '', doc.meta.version || '', [doc.meta.org, doc.meta.dept].filter(Boolean).join(' ')]
+    .filter(Boolean).join('   ·   ');
+  pushText(fg, G.M, 63, 1040, 15, metaLine, { size: 9.6, weight: 500, color: p.mute, align: 'left', lh: 13 });
+  if (rightNote) {
+    const w = measure(rightNote, 8.2, 600, false) + 26;
+    pushRect(bg, G.W - G.M - w, 36, w, 21, { rx: 10.5, fill: 'none', stroke: p.hair, sw: 1 });
+    pushText(fg, G.W - G.M - w, 36, w, 21, rightNote, { size: 8.2, weight: 600, color: p.ink2 });
+  }
+  pushLine(bg, 0, G.hdr, G.W, G.hdr, { stroke: p.hair, sw: 1 });
+}
+
+function buildFlow(p) {
+  const Lx = T(), en = lang() === 'en';
+  const bg = [], mid = [], fg = [];
+  const o = { p, Lx, bg, mid, fg, en };
+
+  const svc = (en ? (doc.meta.enName || doc.meta.service) : doc.meta.service) || '';
+  sheetHeader(o, Lx.eyebrow, (svc ? svc + ' ' : '') + Lx.titleSuffix, Lx.stamp);
+
+  /* column headers */
+  [[G.A[0], Lx.colA], [G.C[0], Lx.colC], [G.D[0], Lx.colD], [G.E[0], Lx.colE]].forEach(([x, t]) => {
+    pushText(fg, x, G.hdr, Math.min(300, G.W - x - 6), G.colh, t, { size: 9, weight: 600, color: p.mute, align: 'left', ls: .9, lh: 12 });
+  });
+
+  let y = G.hdr + G.colh;
+  y = drawStage(1, y, stageRows(1), o);
+  y = drawStage(2, y, stageRows(2), o);
+  y = drawDestroy(y, o);
+  const bottom = y;
+
+  drawData(G.hdr + G.colh, bottom, o);
+  pushLine(bg, G.sep, G.hdr + G.colh, G.sep, bottom, { stroke: p.hair, sw: 1 });
+  pushLine(bg, 0, bottom, G.sep, bottom, { stroke: p.hair, sw: 1 });
+  drawLegend(bottom, o);
+
+  const H = bottom + G.foot;
+  return { W: G.W, H, items: bg.concat(mid, fg), bottom };
+}
+
+/* ============================================================
+   10. summary sheet (slide 2 / 체크포인트 뷰)
+   ============================================================ */
+function riskParts(r) {
+  const t = String((r && r.text) || '');
+  const m = /\(([^()]*§[^()]*)\)\s*$/.exec(t);
+  if (m) return { body: t.slice(0, m.index).trim(), ref: m[1] };
+  return { body: t, ref: '' };
+}
+function secHead(o, y, num, title, cap) {
+  const { p, fg, bg } = o;
+  pushText(fg, G.M, y, 26, 20, num, { size: 10, weight: 600, color: p.ind, align: 'left', lh: 14, mono: true });
+  pushText(fg, G.M + 28, y - 1, 420, 20, title, { size: 12.5, weight: 600, color: p.ink, align: 'left', lh: 15 });
+  const tx = G.M + 28 + measure(title, 12.5, 600, false) + 14;
+  pushText(fg, tx, y + 3, 460, 16, cap, { size: 8.6, weight: 500, color: p.faint, align: 'left', lh: 12 });
+  pushLine(bg, G.M, y + 27, G.E[1], y + 27, { stroke: p.hair, sw: 1 });
+}
+
+function buildSummary(p) {
+  const Lx = T(), en = lang() === 'en';
+  const bg = [], mid = [], fg = [];
+  const o = { p, Lx, bg, mid, fg, en };
+  const notes = (doc.notes || []).filter(n => String(n || '').trim());
+  const risks = (doc.risks || []).filter(r => r && String(r.text || '').trim());
+
+  const svc = (en ? (doc.meta.enName || doc.meta.service) : doc.meta.service) || '';
+  sheetHeader(o, Lx.sumEyebrow, (svc ? svc + ' · ' : '') + Lx.sumTitle, doc.meta.version || '');
+
+  const x0 = G.M, x1 = G.E[1];
+  const gap = 14;
+  const cols = 3;
+  const cw = Math.round((x1 - x0 - (cols - 1) * gap) / cols);
+  const nRows = Math.max(1, Math.ceil(notes.length / cols));
+  const rCols = 2;
+  const rw = Math.round((x1 - x0 - (rCols - 1) * gap) / rCols);
+  const rRows = Math.max(1, Math.ceil(risks.length / rCols));
+
+  const nLines = notes.map(n => wrapMulti(n, cw - 34, 10, 500, false, 6));
+  const nhMin = Math.max(96, 46 + Math.max(1, ...nLines.map(l => l.length)) * 14.6 + 12);
+  const rInfo = risks.map(r => { const rp = riskParts(r); return { rp, lines: wrapMulti(rp.body, rw - 62, 9.8, 500, false, 4) }; });
+  const rhMin = Math.max(88, 16 + Math.max(1, ...rInfo.map(i => i.lines.length)) * 14 + (rInfo.some(i => i.rp.ref) ? 24 : 0) + 16);
+
+  const top1 = G.hdr + 22;
+  let y = top1 + 36;
+  const gapV = 14;
+  const secGap = 26;
+  const HEAD2 = 36;
+  const FOOT = 44;
+  const avail = 900 - (y + nRows * gapV + secGap + HEAD2 + rRows * gapV + FOOT);
+  const need = nRows * nhMin + rRows * rhMin;
+  const extra = Math.max(0, avail - need);
+  const nShare = nRows * nhMin / (need || 1);
+  const nh = Math.min(112, Math.round(nhMin + extra * nShare / nRows));
+  const rh = Math.round(rhMin + extra * (1 - nShare) / Math.max(1, rRows));
+
+  /* section 1 — workflow notes */
+  secHead(o, top1 - 6, '01', Lx.sumNotes, Lx.sumNoteCap);
+  notes.forEach((n, i) => {
+    const cx = x0 + (i % cols) * (cw + gap);
+    const cy = y + Math.floor(i / cols) * (nh + gapV);
+    pushRect(mid, cx, cy, cw, nh, { rx: 8, fill: p.card, stroke: p.cardLine, sw: 1 });
+    const tl = nLines[i];
+    const bh = tl.length * 15;
+    const ty = cy + (nh - bh) / 2;
+    numBadge(fg, cx + 26, ty + 7, i + 1, p, 9.5);
+    pushText(fg, cx + 46, ty, cw - 62, bh, tl, { size: 10.2, weight: 500, color: p.ink2, align: 'left', lh: 15, valign: 'top' });
+  });
+  if (!notes.length) pushText(fg, x0, y, 600, 20, Lx.empty, { size: 9.5, color: p.faint, align: 'left' });
+
+  const y2 = y + nRows * nh + (nRows - 1) * gapV + secGap;
+
+  /* section 2 — concerns / checkpoints */
+  secHead(o, y2 - 6, '02', Lx.sumRisks, Lx.sumRiskCap);
+  const y3 = y2 + HEAD2;
+  risks.forEach((r, i) => {
+    const cx = x0 + (i % rCols) * (rw + gap);
+    const cy = y3 + Math.floor(i / rCols) * (rh + gapV);
+    const info = rInfo[i];
+    pushRect(mid, cx, cy, rw, rh, { rx: 8, fill: p.card, stroke: p.cardLine, sw: 1 });
+    pushRect(mid, cx, cy + 8, 3, rh - 16, { rx: 1.5, fill: p.amb });
+    const pw = tagPill(fg, cx + 16, cy + 13, (r.tag || String.fromCharCode(65 + i)), p, 24);
+    pushText(fg, cx + 16 + pw + 10, cy + 13, rw - pw - 42, 14, lang() === 'en' ? 'Concern' : '검토 포인트', { size: 8.2, weight: 600, color: p.amb, align: 'left', lh: 14 });
+    if (info.rp.ref) {
+      const tw = measure(info.rp.ref, 7.8, 600, false) + 16;
+      pushRect(mid, cx + rw - 16 - tw, cy + 12, tw, 16, { rx: 8, fill: p.lane, stroke: p.hair, sw: .8 });
+      pushText(fg, cx + rw - 16 - tw, cy + 12, tw, 16, info.rp.ref, { size: 7.8, weight: 600, color: p.mute });
+    }
+    const th = info.lines.length * 14;
+    const ty = cy + 36 + Math.max(0, (rh - 36 - 16 - th) / 2);
+    pushText(fg, cx + 16, ty, rw - 32, th, info.lines, { size: 9.8, weight: 500, color: p.ink2, align: 'left', lh: 14, valign: 'top' });
+  });
+  if (!risks.length) pushText(fg, x0, y3, 600, 20, Lx.empty, { size: 9.5, color: p.faint, align: 'left' });
+
+  const bottom = y3 + rRows * rh + (rRows - 1) * gapV;
+  const H = Math.max(900, bottom + FOOT);
+  pushLine(bg, 0, bottom + 14, G.W, bottom + 14, { stroke: p.hair, sw: 1 });
+  pushText(fg, G.M, bottom + 20, 700, 14, lang() === 'en'
+    ? 'Every item links to the flow diagram above.'
+    : '각 항목은 위 흐름도의 단계·번호와 대응합니다.', { size: 8, weight: 500, color: p.faint, align: 'left', lh: 12 });
+  const stamp = lang() === 'en' ? 'KISA FORMAT' : 'KISA 표준 도식 기반';
+  pushText(fg, G.W - G.M - 260, bottom + 20, 260, 14, stamp, { size: 8, weight: 600, color: p.faint, align: 'right', lh: 12 });
+
+  return { W: G.W, H, items: bg.concat(mid, fg) };
+}
+
+function offsetItems(items, dy) {
+  return items.map(it => {
+    const c = Object.assign({}, it);
+    if (c.t === 'line') { c.y1 += dy; c.y2 += dy; }
+    else if (c.t === 'arrow') c.pts = c.pts.map(q => [q[0], q[1] + dy]);
+    else { c.y += dy; }
+    return c;
+  });
+}
+
+/* ============================================================
+   11. SVG renderer
+   ============================================================ */
+const r2 = v => Math.round(v * 100) / 100;
+const dashOf = d => d ? ` stroke-dasharray="${d}"` : '';
+function svgBody(g, p) {
+  const colors = [];
+  const add = c => { if (c && colors.indexOf(c) < 0) colors.push(c); };
+  g.items.forEach(it => {
+    if (it.t === 'arrow') add(modeColor(it.mode, p));
+    if (it.t === 'line' || it.t === 'rect' || it.t === 'oval') add(it.stroke);
+  });
+  const mid = c => 'ar' + colors.indexOf(c);
+  let out = '<defs>';
+  colors.forEach(c => {
+    out += `<marker id="${mid(c)}" viewBox="0 0 9 9" refX="8.2" refY="4.5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">` +
+      `<path d="M1,1.1 L8.2,4.5 L1,7.9" fill="none" stroke="${c}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>`;
+  });
+  out += '</defs>';
+
+  g.items.forEach(it => {
+    if (it.t === 'rect') {
+      const fill = it.fill && it.fill !== 'none' ? it.fill : 'none';
+      const stroke = it.stroke ? ` stroke="${it.stroke}" stroke-width="${it.sw}"${dashOf(it.dash)}` : ' stroke="none"';
+      out += `<rect x="${r2(it.x)}" y="${r2(it.y)}" width="${r2(it.w)}" height="${r2(it.h)}"` +
+        (it.rx ? ` rx="${it.rx}" ry="${it.rx}"` : '') + ` fill="${fill}"${stroke}/>`;
+    } else if (it.t === 'oval') {
+      const stroke = it.stroke ? ` stroke="${it.stroke}" stroke-width="${it.sw}"${dashOf(it.dash)}` : ' stroke="none"';
+      out += `<ellipse cx="${r2(it.x + it.w / 2)}" cy="${r2(it.y + it.h / 2)}" rx="${r2(it.w / 2)}" ry="${r2(it.h / 2)}" fill="${it.fill || 'none'}"${stroke}/>`;
+    } else if (it.t === 'line') {
+      out += `<line x1="${r2(it.x1)}" y1="${r2(it.y1)}" x2="${r2(it.x2)}" y2="${r2(it.y2)}" stroke="${it.stroke}" stroke-width="${it.sw}"${dashOf(it.dash)} stroke-linecap="round"/>`;
+    } else if (it.t === 'arrow') {
+      const c = modeColor(it.mode, p);
+      const d = MODE[it.mode] ? MODE[it.mode].dash : null;
+      let dstr = `M${r2(it.pts[0][0])},${r2(it.pts[0][1])}`;
+      for (let i = 1; i < it.pts.length; i++) dstr += ` L${r2(it.pts[i][0])},${r2(it.pts[i][1])}`;
+      out += `<path d="${dstr}" fill="none" stroke="${c}" stroke-width="${it.sw}"${dashOf(d)} stroke-linecap="round" stroke-linejoin="round" marker-end="url(#${mid(c)})"/>`;
+    } else if (it.t === 'icon') {
+      const s = it.size / 24;
+      out += `<g class="ic" transform="translate(${r2(it.x)},${r2(it.y)}) scale(${r2(s * 1000) / 1000})">` +
+        `<path d="${iconPathD(ICONS[it.name] || ICONS.system)}" fill="none" stroke="${it.color}" stroke-width="${r2(it.sw / s)}" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+    } else if (it.t === 'text') {
+      const n = it.lines.length;
+      if (!n) return;
+      const total = n * it.lh;
+      const y0 = it.valign === 'top' ? it.y : it.valign === 'bottom' ? it.y + it.h - total : it.y + (it.h - total) / 2;
+      const anchor = it.align === 'left' ? 'start' : it.align === 'right' ? 'end' : 'middle';
+      const tx = it.align === 'left' ? it.x : it.align === 'right' ? it.x + it.w : it.x + it.w / 2;
+      out += `<g class="tx" data-r="${r2(it.x)} ${r2(it.y)} ${r2(it.w)} ${r2(it.h)}">`;
+      it.lines.forEach((ln, i) => {
+        const by = y0 + i * it.lh + it.lh / 2 + it.size * 0.34;
+        out += `<text x="${r2(tx)}" y="${r2(by)}" text-anchor="${anchor}"` +
+          ` font-family='${it.mono ? MONO_STACK : FONT_STACK}' font-size="${it.size}" font-weight="${it.weight}"` +
+          ` fill="${it.color}"${it.opacity < 1 ? ` fill-opacity="${it.opacity}"` : ''}${it.ls ? ` letter-spacing="${it.ls}"` : ''}` +
+          `>${E(ln)}</text>`;
+      });
+      out += '</g>';
+    }
+  });
+  return out;
+}
+function svgSource(g, force) {
+  const p = pal(force);
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${g.W}" height="${g.H}" viewBox="0 0 ${g.W} ${g.H}">` +
+    `<rect x="0" y="0" width="${g.W}" height="${g.H}" fill="${p.paper}"/>` + svgBody(g, p) + '</svg>';
+}
+
+/* ============================================================
+   12. render into the page
+   ============================================================ */
+let lastG = null;
+let fitScale = 1;
+
+function buildAll(p) {
+  const flow = buildFlow(p);
+  if (!ui.extras) return flow;
+  const sum = buildSummary(p);
+  const div = [{ t: 'line', x1: 0, y1: flow.H + 12, x2: G.W, y2: flow.H + 12, stroke: p.hair, sw: 1 }];
+  return { W: flow.W, H: flow.H + 26 + sum.H, items: flow.items.concat(div, offsetItems(sum.items, flow.H + 26)) };
+}
+
+function render() {
+  const p = pal();
+  const g = buildAll(p);
+  lastG = g;
+  const scale = ui.fit ? fitScale : ui.scale;
+  const host = $('#svgHost');
+  host.innerHTML = `<svg xmlns="http://www.w3.org/2000/svg" width="${r2(g.W * scale)}" height="${r2(g.H * scale)}" viewBox="0 0 ${g.W} ${g.H}">` +
+    `<rect x="0" y="0" width="${g.W}" height="${g.H}" fill="${p.paper}"/>${svgBody(g, p)}</svg>`;
+  $('#zPct').textContent = Math.round(scale * 100) + '%';
+  ui.scale = scale;
+}
+const renderSoon = debounce(render, 90);
+function computeFit() {
+  const c = $('#canvas');
+  const avail = Math.max(240, c.clientWidth - 38);
+  fitScale = clamp(avail / G.W, 0.2, 1.2);
+}
+
+/* ============================================================
+   13. PPTX (pure JS, stored ZIP, 2 native slides)
+   ============================================================ */
+const CRC_TABLE = (() => {
+  const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++) {
+    let c = n;
+    for (let k = 0; k < 8; k++) c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+    t[n] = c >>> 0;
+  }
+  return t;
+})();
+function crc32(bytes) {
+  let c = 0xFFFFFFFF;
+  for (let i = 0; i < bytes.length; i++) c = CRC_TABLE[(c ^ bytes[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function zipStore(files) {
+  const enc = new TextEncoder();
+  const chunks = [], central = [];
+  let offset = 0;
+  const now = new Date();
+  const dosTime = ((now.getHours() << 11) | (now.getMinutes() << 5) | (now.getSeconds() / 2 | 0)) & 0xFFFF;
+  const dosDate = (((now.getFullYear() - 1980) << 9) | ((now.getMonth() + 1) << 5) | now.getDate()) & 0xFFFF;
+  files.forEach(f => {
+    const nameBytes = enc.encode(f.name);
+    const data = typeof f.data === 'string' ? enc.encode(f.data) : f.data;
+    const crc = crc32(data);
+    const lh = new Uint8Array(30 + nameBytes.length);
+    const dv = new DataView(lh.buffer);
+    dv.setUint32(0, 0x04034b50, true); dv.setUint16(4, 20, true); dv.setUint16(6, 0x0800, true);
+    dv.setUint16(8, 0, true); dv.setUint16(10, dosTime, true); dv.setUint16(12, dosDate, true);
+    dv.setUint32(14, crc, true); dv.setUint32(18, data.length, true); dv.setUint32(22, data.length, true);
+    dv.setUint16(26, nameBytes.length, true); dv.setUint16(28, 0, true);
+    lh.set(nameBytes, 30);
+    chunks.push(lh, data);
+    const ch = new Uint8Array(46 + nameBytes.length);
+    const cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true);
+    cv.setUint16(8, 0x0800, true); cv.setUint16(10, 0, true); cv.setUint16(12, dosTime, true);
+    cv.setUint16(14, dosDate, true); cv.setUint32(16, crc, true); cv.setUint32(20, data.length, true);
+    cv.setUint32(24, data.length, true); cv.setUint16(28, nameBytes.length, true); cv.setUint16(30, 0, true);
+    cv.setUint16(32, 0, true); cv.setUint16(34, 0, true); cv.setUint16(36, 0, true); cv.setUint32(38, 0, true);
+    cv.setUint32(42, offset, true);
+    ch.set(nameBytes, 46);
+    central.push(ch);
+    offset += lh.length + data.length;
+  });
+  const centralSize = central.reduce((a, b) => a + b.length, 0);
+  const eocd = new Uint8Array(22);
+  const ev = new DataView(eocd.buffer);
+  ev.setUint32(0, 0x06054b50, true); ev.setUint16(4, 0, true); ev.setUint16(6, 0, true);
+  ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true);
+  ev.setUint32(12, centralSize, true); ev.setUint32(16, offset, true); ev.setUint16(20, 0, true);
+  return new Blob(chunks.concat(central, [eocd]), { type: 'application/vnd.openxmlformats-officedocument.presentationml.presentation' });
+}
+
+const NS_A = 'http://schemas.openxmlformats.org/drawingml/2006/main';
+const NS_R = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
+const NS_P = 'http://schemas.openxmlformats.org/presentationml/2006/main';
+const XML_HEAD = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\r\n';
+const FONT_PPT = '맑은 고딕';
+
+function hexA(c) {
+  if (!c || c === 'none') return null;
+  const m = /^#([0-9a-f]{6})$/i.exec(c);
+  if (m) return m[1].toUpperCase();
+  const a = /^rgba?\(([^)]+)\)$/.exec(c);
+  if (a) {
+    const q = a[1].split(',').map(x => parseFloat(x));
+    return [q[0], q[1], q[2]].map(v => ('0' + Math.round(v).toString(16)).slice(-2)).join('').toUpperCase();
+  }
+  return '808080';
+}
+
+function iconGeom(icon) {
+  const k = 0.5523;
+  const P = (x, y) => `<a:pt x="${Math.round(x * 1000)}" y="${Math.round(y * 1000)}"/>`;
+  const subs = [];
+  icon.forEach(pr => {
+    let s = '';
+    if (pr[0] === 'circle' || pr[0] === 'ellipse') {
+      const cx = pr[1], cy = pr[2];
+      const rx = pr[3], ry = pr[0] === 'circle' ? pr[3] : pr[4];
+      s += `<a:moveTo>${P(cx, cy - ry)}</a:moveTo>`;
+      s += `<a:cubicBezTo>${P(cx + k * rx, cy - ry)}${P(cx + rx, cy - k * ry)}${P(cx + rx, cy)}</a:cubicBezTo>`;
+      s += `<a:cubicBezTo>${P(cx + rx, cy + k * ry)}${P(cx + k * rx, cy + ry)}${P(cx, cy + ry)}</a:cubicBezTo>`;
+      s += `<a:cubicBezTo>${P(cx - k * rx, cy + ry)}${P(cx - rx, cy + k * ry)}${P(cx - rx, cy)}</a:cubicBezTo>`;
+      s += `<a:cubicBezTo>${P(cx - rx, cy - k * ry)}${P(cx - k * rx, cy - ry)}${P(cx, cy - ry)}</a:cubicBezTo>`;
+    } else if (pr[0] === 'rect') {
+      const x = pr[1], y = pr[2], w = pr[3], h = pr[4], r = Math.min(pr[5] || 0, w / 2, h / 2);
+      s += `<a:moveTo>${P(x + r, y)}</a:moveTo>`;
+      s += `<a:lnTo>${P(x + w - r, y)}</a:lnTo>`;
+      s += `<a:cubicBezTo>${P(x + w - r + k * r, y)}${P(x + w, y + r - k * r)}${P(x + w, y + r)}</a:cubicBezTo>`;
+      s += `<a:lnTo>${P(x + w, y + h - r)}</a:lnTo>`;
+      s += `<a:cubicBezTo>${P(x + w, y + h - r + k * r)}${P(x + w - r + k * r, y + h)}${P(x + w - r, y + h)}</a:cubicBezTo>`;
+      s += `<a:lnTo>${P(x + r, y + h)}</a:lnTo>`;
+      s += `<a:cubicBezTo>${P(x + r - k * r, y + h)}${P(x, y + h - r + k * r)}${P(x, y + h - r)}</a:cubicBezTo>`;
+      s += `<a:lnTo>${P(x, y + r)}</a:lnTo>`;
+      s += `<a:cubicBezTo>${P(x, y + r - k * r)}${P(x + r - k * r, y)}${P(x + r, y)}</a:cubicBezTo>`;
+      s += '<a:close/>';
+    } else if (pr[0] === 'path') {
+      pr[1].forEach(seg => {
+        if (seg[0] === 'M') s += `<a:moveTo>${P(seg[1], seg[2])}</a:moveTo>`;
+        else if (seg[0] === 'L') s += `<a:lnTo>${P(seg[1], seg[2])}</a:lnTo>`;
+        else if (seg[0] === 'C') s += `<a:cubicBezTo>${P(seg[1], seg[2])}${P(seg[3], seg[4])}${P(seg[5], seg[6])}</a:cubicBezTo>`;
+        else if (seg[0] === 'Z') s += '<a:close/>';
+      });
+    }
+    if (s) subs.push(s);
+  });
+  return '<a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="0" t="0" r="24000" b="24000"/>' +
+    `<a:pathLst><a:path w="24000" h="24000">${subs.join('')}</a:path></a:pathLst></a:custGeom>`;
+}
+
+function slideXml(g, p, SW, SH) {
+  const PPP = Math.min(SW / g.W, SH / g.H);
+  const ox = (SW - g.W * PPP) / 2, oy = (SH - g.H * PPP) / 2;
+  const X = v => Math.round(ox + v * PPP);
+  const Y = v => Math.round(oy + v * PPP);
+  const L = v => Math.max(0, Math.round(v * PPP));
+  const SZ = px => Math.max(100, Math.round(px * PPP / 127));
+  const LW = px => Math.max(3175, Math.round(px * PPP));
+  let id = 2;
+  const shapes = [];
+
+  const lnXml = (px, color, dash, tail) => {
+    let s = `<a:ln w="${LW(px)}" cap="rnd">`;
+    s += color ? `<a:solidFill><a:srgbClr val="${color}"/></a:solidFill>` : '<a:noFill/>';
+    if (dash) s += `<a:prstDash val="${dash}"/>`;
+    s += '<a:round/>';
+    if (tail) s += '<a:tailEnd type="triangle" w="med" len="med"/>';
+    return s + '</a:ln>';
+  };
+  const textBody = (it, colorHex) => {
+    const algn = it.align === 'left' ? 'l' : it.align === 'right' ? 'r' : 'ctr';
+    const anchor = it.valign === 'top' ? 't' : it.valign === 'bottom' ? 'b' : 'ctr';
+    let s = `<p:txBody><a:bodyPr wrap="none" lIns="0" tIns="0" rIns="0" bIns="0" anchor="${anchor}" anchorCtr="0"><a:noAutofit/></a:bodyPr><a:lstStyle/>`;
+    it.lines.forEach(line => {
+      s += `<a:p><a:pPr algn="${algn}"><a:lnSpc><a:spcPts val="${Math.round(it.lh * PPP / 127)}"/></a:lnSpc>` +
+        `<a:spcBef><a:spcPts val="0"/></a:spcBef><a:spcAft><a:spcPts val="0"/></a:spcAft></a:pPr>`;
+      s += `<a:r><a:rPr lang="ko-KR" sz="${SZ(it.size)}"${it.weight >= 600 ? ' b="1"' : ''} dirty="0"` +
+        (it.ls ? ` spc="${Math.round(it.ls * PPP / 127)}"` : '') + '>' +
+        `<a:solidFill><a:srgbClr val="${colorHex || '000000'}"/></a:solidFill>` +
+        `<a:latin typeface="${FONT_PPT}"/><a:ea typeface="${FONT_PPT}"/><a:cs typeface="${FONT_PPT}"/></a:rPr>` +
+        `<a:t>${E(line)}</a:t></a:r></a:p>`;
+    });
+    return s + '</p:txBody>';
+  };
+  const dashVal = d => !d ? null : (/^8 3/.test(d) ? 'lgDashDot' : /^4 3/.test(d) ? 'sysDash' : 'dash');
+
+  g.items.forEach(it => {
+    if (it.t === 'rect' || it.t === 'oval') {
+      const fill = hexA(it.fill), stroke = hexA(it.stroke);
+      let geom;
+      if (it.t === 'oval') geom = '<a:prstGeom prst="ellipse"><a:avLst/></a:prstGeom>';
+      else if (it.rx) {
+        const a = Math.round(clamp(it.rx / Math.min(it.w, it.h), 0.001, 0.5) * 100000);
+        geom = `<a:prstGeom prst="roundRect"><a:avLst><a:gd name="adj" fmla="val ${a}"/></a:avLst></a:prstGeom>`;
+      } else geom = '<a:prstGeom prst="rect"><a:avLst/></a:prstGeom>';
+      shapes.push(
+        `<p:sp><p:nvSpPr><p:cNvPr id="${id++}" name="shape"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>` +
+        `<p:spPr><a:xfrm><a:off x="${X(it.x)}" y="${Y(it.y)}"/><a:ext cx="${Math.max(1, L(it.w))}" cy="${Math.max(1, L(it.h))}"/></a:xfrm>` +
+        geom + (fill ? `<a:solidFill><a:srgbClr val="${fill}"/></a:solidFill>` : '<a:noFill/>') +
+        lnXml(it.sw || 1, stroke, dashVal(it.dash), false) + `</p:spPr></p:sp>`
+      );
+    } else if (it.t === 'icon') {
+      const c = hexA(it.color);
+      shapes.push(
+        `<p:sp><p:nvSpPr><p:cNvPr id="${id++}" name="icon ${it.name}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>` +
+        `<p:spPr><a:xfrm><a:off x="${X(it.x)}" y="${Y(it.y)}"/><a:ext cx="${L(it.size)}" cy="${L(it.size)}"/></a:xfrm>` +
+        iconGeom(ICONS[it.name] || ICONS.system) + '<a:noFill/>' + lnXml(it.sw, c, null, false) + `</p:spPr></p:sp>`
+      );
+    } else if (it.t === 'line') {
+      const x = Math.min(it.x1, it.x2), y = Math.min(it.y1, it.y2);
+      const w = Math.abs(it.x2 - it.x1), h = Math.abs(it.y2 - it.y1);
+      const flip = `${it.x2 < it.x1 ? ' flipH="1"' : ''}${it.y2 < it.y1 ? ' flipV="1"' : ''}`;
+      shapes.push(
+        `<p:cxnSp><p:nvCxnSpPr><p:cNvPr id="${id++}" name="rule"/><p:cNvCxnSpPr/><p:nvPr/></p:nvCxnSpPr>` +
+        `<p:spPr><a:xfrm${flip}><a:off x="${X(x)}" y="${Y(y)}"/><a:ext cx="${L(w)}" cy="${L(h)}"/></a:xfrm>` +
+        `<a:prstGeom prst="line"><a:avLst/></a:prstGeom>` + lnXml(it.sw, hexA(it.stroke), dashVal(it.dash), false) +
+        `</p:spPr></p:cxnSp>`
+      );
+    } else if (it.t === 'arrow') {
+      const c = hexA(modeColor(it.mode, p));
+      const dash = MODE[it.mode] ? it.mode === 'cross' ? 'lgDashDot' : it.mode === 'offline' ? 'dash' : null : null;
+      const pts = it.pts;
+      for (let i = 1; i < pts.length; i++) {
+        const x1 = pts[i - 1][0], y1 = pts[i - 1][1], x2 = pts[i][0], y2 = pts[i][1];
+        const x = Math.min(x1, x2), y = Math.min(y1, y2);
+        const w = Math.abs(x2 - x1), h = Math.abs(y2 - y1);
+        const flip = `${x2 < x1 ? ' flipH="1"' : ''}${y2 < y1 ? ' flipV="1"' : ''}`;
+        const last = i === pts.length - 1;
+        shapes.push(
+          `<p:cxnSp><p:nvCxnSpPr><p:cNvPr id="${id++}" name="flow"/><p:cNvCxnSpPr/><p:nvPr/></p:nvCxnSpPr>` +
+          `<p:spPr><a:xfrm${flip}><a:off x="${X(x)}" y="${Y(y)}"/><a:ext cx="${Math.max(1, L(w))}" cy="${Math.max(1, L(h))}"/></a:xfrm>` +
+          `<a:prstGeom prst="line"><a:avLst/></a:prstGeom>` + lnXml(it.sw, c, dash, last) + `</p:spPr></p:cxnSp>`
+        );
+      }
+    } else if (it.t === 'text') {
+      if (!it.lines.length) return;
+      shapes.push(
+        `<p:sp><p:nvSpPr><p:cNvPr id="${id++}" name="text"/><p:cNvSpPr txBox="1"/><p:nvPr/></p:nvSpPr>` +
+        `<p:spPr><a:xfrm><a:off x="${X(it.x)}" y="${Y(it.y)}"/><a:ext cx="${Math.max(1, L(it.w))}" cy="${Math.max(1, L(it.h))}"/></a:xfrm>` +
+        `<a:prstGeom prst="rect"><a:avLst/></a:prstGeom><a:noFill/><a:ln><a:noFill/></a:ln></p:spPr>` +
+        textBody(it, hexA(it.color)) + `</p:sp>`
+      );
+    }
+  });
+
+  return XML_HEAD +
+    `<p:sld xmlns:a="${NS_A}" xmlns:r="${NS_R}" xmlns:p="${NS_P}">` +
+    `<p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>` +
+    `<p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>` +
+    `<p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>` +
+    shapes.join('') +
+    `</p:spTree></p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sld>`;
+}
+
+function pptxBuild() {
+  const p = pal('light');
+  const prevExtras = ui.extras;
+  ui.extras = false;                       /* slide 1 is always the clean view */
+  const flow = buildFlow(p);
+  ui.extras = prevExtras;
+  const sum = buildSummary(p);
+  const SW = 12192000, SH = 6858000;
+  const s1 = slideXml(flow, p, SW, SH);
+  const s2 = slideXml(sum, p, SW, SH);
+
+  const presentation = XML_HEAD +
+    `<p:presentation xmlns:a="${NS_A}" xmlns:r="${NS_R}" xmlns:p="${NS_P}" saveSubsetFonts="1">` +
+    `<p:sldMasterIdLst><p:sldMasterId id="2147483648" r:id="rId1"/></p:sldMasterIdLst>` +
+    `<p:sldIdLst><p:sldId id="256" r:id="rId2"/><p:sldId id="257" r:id="rId3"/></p:sldIdLst>` +
+    `<p:sldSz cx="${SW}" cy="${SH}"/><p:notesSz cx="6858000" cy="9144000"/>` +
+    `</p:presentation>`;
+  const presRels = XML_HEAD +
+    `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+    `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="slideMasters/slideMaster1.xml"/>` +
+    `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide1.xml"/>` +
+    `<Relationship Id="rId3" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide2.xml"/>` +
+    `</Relationships>`;
+  const rels = XML_HEAD +
+    `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+    `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="ppt/presentation.xml"/>` +
+    `</Relationships>`;
+  const contentTypes = XML_HEAD +
+    `<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">` +
+    `<Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>` +
+    `<Default Extension="xml" ContentType="application/xml"/>` +
+    `<Override PartName="/ppt/presentation.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.presentation.main+xml"/>` +
+    `<Override PartName="/ppt/slides/slide1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>` +
+    `<Override PartName="/ppt/slides/slide2.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slide+xml"/>` +
+    `<Override PartName="/ppt/slideLayouts/slideLayout1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideLayout+xml"/>` +
+    `<Override PartName="/ppt/slideMasters/slideMaster1.xml" ContentType="application/vnd.openxmlformats-officedocument.presentationml.slideMaster+xml"/>` +
+    `<Override PartName="/ppt/theme/theme1.xml" ContentType="application/vnd.openxmlformats-officedocument.theme+xml"/>` +
+    `</Types>`;
+  const EMPTY_TREE = `<p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>` +
+    `<p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr></p:spTree>`;
+  const master = XML_HEAD +
+    `<p:sldMaster xmlns:a="${NS_A}" xmlns:r="${NS_R}" xmlns:p="${NS_P}">` +
+    `<p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>${EMPTY_TREE}</p:cSld>` +
+    `<p:clrMap bg1="lt1" tx1="dk1" bg2="lt2" tx2="dk2" accent1="accent1" accent2="accent2" accent3="accent3" accent4="accent4" accent5="accent5" accent6="accent6" hlink="hlink" folHlink="folHlink"/>` +
+    `<p:sldLayoutIdLst><p:sldLayoutId id="2147483649" r:id="rId1"/></p:sldLayoutIdLst>` +
+    `<p:txStyles><p:titleStyle><a:lvl1pPr algn="l"><a:defRPr sz="2000"/></a:lvl1pPr></p:titleStyle>` +
+    `<p:bodyStyle><a:lvl1pPr algn="l"><a:defRPr sz="1200"/></a:lvl1pPr></p:bodyStyle>` +
+    `<p:otherStyle><a:lvl1pPr algn="l"><a:defRPr sz="1200"/></a:lvl1pPr></p:otherStyle></p:txStyles>` +
+    `</p:sldMaster>`;
+  const masterRels = XML_HEAD +
+    `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+    `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>` +
+    `<Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/theme" Target="../theme/theme1.xml"/>` +
+    `</Relationships>`;
+  const layout = XML_HEAD +
+    `<p:sldLayout xmlns:a="${NS_A}" xmlns:r="${NS_R}" xmlns:p="${NS_P}" type="blank" preserve="1">` +
+    `<p:cSld name="Blank">${EMPTY_TREE}</p:cSld><p:clrMapOvr><a:masterClrMapping/></p:clrMapOvr></p:sldLayout>`;
+  const layoutRels = XML_HEAD +
+    `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+    `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideMaster" Target="../slideMasters/slideMaster1.xml"/>` +
+    `</Relationships>`;
+  const slideRels = XML_HEAD +
+    `<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">` +
+    `<Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slideLayout" Target="../slideLayouts/slideLayout1.xml"/>` +
+    `</Relationships>`;
+  const scheme = (n, v) => `<a:${n}><a:srgbClr val="${v}"/></a:${n}>`;
+  const theme = XML_HEAD +
+    `<a:theme xmlns:a="${NS_A}" name="Office Theme"><a:themeElements>` +
+    `<a:clrScheme name="Office"><a:dk1><a:sysClr val="windowText" lastClr="000000"/></a:dk1>` +
+    `<a:lt1><a:sysClr val="window" lastClr="FFFFFF"/></a:lt1>` +
+    scheme('dk2', '44546A') + scheme('lt2', 'E7E6E6') +
+    scheme('accent1', '4F46E5') + scheme('accent2', '0D9488') + scheme('accent3', '7C3AED') +
+    scheme('accent4', '0284C7') + scheme('accent5', '64748B') + scheme('accent6', 'B45309') +
+    scheme('hlink', '0563C1') + scheme('folHlink', '954F72') + `</a:clrScheme>` +
+    `<a:fontScheme name="Office"><a:majorFont><a:latin typeface="${FONT_PPT}"/><a:ea typeface="${FONT_PPT}"/><a:cs typeface=""/></a:majorFont>` +
+    `<a:minorFont><a:latin typeface="${FONT_PPT}"/><a:ea typeface="${FONT_PPT}"/><a:cs typeface=""/></a:minorFont></a:fontScheme>` +
+    `<a:fmtScheme name="Office">` +
+    `<a:fillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:fillStyleLst>` +
+    `<a:lnStyleLst><a:ln w="6350"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="12700"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln><a:ln w="19050"><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:ln></a:lnStyleLst>` +
+    `<a:effectStyleLst><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle><a:effectStyle><a:effectLst/></a:effectStyle></a:effectStyleLst>` +
+    `<a:bgFillStyleLst><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill><a:solidFill><a:schemeClr val="phClr"/></a:solidFill></a:bgFillStyleLst>` +
+    `</a:fmtScheme></a:themeElements></a:theme>`;
+
+  return zipStore([
+    { name: '[Content_Types].xml', data: contentTypes },
+    { name: '_rels/.rels', data: rels },
+    { name: 'ppt/presentation.xml', data: presentation },
+    { name: 'ppt/_rels/presentation.xml.rels', data: presRels },
+    { name: 'ppt/slides/slide1.xml', data: s1 },
+    { name: 'ppt/slides/slide2.xml', data: s2 },
+    { name: 'ppt/slides/_rels/slide1.xml.rels', data: slideRels },
+    { name: 'ppt/slides/_rels/slide2.xml.rels', data: slideRels },
+    { name: 'ppt/slideLayouts/slideLayout1.xml', data: layout },
+    { name: 'ppt/slideLayouts/_rels/slideLayout1.xml.rels', data: layoutRels },
+    { name: 'ppt/slideMasters/slideMaster1.xml', data: master },
+    { name: 'ppt/slideMasters/_rels/slideMaster1.xml.rels', data: masterRels },
+    { name: 'ppt/theme/theme1.xml', data: theme }
+  ]);
+}
+
+/* ============================================================
+   14. editor
+   ============================================================ */
+const inp = (path, val, ph, type) => `<input class="f" type="${type || 'text'}" data-path="${path}" value="${E(val)}" placeholder="${E(ph || '')}">`;
+const area = (path, val, rows) => `<textarea class="f" data-path="${path}" rows="${rows || 2}">${E(val)}</textarea>`;
+const sel = (path, val, opts) => `<select class="f" data-path="${path}">` +
+  opts.map(o => `<option value="${E(o[0])}"${String(o[0]) === String(val) ? ' selected' : ''}>${E(o[1])}</option>`).join('') + `</select>`;
+const mini = (act, kind, id, txt, cls) => `<button class="mini${cls ? ' ' + cls : ''}" data-act="${act}" data-kind="${kind || ''}" data-id="${id || ''}">${txt}</button>`;
+
+function srcOpts(val) {
+  let s = `<option value="">— 선택 —</option><optgroup label="정보주체 / 취급자">`;
+  (doc.actors || []).forEach(a => { s += `<option value="${a.id}"${a.id === val ? ' selected' : ''}>${E(a.name.replace(/\n/g, ' '))}</option>`; });
+  s += `</optgroup><optgroup label="DB · 저장소">`;
+  (doc.dbs || []).forEach(a => { s += `<option value="${a.id}"${a.id === val ? ' selected' : ''}>${E(a.name)}</option>`; });
+  return s + `</optgroup>`;
+}
+function dstOpts(val) {
+  let s = `<option value="">— 선택 —</option><optgroup label="DB · 저장소">`;
+  (doc.dbs || []).forEach(a => { s += `<option value="${a.id}"${a.id === val ? ' selected' : ''}>${E(a.name)}</option>`; });
+  s += `</optgroup><optgroup label="외부 연계 · 제공">`;
+  (doc.exts || []).forEach(a => { s += `<option value="${a.id}"${a.id === val ? ' selected' : ''}>${E(a.name)}</option>`; });
+  return s + `</optgroup>`;
+}
+function setOpts(val) {
+  const s = [`<option value="0"${!Number(val) ? ' selected' : ''}>— 없음 —</option>`];
+  (doc.sets || []).forEach((x, i) => { s.push(`<option value="${i + 1}"${Number(val) === i + 1 ? ' selected' : ''}>${i + 1} · ${E(x.title || '')}</option>`); });
+  return s.join('');
+}
+
+function renderEditor(keepView) {
+  const d = doc, el = $('#editor');
+  if (!el) return;
+  const prevOpen = $$('details.sec', el).map(x => x.open);
+  const prevScroll = el.scrollTop;
+  const nFlow = (d.flows || []).length;
+  let h = '';
+
+  h += `<div class="ehead"><h2>정보 입력</h2><p>입력하는 즉시 흐름도에 반영됩니다. 저장은 자동입니다.</p></div>`;
+
+  /* ---- 기본 정보 ---- */
+  h += `<details class="sec" open><summary>기본 정보<span class="cnt">${E(d.meta.version || '')}</span></summary><div class="secBody">
+    <div class="row2">
+      <div><label class="lb">업무·서비스명</label>${inp('meta.service', d.meta.service, 'Pleos Account')}</div>
+      <div><label class="lb">영문명</label>${inp('meta.enName', d.meta.enName, 'Pleos Account')}</div>
+    </div>
+    <div class="row3">
+      <div><label class="lb">버전</label>${inp('meta.version', d.meta.version, 'v1.0')}</div>
+      <div><label class="lb">기준일</label>${inp('meta.date', d.meta.date, '2026-01-01', 'date')}</div>
+      <div><label class="lb">기관</label>${inp('meta.org', d.meta.org, '')}</div>
+    </div>
+    <div class="row2">
+      <div><label class="lb">부서</label>${inp('meta.dept', d.meta.dept, '개인정보보호팀')}</div>
+      <div><label class="lb">도식 언어</label>${sel('meta.en', d.meta.en ? '1' : '0', [['0', '한국어'], ['1', 'English (EN)']])}</div>
+    </div>
+    <label class="lb">프리셋으로 새로 시작</label>
+    <div class="row2">
+      <div><select class="f" id="presetSel"><option value="pleos">Pleos Account v1.8</option><option value="kr">국내 일반 서비스</option><option value="blank">빈 문서</option></select></div>
+      <div><button class="mini" id="presetGo" style="width:100%;height:32px">불러오기</button></div>
+    </div>
+    <p class="note">현재 문서를 덮어씁니다. 두 번 눌러 확인합니다.</p>
+  </div></details>`;
+
+  /* ---- 처리 개인정보 세트 ---- */
+  h += `<details class="sec" open><summary>처리 개인정보 세트<span class="cnt">${(d.sets || []).length}</span></summary><div class="secBody">
+    <p class="note">번호 1·2·3이 흐름도 화살표의 번호 및 오른쪽 '처리 개인정보' 카드와 연결됩니다.</p>`;
+  (d.sets || []).forEach((s, i) => {
+    h += `<div class="card"><div class="hd"><span class="idx">${i + 1}</span><span class="ttl">${E(s.title || '새 항목')}</span>
+      ${mini('up', 'sets', s.id, '↑')}${mini('down', 'sets', s.id, '↓')}${mini('del', 'sets', s.id, '삭제', 'del')}</div>
+      <div class="row2">
+        <div><label class="lb">항목명</label>${inp('sets.' + s.id + '.title', s.title, '회원가입')}</div>
+        <div><label class="lb">영문명</label>${inp('sets.' + s.id + '.en', s.en, '')}</div>
+      </div>
+      <label class="lb">필수 항목 (쉼표로 구분)</label>${area('sets.' + s.id + '.required', s.required, 2)}
+      <label class="lb">선택 항목</label>${area('sets.' + s.id + '.optional', s.optional, 2)}
+    </div>`;
+  });
+  h += `<button class="addbtn" data-act="add" data-kind="sets">＋ 처리 개인정보 세트 추가</button></div></details>`;
+
+  /* ---- 주체 ---- */
+  h += `<details class="sec"><summary>정보주체 · 취급자<span class="cnt">${(d.actors || []).length}</span></summary><div class="secBody">`;
+  (d.actors || []).forEach(a => {
+    h += `<div class="card"><div class="hd"><span class="idx">${a.kind === 'staff' ? '취급자' : '주체'}</span><span class="ttl">${E(a.name.replace(/\n/g, ' '))}</span>
+      ${mini('del', 'actors', a.id, '삭제', 'del')}</div>
+      <div class="row2">
+        <div><label class="lb">명칭</label>${inp('actors.' + a.id + '.name', a.name, '이용자 (회원)')}</div>
+        <div><label class="lb">구분</label>${sel('actors.' + a.id + '.kind', a.kind, [['subject', '정보주체'], ['staff', '개인정보취급자']])}</div>
+      </div>
+      <label class="lb">영문명</label>${inp('actors.' + a.id + '.en', a.en, '')}
+    </div>`;
+  });
+  h += `<button class="addbtn" data-act="add" data-kind="actors">＋ 주체 · 취급자 추가</button></div></details>`;
+
+  /* ---- DB ---- */
+  h += `<details class="sec"><summary>DB · 저장소<span class="cnt">${(d.dbs || []).length}</span></summary><div class="secBody">`;
+  (d.dbs || []).forEach(a => {
+    h += `<div class="card"><div class="hd"><span class="idx">DB</span><span class="ttl">${E(a.name)}</span>${mini('del', 'dbs', a.id, '삭제', 'del')}</div>
+      <div class="row2">
+        <div><label class="lb">명칭</label>${inp('dbs.' + a.id + '.name', a.name, '회원 DB')}</div>
+        <div><label class="lb">보유기간</label>${inp('dbs.' + a.id + '.retention', a.retention, '탈퇴 시까지')}</div>
+      </div>
+      <label class="lb">영문명</label>${inp('dbs.' + a.id + '.en', a.en, '')}
+      <label class="lb">비고 (DB 안에 표시)</label>${inp('dbs.' + a.id + '.note', a.note, '암호화 저장 · 접근통제')}
+    </div>`;
+  });
+  h += `<button class="addbtn" data-act="add" data-kind="dbs">＋ DB 추가</button></div></details>`;
+
+  /* ---- 외부 연계 ---- */
+  h += `<details class="sec"><summary>외부 연계 · 제공<span class="cnt">${(d.exts || []).length}</span></summary><div class="secBody">
+    <p class="note">수탁사 · 재수탁사 · 제3자 제공처 · 국외이전(해외 클라우드/법인)을 구분해 입력하세요.</p>`;
+  (d.exts || []).forEach(a => {
+    h += `<div class="card"><div class="hd"><span class="idx">${E(kindLabel(a.kind))}</span><span class="ttl">${E(a.name)}</span>${mini('del', 'exts', a.id, '삭제', 'del')}</div>
+      <label class="lb">명칭</label>${inp('exts.' + a.id + '.name', a.name, 'Amazon Web Services Inc.')}
+      <div class="row2">
+        <div><label class="lb">구분</label>${sel('exts.' + a.id + '.kind', a.kind, [['trust', '위탁'], ['retrust', '재위탁'], ['third', '제3자 제공'], ['cross', '국외이전']])}</div>
+        <div><label class="lb">국가</label>${inp('exts.' + a.id + '.country', a.country, 'KR / US · DE')}</div>
+      </div>
+      <div class="row2">
+        <div><label class="lb">법적 근거</label>${inp('exts.' + a.id + '.basis', a.basis, '§28의8①3')}</div>
+        <div><label class="lb">비고</label>${inp('exts.' + a.id + '.sub', a.sub, '인프라 운영')}</div>
+      </div>
+      <label class="lb">영문명</label>${inp('exts.' + a.id + '.en', a.en, '')}
+      <label class="lb">위탁 모체 (재위탁인 경우)</label>${sel('exts.' + a.id + '.parent', a.parent || '', [['', '— 없음 —']].concat((d.exts || []).filter(x => x.id !== a.id).map(x => [x.id, x.name])))}
+      <label class="lb">표시 단계 (재위탁 자식)</label>${sel('exts.' + a.id + '.stage', a.stage || '', [['', '— 모든 단계 —'], ['1', '수집'], ['2', '보유·이용·제공']])}
+    </div>`;
+  });
+  h += `<button class="addbtn" data-act="add" data-kind="exts">＋ 외부 연계 추가</button></div></details>`;
+
+  /* ---- 흐름 ---- */
+  h += `<details class="sec" open><summary>흐름 행<span class="cnt">${nFlow}</span></summary><div class="secBody">
+    <p class="note">화살표 하나가 한 행입니다. 출발 → 처리업무 → 도착 순서로 입력하세요.</p>`;
+  (d.flows || []).forEach((f, i) => {
+    const srcN = (d.actors || []).concat(d.dbs || []).filter(x => x.id === f.src)[0];
+    const dstN = (d.dbs || []).concat(d.exts || []).filter(x => x.id === f.dst)[0];
+    h += `<div class="card"><div class="hd"><span class="idx">#${i + 1}</span>
+      <span class="ttl">${E(((srcN && srcN.name) || '?').replace(/\n/g, ' '))} → ${E((dstN && dstN.name) || '?')}</span>
+      ${mini('up', 'flows', f.id, '↑')}${mini('down', 'flows', f.id, '↓')}${mini('dup', 'flows', f.id, '복제')}${mini('del', 'flows', f.id, '삭제', 'del')}</div>
+      <div class="row2">
+        <div><label class="lb">생명주기</label>${sel('flows.' + f.id + '.stage', f.stage, [['1', '수집'], ['2', '보유·이용·제공']])}</div>
+        <div><label class="lb">전송 방식</label>${sel('flows.' + f.id + '.mode', f.mode, [['online', '온라인 (실선)'], ['offline', '위탁·오프라인 (파선)'], ['encrypted', '암호화 (인디고 실선)'], ['cross', '국외이전 (점쇄선)']])}</div>
+      </div>
+      <label class="lb">출발 (정보주체 · 취급자 · DB)</label><select class="f" data-path="flows.${f.id}.src">${srcOpts(f.src)}</select>
+      <label class="lb">도착 (DB · 외부 연계)</label><select class="f" data-path="flows.${f.id}.dst">${dstOpts(f.dst)}</select>
+      <label class="lb">처리 업무 (화살표 위 굵은 라벨)</label>${inp('flows.' + f.id + '.module', f.module, '회원가입 · 로그인')}
+      <label class="lb">행위 라벨 (화살표 아래 라벨)</label>${inp('flows.' + f.id + '.label', f.label, '가입 · 로그인 입력')}
+      <div class="row2">
+        <div><label class="lb">연결 번호</label><select class="f" data-path="flows.${f.id}.set">${setOpts(f.set)}</select></div>
+        <div><label class="lb">우려사항 태그</label>${inp('flows.' + f.id + '.tags', f.tags, 'A, B')}</div>
+      </div>
+    </div>`;
+  });
+  h += `<div class="row3" style="margin-top:8px">
+      <button class="addbtn" data-act="add-flow" data-stage="1">＋ 수집</button>
+      <button class="addbtn" data-act="add-flow" data-stage="2">＋ 보유·이용</button>
+      <button class="addbtn" data-act="add-flow" data-stage="3">＋ 파기</button>
+    </div></div></details>`;
+
+  /* ---- 파기 ---- */
+  h += `<details class="sec"><summary>파기 기준<span class="cnt">${(d.destroy.criteria || []).length}</span></summary><div class="secBody">`;
+  (d.destroy.criteria || []).forEach(c => {
+    h += `<div class="card"><div class="hd"><span class="idx">파기</span><span class="ttl">${E(c.title || '')}</span>${mini('del', 'criteria', c.id, '삭제', 'del')}</div>
+      <label class="lb">제목</label>${inp('destroy.criteria.' + c.id + '.title', c.title, '탈퇴 시 즉시 파기')}
+      <label class="lb">기준 · 방법</label>${inp('destroy.criteria.' + c.id + '.sub', c.sub, 'CI는 72시간 내 삭제')}
+      <label class="lb">대상 DB</label>${sel('destroy.criteria.' + c.id + '.db', c.db, [['', '— 없음 —']].concat((d.dbs || []).map(x => [x.id, x.name])))}
+      <label class="lb">우려사항 태그</label>${inp('destroy.criteria.' + c.id + '.tags', c.tags || '', 'E')}
+    </div>`;
+  });
+  h += `<button class="addbtn" data-act="add" data-kind="criteria">＋ 파기 기준 추가</button>
+    <label class="lb">파기 방법 문구</label>${area('destroy.method', d.destroy.method, 2)}
+  </div></details>`;
+
+  /* ---- 설명 · 우려사항 ---- */
+  h += `<details class="sec"><summary>업무흐름 설명<span class="cnt">${(d.notes || []).length}</span></summary><div class="secBody">
+    <p class="note">한 줄이 흐름도 2페이지의 카드 하나가 됩니다.</p>
+    <textarea class="f" data-list="notes" rows="7">${E((d.notes || []).join('\n'))}</textarea>
+  </div></details>`;
+
+  h += `<details class="sec"><summary>우려사항 · 체크포인트<span class="cnt">${(d.risks || []).length}</span></summary><div class="secBody">
+    <p class="note">한 줄에 하나씩, "A. 내용" 형식으로 입력하면 흐름도의 A 배지와 연결됩니다.</p>
+    <textarea class="f" data-list="risks" rows="8">${E((d.risks || []).map(r => r.tag + '. ' + r.text).join('\n'))}</textarea>
+  </div></details>`;
+
+  h += `<p class="note" style="margin:18px 0 0">${E(d.meta.service || '')} · ${E(d.meta.version || '')} · 저장됨</p>`;
+
+  el.innerHTML = h;
+  if (keepView && prevOpen.length) {
+    $$('details.sec', el).forEach((x, i) => { if (i < prevOpen.length) x.open = prevOpen[i]; });
+    el.scrollTop = prevScroll;
+  } else {
+    el.scrollTop = 0;
+  }
+}
+
+function setPath(path, val) {
+  const q = path.split('.');
+  const k = q[0];
+  if (k === 'meta') { doc.meta[q[1]] = val; return; }
+  if (k === 'flows' || k === 'actors' || k === 'dbs' || k === 'exts' || k === 'sets') {
+    const o = (doc[k] || []).filter(x => x.id === q[1])[0];
+    if (o) o[q[2]] = val;
+    return;
+  }
+  if (k === 'destroy') {
+    if (q[1] === 'method') doc.destroy.method = val;
+    else if (q[1] === 'criteria') {
+      const o = (doc.destroy.criteria || []).filter(x => x.id === q[2])[0];
+      if (o) o[q[3]] = val;
+    }
+  }
+}
+function parseRisks(txt) {
+  return txt.split('\n').map((line, i) => {
+    const s = line.trim();
+    if (!s) return null;
+    const m = /^([A-Za-z가-힣])[.)]\s*(.+)$/.exec(s);
+    if (m && m[1].length === 1) return { tag: m[1], text: m[2] };
+    return { tag: String.fromCharCode(65 + i), text: s };
+  }).filter(Boolean);
+}
+
+function findByKind(kind) {
+  if (kind === 'criteria') return doc.destroy.criteria;
+  return doc[kind] || [];
+}
+function onEditorClick(e) {
+  const b = e.target.closest('[data-act]');
+  if (!b) return;
+  const act = b.dataset.act, kind = b.dataset.kind, id = b.dataset.id;
+  let structural = true;
+
+  if (act === 'del') {
+    if (kind === 'criteria') doc.destroy.criteria = doc.destroy.criteria.filter(x => x.id !== id);
+    else doc[kind] = doc[kind].filter(x => x.id !== id);
+  } else if (act === 'up' || act === 'down') {
+    const arr = findByKind(kind);
+    const i = arr.findIndex(x => x.id === id);
+    if (i >= 0) {
+      let j = i + (act === 'up' ? -1 : 1);
+      if (kind === 'flows') {
+        const st = arr[i].stage;
+        while (j >= 0 && j < arr.length && Number(arr[j].stage) !== Number(st)) j += (act === 'up' ? -1 : 1);
+      }
+      if (j >= 0 && j < arr.length) { const t = arr[i]; arr[i] = arr[j]; arr[j] = t; }
+    }
+  } else if (act === 'dup') {
+    const arr = doc.flows;
+    const i = arr.findIndex(x => x.id === id);
+    if (i >= 0) { const c = clone(arr[i]); c.id = uid('f'); arr.splice(i + 1, 0, c); }
+  } else if (act === 'add-flow') {
+    const st = Number(b.dataset.stage) || 1;
+    if (st === 3) {
+      doc.destroy.criteria.push({ id: uid('c'), title: '새 파기 기준', sub: '', db: (doc.dbs[0] || {}).id || '', tags: '' });
+    } else {
+      doc.flows.push({
+        id: uid('f'), stage: st,
+        src: (st === 1 ? ((doc.actors[0] || {}).id || '') : ((doc.dbs[0] || {}).id || '')),
+        module: '', label: '', mode: st === 1 ? 'encrypted' : 'offline', set: 1, tags: '',
+        dst: st === 1 ? ((doc.dbs[0] || {}).id || '') : ((doc.exts[0] || {}).id || '')
+      });
+    }
+  } else if (act === 'add') {
+    if (kind === 'sets') doc.sets.push({ id: uid('s'), title: '새 항목', en: '', required: '', optional: '' });
+    if (kind === 'actors') doc.actors.push({ id: uid('a'), kind: 'subject', name: '새 정보주체', en: '' });
+    if (kind === 'dbs') doc.dbs.push({ id: uid('d'), name: '새 DB', en: '', retention: '', note: '' });
+    if (kind === 'exts') doc.exts.push({ id: uid('x'), kind: 'trust', country: 'KR', basis: '', name: '새 수탁사', en: '', sub: '' });
+    if (kind === 'criteria') doc.destroy.criteria.push({ id: uid('c'), title: '새 파기 기준', sub: '', db: (doc.dbs[0] || {}).id || '', tags: '' });
+  } else {
+    structural = false;
+  }
+  if (structural) { renderEditor(true); render(); saveDoc(); }
+}
+
+/* ============================================================
+   15. events / exports / init
+   ============================================================ */
+function onEditorInput(e) {
+  const t = e.target;
+  if (!t || !t.matches) return;
+  if (t.dataset.path) {
+    const path = t.dataset.path;
+    let v = t.value;
+    if (path === 'meta.en') v = v === '1';
+    setPath(path, v);
+    renderSoon();
+    saveDoc();
+  } else if (t.dataset.list === 'notes') {
+    doc.notes = t.value.split('\n').map(s => s.trim()).filter(Boolean);
+    renderSoon(); saveDoc();
+  } else if (t.dataset.list === 'risks') {
+    doc.risks = parseRisks(t.value);
+    renderSoon(); saveDoc();
+  }
+}
+
+let armedPreset = null;
+function applyPreset(key) {
+  doc = (PRESETS[key] || PRESETS.pleos)();
+  renderEditor(); computeFit(); ui.fit = true; render(); saveDoc();
+}
+function setExtras(on) {
+  ui.extras = !!on;
+  $('#extraBtn').classList.toggle('on', ui.extras);
+  $('#extraBtn').setAttribute('aria-pressed', ui.extras ? 'true' : 'false');
+  saveUi();
+  render();
+}
+
+function bind() {
+  $('#editor').addEventListener('input', onEditorInput);
+  $('#editor').addEventListener('change', onEditorInput);
+  $('#editor').addEventListener('click', (e) => {
+    onEditorClick(e);
+    const b = e.target.closest('#presetGo');
+    if (b) {
+      const key = ($('#presetSel') || {}).value || 'pleos';
+      if (armedPreset === key) {
+        armedPreset = null;
+        applyPreset(key);
+        toast('프리셋을 불러왔습니다');
+        b.textContent = '불러오기';
+      } else {
+        armedPreset = key;
+        b.textContent = '한 번 더 누르면 덮어씁니다';
+        toast('현재 문서가 덮어써집니다 · 한 번 더 누르세요');
+      }
+    }
+  });
+
+  $$('.tab').forEach(b => b.addEventListener('click', () => {
+    $$('.tab').forEach(x => x.classList.toggle('on', x === b));
+    document.body.dataset.pane = b.dataset.pane;
+    if (b.dataset.pane === 'chart') { computeFit(); render(); }
+  }));
+
+  $('#themeBtn').addEventListener('click', () => {
+    ui.theme = ui.theme === 'dark' ? 'light' : 'dark';
+    document.body.dataset.theme = ui.theme;
+    saveUi(); render();
+  });
+
+  $('#extraBtn').addEventListener('click', () => {
+    setExtras(!ui.extras);
+    if (ui.extras) toast('설명·체크포인트를 함께 표시합니다');
+  });
+
+  $$('[data-zoom]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.zoom;
+    if (k === 'fit') { ui.fit = true; computeFit(); render(); return; }
+    ui.fit = false;
+    const base = ui.scale || 1;
+    ui.scale = clamp(k === '+' ? base * 1.15 : base / 1.15, 0.18, 2.6);
+    render();
+  }));
+
+  $$('[data-dl]').forEach(b => b.addEventListener('click', () => {
+    const k = b.dataset.dl;
+    if (k === 'svg') exportSvg();
+    else if (k === 'png') exportPng();
+    else if (k === 'pptx') exportPptx();
+    else if (k === 'pdf') window.print();
+    else if (k === 'json') exportJson();
+    else if (k === 'load') $('#fileIn').click();
+  }));
+
+  $('#fileIn').addEventListener('change', (e) => {
+    const f = e.target.files && e.target.files[0];
+    if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        doc = normalise(JSON.parse(String(r.result)));
+        renderEditor(); computeFit(); ui.fit = true; render(); saveDoc();
+        toast('불러왔습니다');
+      } catch (err) { toast('JSON 파일을 읽을 수 없습니다'); }
+    };
+    r.readAsText(f);
+    e.target.value = '';
+  });
+
+  const host = $('#svgHost');
+  host.addEventListener('click', (e) => {
+    if (window.innerWidth > 1000) return;
+    const onSvg = e.target.closest('svg');
+    if (!onSvg) return;
+    const r = onSvg.getBoundingClientRect();
+    const px = (e.clientX - r.left) / ui.scale, py = (e.clientY - r.top) / ui.scale;
+    if (ui.fit) {
+      ui.fit = false; ui.scale = 0.9; render();
+      const c = $('#canvas');
+      c.scrollLeft = Math.max(0, px * ui.scale - c.clientWidth / 2);
+      c.scrollTop = Math.max(0, py * ui.scale - c.clientHeight / 2);
+    } else { ui.fit = true; computeFit(); render(); }
+  });
+
+  let rt = 0;
+  window.addEventListener('resize', () => {
+    clearTimeout(rt);
+    rt = setTimeout(() => { if (ui.fit) { computeFit(); render(); } }, 160);
+  });
+}
+
+function baseName() {
+  const s = (doc.meta.service || 'privacy-flow').replace(/[\\/:*?"<>|\s]+/g, '_');
+  return s + '_개인정보흐름도_' + (doc.meta.version || '');
+}
+function exportSvg() {
+  const p = pal('light'), g = buildAll(p);
+  download(baseName() + '.svg', new Blob([svgSource(g, p)], { type: 'image/svg+xml;charset=utf-8' }));
+  toast('SVG 저장 완료');
+}
+function exportJson() {
+  download(baseName() + '.json', new Blob([JSON.stringify(doc, null, 2)], { type: 'application/json' }));
+  toast('JSON 저장 완료');
+}
+function exportPng() {
+  const p = pal('light'), g = buildAll(p);
+  const svg = svgSource(g, p);
+  const scale = 2.2;
+  const blob = new Blob([svg], { type: 'image/svg+xml;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const img = new Image();
+  img.onload = () => {
+    try {
+      const c = document.createElement('canvas');
+      c.width = Math.round(g.W * scale);
+      c.height = Math.round(g.H * scale);
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, c.width, c.height);
+      ctx.drawImage(img, 0, 0, c.width, c.height);
+      c.toBlob(b => {
+        if (b) { download(baseName() + '.png', b); toast('PNG 저장 완료 (2.2x)'); }
+        else toast('PNG 변환 실패 — SVG로 저장해 주세요');
+      }, 'image/png');
+    } catch (err) { toast('PNG 변환 실패 — SVG로 저장해 주세요'); }
+    URL.revokeObjectURL(url);
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); toast('PNG 변환 실패 — SVG로 저장해 주세요'); };
+  img.src = url;
+}
+function exportPptx() {
+  try {
+    download(baseName() + '.pptx', pptxBuild());
+    toast('PPTX 저장 완료 · 16:9 2장 (파워포인트에서 수정 가능)');
+  } catch (err) {
+    toast('PPTX 생성 실패: ' + (err && err.message ? err.message : err));
+  }
+}
+
+function init() {
+  loadUi();
+  doc = loadDoc();
+  document.body.dataset.theme = ui.theme;
+  renderEditor();
+  computeFit();
+  ui.fit = true;
+  $('#extraBtn').classList.toggle('on', ui.extras);
+  $('#extraBtn').setAttribute('aria-pressed', ui.extras ? 'true' : 'false');
+  render();
+  bind();
+  setTimeout(() => { if (ui.fit) { computeFit(); render(); } }, 260);
+}
+
+window.__pf = {
+  get g() { return lastG; },
+  doc: () => doc,
+  ui: () => ui,
+  render: () => render(),
+  build: () => buildFlow(pal('light')),
+  buildSummary: () => buildSummary(pal('light')),
+  buildAll: () => buildAll(pal('light')),
+  svg: () => svgSource(buildAll(pal('light')), pal('light')),
+  pptx: () => pptxBuild(),
+  setExtras
+};
+
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+else init();
+})();
+</script>
+</body>
+</html>
