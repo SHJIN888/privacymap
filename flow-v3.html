@@ -719,10 +719,10 @@ function pushOval(a, x, y, w, h, o) {
   a.push({ t: 'oval', x, y, w, h, fill: o && o.fill, stroke: o && o.stroke, sw: o && o.sw != null ? o.sw : 1, dash: (o && o.dash) || null });
 }
 function pushLine(a, x1, y1, x2, y2, o) {
-  a.push({ t: 'line', x1, y1, x2, y2, stroke: (o && o.stroke) || '#000', sw: (o && o.sw) || 1, dash: (o && o.dash) || null });
+  a.push({ t: 'line', x1, y1, x2, y2, stroke: (o && o.stroke) || '#000', sw: (o && o.sw) || 1, dash: (o && o.dash) || null, tag: (o && o.tag) || null });
 }
-function pushArrow(a, pts, mode, sw) {
-  a.push({ t: 'arrow', pts, mode: mode || 'online', sw: sw || 1.5 });
+function pushArrow(a, pts, mode, sw, tag) {
+  a.push({ t: 'arrow', pts, mode: mode || 'online', sw: sw || 1.5, tag: tag || null });
 }
 function pushIcon(a, x, y, size, name, color, sw) {
   a.push({ t: 'icon', x, y, size, name, color, sw: sw || 1.5 });
@@ -753,6 +753,9 @@ const liveFlows = () => (doc.flows || []).filter(f => {
   const dstOk = f.dst[0] === 'x' ? doc.exts.some(x => x.id === f.dst) : doc.dbs.some(d => d.id === f.dst);
   return !!(srcOk && dstOk);
 });
+/* DB card boxes of each stage (filled while drawing) — the destroy rail hangs from them */
+const STAGE_DB = {};
+
 function stageRows(st) {
   const rows = liveFlows().filter(f => Number(f.stage) === st);
   const grp = f => (f.dst[0] === 'd' ? 0 : (f.src[0] === 'd' ? 1 : 2));
@@ -922,14 +925,39 @@ function planExt(rows, centers, hs, p, stage) {
   const roots = boxes.filter(b => b.idx.length).sort((a, b) => (a.cy - a.h / 2) - (b.cy - b.h / 2));
   let floor = -1e9;
   roots.forEach(b => {
-    b.y = Math.max(b.cy - b.h / 2, floor);
-    let bottom = b.y + b.h;
-    kidsOf(b.ext.id, stage, p).forEach(k => {
+    const kids = kidsOf(b.ext.id, stage, p).map(k => {
       const tags = ui.extras ? tagsFor(k.id, stage) : [];
       const spec = extSpec(k, tags, p);
-      boxes.push({ ext: k, spec, tags, idx: [], h: spec.h, below: b.ext.id, y: bottom + 16 });
-      bottom = bottom + 16 + spec.h;
+      return { ext: k, spec, tags, h: spec.h, idx: use[k.id] || [], y: 0 };
     });
+    /* a re-trust child that has no flow row of its own is stacked under its parent,
+       inside the parent's row block, so it never pushes the next row down */
+    const stacked = kids.length && !kids.some(k => k.idx.length);
+    let bottom;
+    if (stacked) {
+      const groupH = b.h + 16 + kids.reduce((s, k, i) => s + k.h + (i ? 10 : 0), 0);
+      const blockTop = centers[b.idx[0]] - hs[b.idx[0]] / 2;
+      b.y = Math.max(blockTop + (hs[b.idx[0]] - groupH) / 2, floor);
+      let yb = b.y + b.h + 16;
+      kids.forEach((k, i) => { if (i) yb += 10; k.y = yb; yb += k.h; });
+      bottom = yb;
+    } else {
+      b.y = Math.max(b.cy - b.h / 2, floor);
+      let yb = b.y + b.h;
+      kids.forEach(k => {
+        if (k.idx.length) {
+          const want = centers[k.idx[0]] - k.h / 2;
+          k.y = Math.max(want, yb + 12);
+          yb = Math.max(yb + 12, k.y + k.h);
+        } else {
+          k.y = yb + 16;
+          yb = k.y + k.h;
+        }
+      });
+      bottom = yb;
+    }
+    kids.forEach(k => boxes.push({ ext: k.ext, spec: k.spec, tags: k.tags, idx: [], h: k.h, below: b.ext.id, y: Math.round(k.y), parent: b }));
+    b.stacked = stacked;
     floor = bottom + 10;
   });
   return boxes.filter(b => b.y != null);
@@ -938,6 +966,7 @@ function planExt(rows, centers, hs, p, stage) {
 function drawStage(stage, y0, rows, o) {
   const { p, Lx, bg, mid, fg } = o;
   const n = rows.length;
+  STAGE_DB[stage] = [];
   const hs = rows.map(f => rowNeed(f, p, stage));
   const centers = [];
   let yy2 = y0 + G.bandT + G.padT;
@@ -945,6 +974,10 @@ function drawStage(stage, y0, rows, o) {
   const rowsBottom = n ? (yy2 - G.gap) : (y0 + G.bandT + G.padT + 34);
 
   const extBoxes = n ? planExt(rows, centers, hs, p, stage) : [];
+  /* a row whose destination carries a stacked re-trust child draws its connector
+     on the parent card's centre line (the child sits below it, inside the same row) */
+  const lineY = centers.slice();
+  extBoxes.forEach(b => { if (b.stacked && b.idx.length) lineY[b.idx[0]] = b.y + b.h / 2; });
   const extBottom = extBoxes.reduce((m, b) => Math.max(m, b.y + b.h), rowsBottom);
   const bandBottom = Math.max(rowsBottom, extBottom) + G.padB;
   const bandH = bandBottom - y0;
@@ -977,20 +1010,20 @@ function drawStage(stage, y0, rows, o) {
   groups.forEach(g => {
     const act = (doc.actors || []).filter(a => a.id === g.id)[0];
     if (!act) return;
-    const top = centers[g.from] - hs[g.from] / 2 + 4;
-    const bot = centers[g.to] + hs[g.to] / 2 - 4;
+    const top = lineY[g.from] - hs[g.from] / 2 + 4;
+    const bot = lineY[g.to] + hs[g.to] / 2 - 4;
     let h = bot - top, y = top;
     const nat = actSpec(act, p).h;
     if (g.from === g.to) {
-      h = nat; y = centers[g.from] - h / 2;
+      h = nat; y = lineY[g.from] - h / 2;
     } else if (h > 104) {
       const cy = (top + bot) / 2;
       h = 96; y = cy - h / 2;
       const sx = G.A[1] + 14;
-      pushLine(mid, G.A[1], cy, sx, cy, { stroke: p.tick, sw: 1 });
-      pushLine(mid, sx, centers[g.from], sx, centers[g.to], { stroke: p.tick, sw: 1 });
+      pushLine(mid, G.A[1], cy, sx, cy, { stroke: p.tick, sw: 1, tag: 'comb' });
+      pushLine(mid, sx, lineY[g.from], sx, lineY[g.to], { stroke: p.tick, sw: 1, tag: 'comb' });
       for (let k = g.from; k <= g.to; k++) {
-        if (centers[k] < y - 2 || centers[k] > y + h + 2) startX[k] = sx;
+        if (lineY[k] < y - 2 || lineY[k] > y + h + 2) startX[k] = sx;
       }
     }
     drawActorCard(mid, fg, G.A[0], y, G.A[1] - G.A[0], h, act, p);
@@ -1022,21 +1055,23 @@ function drawStage(stage, y0, rows, o) {
       if (enters) pushLine(mid, G.C[0], spanTop, G.C[0], spanBot, { stroke: p.arw, sw: 1 });
       if (leaves) pushLine(mid, G.C[1], spanTop, G.C[1], spanBot, { stroke: p.arw, sw: 1 });
     }
+    STAGE_DB[stage].push({ id, x: G.C[0], y: top, w: G.C[1] - G.C[0], h: hh });
     drawDbCard(mid, fg, G.C[0], top, G.C[1] - G.C[0], hh, db, p, false, ui.extras ? tagsFor(id, stage) : []);
   });
 
   /* --- connectors --- */
   rows.forEach((f, i) => {
-    const ry = centers[i];
+    const ry = lineY[i];
     const srcDb = f.src[0] === 'd';
     const dstDb = f.dst[0] === 'd';
     const x1 = srcDb ? G.C[1] : (startX[i] != null ? startX[i] : G.A[1]);
     const x2 = dstDb ? G.C[0] : G.D[0];
     if (x2 <= x1 + 12) return;
-    pushArrow(mid, [[x1, ry], [x2, ry]], f.mode);
+    pushArrow(mid, [[x1, ry], [x2, ry]], f.mode, 1.5, 'flow');
     const setNo = Number(f.set) || 0;
-    if (setNo) numBadge(fg, x1 + 15, ry, setNo, p);
-    const lx = x1 + 28, lw = x2 - lx - 8;
+    /* the number badge sits above the line, clear of both the line and the card */
+    if (setNo) numBadge(fg, x1 + 14, ry - 16, setNo, p);
+    const lx = x1 + (setNo ? 30 : 28), lw = x2 - lx - 8;
     if (lw < 60) return;
     const ml = f.module ? wrapMulti(f.module, lw, 9.2, 600, false, 2) : [];
     const ll = f.label ? wrapMulti(f.label, lw, 8.4, 500, false, 2) : [];
@@ -1057,10 +1092,13 @@ function drawStage(stage, y0, rows, o) {
     const sib = extBoxes.filter(o => o !== b && o.below === b.below && !o.idx.length && o.y + o.h <= b.y + 1);
     const from = sib.length ? sib.sort((a, c) => c.y - a.y)[0] : extBoxes.filter(o => o.ext.id === b.below)[0];
     if (!from) return;
-    const x = G.D[0] + 24;
-    pushArrow(mid, [[x, from.y + from.h + 1], [x, b.y - 2]], 'offline', 1.2);
-    const midY = (from.y + from.h + b.y) / 2;
-    pushText(fg, x + 9, midY - 7, 120, 14, lang() === 'en' ? 're-trusted' : '재위탁', { size: 7.4, weight: 600, color: p.faint, align: 'left', lh: 12 });
+    /* parent bottom centre → child top centre, both ends exactly on the card borders */
+    const x = Math.round((from.x != null ? from.x : G.D[0]) + ((from.w != null ? from.w : (G.D[1] - G.D[0])) / 2));
+    const y1 = from.y + from.h, y2 = b.y;
+    if (y2 <= y1 + 6) return;
+    pushArrow(mid, [[x, y1], [x, y2]], 'offline', 1.2, 'retrust');
+    const midY = (y1 + y2) / 2;
+    pushText(fg, x + 10, midY - 7, 120, 14, lang() === 'en' ? 're-trusted' : '재위탁', { size: 7.4, weight: 600, color: p.faint, align: 'left', lh: 12 });
   });
 
   return bandBottom;
@@ -1071,12 +1109,34 @@ function drawDestroy(y0, o) {
   const { p, Lx, bg, mid, fg } = o;
   const crits = (doc.destroy && doc.destroy.criteria) || [];
   const method = (doc.destroy && doc.destroy.method) || '';
-  const cw = 332, chh = 54, gapx = 16;
+  /* a destroy card is as wide as a DB card, and the pair sits centred under the DB column */
+  const cw = G.C[1] - G.C[0];
+  const gapx = 16, rowGap = 10;
   const cols = crits.length > 1 ? 2 : 1;
   const rowsN = Math.max(1, Math.ceil(crits.length / cols));
-  const methodLines = method ? wrapMulti(method, 286, 8.8, 500, false, 4) : [];
+  const gridW = cols * cw + (cols - 1) * gapx;
+  const gx0 = Math.round((G.C[0] + G.C[1] - gridW) / 2);
+  const tw = cw - 46 - 12;
+  const xAt = j => gx0 + j * (cw + gapx);
+
+  /* measure each card, then one height per row so the row reads as a row */
+  const cells = crits.map((c, i) => {
+    const title = wrapMulti(c.title || '', tw, 10.2, 600, false, 2);
+    const db = (doc.dbs || []).filter(d => d.id === c.db)[0];
+    const cap = db ? Lx.target + ' · ' + label(db) : '';
+    const sl = c.sub ? wrapMulti(c.sub, tw, 8.2, 500, false, 2) : [];
+    const h = Math.max(54, 9 + title.length * 12.6 + (sl.length ? 2 + sl.length * 10 : 0) + (cap ? 4 + 9 : 0) + 9);
+    return { c, i, title, cap, sl, h: Math.round(h) };
+  });
+  const rowH = [], rowY = [];
+  for (let r = 0; r < rowsN; r++) rowH[r] = Math.max.apply(null, cells.slice(r * cols, r * cols + cols).map(x => x.h));
+  let ry0 = y0 + G.bandT + 14;
+  for (let r = 0; r < rowsN; r++) { rowY[r] = ry0; ry0 += rowH[r] + rowGap; }
+  const gridH = ry0 - rowGap - (y0 + G.bandT + 14);
+
+  const methodLines = method ? wrapMulti(method, 300, 8.8, 500, false, 4) : [];
   const methodH = methodLines.length ? methodLines.length * 11.4 + 18 : 0;
-  const bandH = G.bandT + 6 + Math.max(rowsN * (chh + 10) - 10, methodH) + 12;
+  const bandH = G.bandT + 14 + Math.max(gridH, methodH) + 12;
 
   pushRect(bg, 0, y0, G.sep, bandH, { fill: p.lane });
   pushOval(bg, G.M, y0 + 9, 6, 6, { fill: p.ind });
@@ -1084,43 +1144,48 @@ function drawDestroy(y0, o) {
   pushText(fg, G.M + 14 + measure(Lx.b3, 10.5, 600, false) + 9, y0 + 3, 300, 17, Lx.b3e, { size: 8, weight: 600, color: p.faint, align: 'left', ls: 1.1, lh: 14 });
   pushLine(bg, 0, y0 + G.bandT, G.sep, y0 + G.bandT, { stroke: p.hair, sw: 1 });
 
-  const top = y0 + G.bandT + 6;
-  const centers = [];
-  crits.forEach((c, i) => {
-    const cx = G.M + 240 + (i % cols) * (cw + gapx);
-    const cy = top + Math.floor(i / cols) * (chh + 10);
-    centers.push({ cx: cx + cw / 2, cy });
+  cells.forEach(cell => {
+    const j = cell.i % cols, r = Math.floor(cell.i / cols);
+    const cx = xAt(j), cy = rowY[r], chh = rowH[r];
     pushRect(mid, cx, cy, cw, chh, { rx: 7, fill: p.card, stroke: p.cardLine, sw: 1 });
     iconBadge(mid, cx + 12, cy + chh / 2 - 13, 26, 'trash', p.sl, p.slTint, p);
-    const tw = cw - 46 - 12;
-    const title = wrapMulti(c.title || '', tw, 10.2, 600, false, 2);
-    const db = (doc.dbs || []).filter(d => d.id === c.db)[0];
-    const cap = db ? Lx.target + ' · ' + label(db) : '';
-    const sl = c.sub ? wrapMulti(c.sub, tw, 8.2, 500, false, 2) : [];
-    let ty = cy + 7;
-    pushText(fg, cx + 46, ty, tw, title.length * 12.6, title, { size: 10.2, weight: 600, color: p.ink, align: 'left', lh: 12.6, valign: 'top' });
-    ty += title.length * 12.6 + 2;
-    if (sl.length) { pushText(fg, cx + 46, ty, tw, sl.length * 10, sl, { size: 8, weight: 500, color: p.mute, align: 'left', lh: 10, valign: 'top' }); }
-    if (cap) pushText(fg, cx + 46, cy + chh - 15, tw, 9, cap, { size: 7.4, weight: 600, color: p.faint, align: 'left', lh: 9, valign: 'top' });
-    if (ui.extras && c.tags) drawTagPills(fg, cx + cw - 10, cy + 8, String(c.tags).split(/[,\s]+/).filter(Boolean), p);
+    let ty = cy + 9;
+    pushText(fg, cx + 46, ty, tw, cell.title.length * 12.6, cell.title, { size: 10.2, weight: 600, color: p.ink, align: 'left', lh: 12.6, valign: 'top' });
+    ty += cell.title.length * 12.6 + 2;
+    if (cell.sl.length) pushText(fg, cx + 46, ty, tw, cell.sl.length * 10, cell.sl, { size: 8, weight: 500, color: p.mute, align: 'left', lh: 10, valign: 'top' });
+    if (cell.cap) pushText(fg, cx + 46, cy + chh - 18, tw, 9, cell.cap, { size: 7.4, weight: 600, color: p.faint, align: 'left', lh: 9, valign: 'top' });
+    if (ui.extras && cell.c.tags) drawTagPills(fg, cx + cw - 10, cy + 8, String(cell.c.tags).split(/[,\s]+/).filter(Boolean), p);
   });
 
   if (methodLines.length) {
-    const mx = G.M + 240 + (cols === 2 ? 2 * (cw + gapx) + 8 : cw + gapx);
-    pushText(fg, mx, top, 200, 12, Lx.method, { size: 8, weight: 600, color: p.mute, align: 'left', lh: 12 });
-    pushText(fg, mx, top + 14, 300, methodLines.length * 11.4, methodLines, { size: 8.8, weight: 500, color: p.ink2, align: 'left', lh: 11.4, valign: 'top' });
+    const mx = Math.min(gx0 + gridW + 20, G.sep - 120);
+    pushText(fg, mx, rowY[0], 200, 12, Lx.method, { size: 8, weight: 600, color: p.mute, align: 'left', lh: 12 });
+    pushText(fg, mx, rowY[0] + 14, Math.min(300, G.sep - mx - 10), methodLines.length * 11.4, methodLines, { size: 8.8, weight: 500, color: p.ink2, align: 'left', lh: 11.4, valign: 'top' });
   }
 
-  /* rail from the DB lane into the destroy cards */
+  /* orthogonal rail: from the bottom centre of the DB card the lane drains,
+     down to a rail above the cards, then straight into each card's top centre */
   if (crits.length) {
-    const dropX = (G.C[0] + G.C[1]) / 2;
-    const railY = y0 + 12;
-    const xs = centers.map(c => c.cx);
-    pushLine(mid, dropX, y0 - 14, dropX, railY, { stroke: p.tick, sw: 1, dash: '4 3' });
-    pushLine(mid, Math.min(dropX, ...xs) - 2, railY, Math.max(dropX, ...xs) + 2, railY, { stroke: p.tick, sw: 1, dash: '4 3' });
-    centers.forEach(c => {
-      pushArrow(mid, [[c.cx, railY], [c.cx, c.cy - 2]], 'offline', 1.1);
-    });
+    const railY = y0 + 14;
+    const xs = [];
+    for (let j = 0; j < cols; j++) if (cells[j]) xs.push(xAt(j) + cw / 2);
+    const boxes = (STAGE_DB[2] && STAGE_DB[2].length) ? STAGE_DB[2] : (STAGE_DB[1] || []);
+    const ids = crits.map(c => c.db).filter(Boolean);
+    const pool = boxes.filter(b => ids.indexOf(b.id) >= 0);
+    const trunk = (pool.length ? pool : boxes).slice().sort((a, b) => (b.y + b.h) - (a.y + a.h))[0];
+    const tx = trunk ? trunk.x + trunk.w / 2 : (G.C[0] + G.C[1]) / 2;
+    const ty0 = trunk ? trunk.y + trunk.h : y0 - 2;
+    if (ty0 < railY - 1) pushLine(mid, tx, ty0, tx, railY, { stroke: p.tick, sw: 1, dash: '4 3', tag: 'trunk' });
+    if (xs.length > 1) pushLine(mid, Math.min.apply(null, xs), railY, Math.max.apply(null, xs), railY, { stroke: p.tick, sw: 1, dash: '4 3' });
+    xs.forEach(x => pushArrow(mid, [[x, railY], [x, rowY[0]]], 'offline', 1.1, 'destroy'));
+    /* extra rows of criteria hang from the card above them in the same column */
+    for (let r = 1; r < rowsN; r++) {
+      for (let j = 0; j < cols; j++) {
+        if (!cells[r * cols + j]) break;
+        const x = xAt(j) + cw / 2;
+        pushArrow(mid, [[x, rowY[r - 1] + rowH[r - 1]], [x, rowY[r]]], 'offline', 1.1, 'destroy');
+      }
+    }
   }
   return y0 + bandH;
 }
@@ -2252,8 +2317,65 @@ window.__pf = {
   buildAll: () => buildAll(pal('light')),
   svg: () => svgSource(buildAll(pal('light')), pal('light')),
   pptx: () => pptxBuild(),
+  check: () => geoCheck(buildFlow(pal('light'))),
   setExtras
 };
+
+/* geometry self-check: every connector must land exactly on a card border */
+function geoCheck(g) {
+  const TOL = 0.75;
+  const cards = g.items.filter(i => i.t === 'rect' && i.rx >= 6 && i.w >= 60 && i.h >= 24);
+  const onEdge = (x, y) => cards.some(c => {
+    if (x < c.x - TOL || x > c.x + c.w + TOL || y < c.y - TOL || y > c.y + c.h + TOL) return false;
+    return Math.abs(x - c.x) <= TOL || Math.abs(x - (c.x + c.w)) <= TOL ||
+      Math.abs(y - c.y) <= TOL || Math.abs(y - (c.y + c.h)) <= TOL;
+  });
+  const inside = (x, y, p) => cards.some(c => x > c.x + p && x < c.x + c.w - p && y > c.y + p && y < c.y + c.h - p);
+  const arrows = g.items.filter(i => i.t === 'arrow' && i.tag);
+  const combLines = g.items.filter(i => i.t === 'line' && i.tag === 'comb');
+  const onComb = (x, y) => combLines.some(l => Math.abs(x - l.x1) <= TOL && Math.abs(x - l.x2) <= TOL &&
+    y >= Math.min(l.y1, l.y2) - TOL && y <= Math.max(l.y1, l.y2) + TOL);
+  const out = { arrows: arrows.length, startOff: [], endOff: [], through: [], badgeHits: [], cardOverlaps: [], trunkOff: [] };
+  arrows.forEach(it => {
+    const p0 = it.pts[0], pn = it.pts[it.pts.length - 1];
+    if (it.tag !== 'destroy' && !onEdge(p0[0], p0[1]) && !onComb(p0[0], p0[1])) out.startOff.push([it.tag, p0[0], p0[1]]);
+    if (!onEdge(pn[0], pn[1])) out.endOff.push([it.tag, pn[0], pn[1]]);
+    for (let i = 1; i < it.pts.length; i++) {
+      const a = it.pts[i - 1], b = it.pts[i];
+      const steps = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4));
+      for (let k = 1; k < steps; k++) {
+        const x = a[0] + (b[0] - a[0]) * k / steps, y = a[1] + (b[1] - a[1]) * k / steps;
+        if (inside(x, y, 1.2)) { out.through.push([it.tag, +x.toFixed(1), +y.toFixed(1)]); break; }
+      }
+    }
+  });
+  g.items.filter(i => i.t === 'line' && i.tag === 'trunk').forEach(l => {
+    if (!onEdge(l.x1, l.y1)) out.trunkOff.push([l.x1, l.y1]);
+  });
+  /* number badges must not sit on a connector */
+  const segDist = (px, py, a, b) => {
+    const dx = b[0] - a[0], dy = b[1] - a[1];
+    const L2 = dx * dx + dy * dy || 1;
+    let t = ((px - a[0]) * dx + (py - a[1]) * dy) / L2;
+    t = Math.max(0, Math.min(1, t));
+    return Math.hypot(px - (a[0] + t * dx), py - (a[1] + t * dy));
+  };
+  g.items.filter(i => i.t === 'oval' && Math.abs(i.w - i.h) < 0.6 && i.w >= 14 && i.w <= 21).forEach(o => {
+    const cx = o.x + o.w / 2, cy = o.y + o.h / 2, r = o.w / 2;
+    arrows.forEach(it => {
+      for (let i = 1; i < it.pts.length; i++) {
+        if (segDist(cx, cy, it.pts[i - 1], it.pts[i]) < r - 0.5) out.badgeHits.push([+cx.toFixed(1), +cy.toFixed(1), it.tag]);
+      }
+    });
+  });
+  for (let a = 0; a < cards.length; a++) for (let b = a + 1; b < cards.length; b++) {
+    const A = cards[a], B = cards[b];
+    const ox = Math.min(A.x + A.w, B.x + B.w) - Math.max(A.x, B.x);
+    const oy = Math.min(A.y + A.h, B.y + B.h) - Math.max(A.y, B.y);
+    if (ox > 1 && oy > 1) out.cardOverlaps.push([[A.x, A.y, A.w, A.h], [B.x, B.y, B.w, B.h]]);
+  }
+  return out;
+}
 
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
 else init();
