@@ -82,6 +82,9 @@ button,input,select,textarea{font-family:inherit}
 .tbtn .dot{width:7px;height:7px;border-radius:50%;background:var(--faint);transition:background .15s}
 .tbtn.on{background:var(--accentSoft);color:var(--accent);border-color:var(--accentLine)}
 .tbtn.on .dot{background:var(--accent)}
+.seg{display:inline-flex;align-items:center;gap:2px;padding:2px;border-radius:9px;background:var(--panel2);border:1px solid var(--line)}
+.seg .tbtn{height:23px;padding:0 8px;border-color:transparent;background:transparent}
+.seg .tbtn.on{background:var(--accentSoft);color:var(--accent);border-color:var(--accentLine)}
 .zpct{font-family:"JetBrains Mono",ui-monospace,monospace;font-size:10.5px;color:var(--mute);min-width:38px;text-align:center}
 .sep{width:1px;height:18px;background:var(--line);margin:0 3px}
 /* ---------- canvas ---------- */
@@ -167,6 +170,7 @@ select.f{appearance:none;background-image:linear-gradient(45deg,transparent 50%,
   .brand p{display:none}
   .topbar{padding-left:12px;padding-right:12px}
   .tbtn{height:26px;padding:0 8px;font-size:10.5px;border-radius:7px;gap:5px}
+  .seg .tbtn{height:21px;padding:0 6px;font-size:10px}
   .zpct{font-size:9.5px;min-width:32px}
   .toolbar{padding:6px 8px;gap:5px}
   .tabbar{padding:4px 8px;gap:4px}
@@ -210,6 +214,11 @@ select.f{appearance:none;background-image:linear-gradient(45deg,transparent 50%,
   <section class="chartPane">
     <div class="toolbar">
       <div class="tgroup">
+        <span class="seg" role="group" aria-label="흐름 방향">
+          <button class="tbtn on" data-dir="h" title="가로 흐름 · 왼쪽에서 오른쪽" aria-pressed="true">↔ 가로</button>
+          <button class="tbtn" data-dir="v" title="세로 흐름 · 위에서 아래로" aria-pressed="false">↕ 세로</button>
+        </span>
+        <span class="sep"></span>
         <button class="tbtn" data-zoom="-" aria-label="축소">−</button>
         <span class="zpct" id="zPct">100%</span>
         <button class="tbtn" data-zoom="+" aria-label="확대">＋</button>
@@ -365,7 +374,10 @@ function presetPleos() {
       { id: 'x_aws',   kind: 'cross',   country: 'US · DE', basis: '§28의8①3', name: 'Amazon Web Services Inc.', en: 'AWS Inc.', sub: '인프라 운영 · 데이터 보관' },
       { id: 'x_nhn',   kind: 'retrust', country: 'KR',     basis: '§26⑥',      name: 'NHN Cloud', en: 'NHN Cloud', sub: '알림톡 · SMS 발송 재위탁', parent: 'x_hk', stage: 2 },
       { id: 'x_hyo',   kind: 'trust',   country: 'KR',     basis: '§26①',      name: '효성ITX', en: 'Hyosung ITX', sub: '문의 · 상담 · 분쟁 처리 위탁' },
-      { id: 'x_third', kind: 'third',   country: 'KR',     basis: '§17①1',     name: '현대차 · 기아 · 포티투닷 · 현대엔지니어링', en: 'Hyundai · Kia · 42dot · HEC', sub: '개별 서비스 연동' }
+      { id: 'x_td_hk',  kind: 'third', country: 'KR', basis: '§17①1', name: '현대자동차㈜', en: 'Hyundai Motor Co.', sub: '통합계정 기반 개별 서비스 연동', items: '계정 식별번호, 이름, CI, 서비스 이용기록 · 회사별 상이', logo: 'hyundai' },
+      { id: 'x_td_kia', kind: 'third', country: 'KR', basis: '§17①1', name: '기아㈜', en: 'Kia Corp.', sub: '통합계정 기반 개별 서비스 연동', items: '계정 식별번호, 이름, CI, 서비스 이용기록 · 회사별 상이', logo: 'kia' },
+      { id: 'x_td_42d', kind: 'third', country: 'KR', basis: '§17①1', name: '포티투닷㈜', en: '42dot Inc.', sub: '통합계정 기반 개별 서비스 연동', items: '계정 식별번호, 이름, CI, 서비스 이용기록 · 회사별 상이', logo: 'dot42' },
+      { id: 'x_td_hec', kind: 'third', country: 'KR', basis: '§17①1', name: '현대엔지니어링㈜', en: 'Hyundai Engineering Co.', sub: '통합계정 기반 개별 서비스 연동', items: '계정 식별번호, 이름, CI, 서비스 이용기록 · 회사별 상이', logo: 'hec' }
     ],
     sets: [
       { id: 's1', title: '회원가입·로그인', en: 'Sign-up · sign-in',
@@ -388,7 +400,10 @@ function presetPleos() {
       { id: 'f9', stage: 2, src: 'd_legal',   module: '문의 · 분쟁 처리 위탁',     label: '상담 · 분쟁 대응 위탁',      mode: 'offline',   set: 5, tags: 'D', dst: 'x_hyo' },
       { id: 'f5', stage: 2, src: 'd_pleos',   module: '인프라 운영 · 데이터 보관', label: '국외이전 · 암호화 전송',     mode: 'cross',     set: 2, tags: 'C', dst: 'x_aws' },
       { id: 'f6', stage: 2, src: 'd_pleos',   module: '알림톡 · SMS 발송 위탁',     label: '위탁 발송 · 재위탁',          mode: 'offline',   set: 1, tags: 'D', dst: 'x_hk' },
-      { id: 'f7', stage: 2, src: 'd_pleos',   module: '개별 서비스 연동',          label: '제3자 제공 · 동의',         mode: 'online',    set: 2, tags: 'B', dst: 'x_third' }
+      { id: 'f7a', stage: 2, src: 'd_pleos', module: '개별 서비스 연동', label: '제3자 제공 · 동의', mode: 'online', set: 2, tags: 'B', dst: 'x_td_hk' },
+      { id: 'f7b', stage: 2, src: 'd_pleos', module: '개별 서비스 연동', label: '제3자 제공 · 동의', mode: 'online', set: 2, tags: 'B', dst: 'x_td_kia' },
+      { id: 'f7c', stage: 2, src: 'd_pleos', module: '개별 서비스 연동', label: '제3자 제공 · 동의', mode: 'online', set: 2, tags: 'B', dst: 'x_td_42d' },
+      { id: 'f7d', stage: 2, src: 'd_pleos', module: '개별 서비스 연동', label: '제3자 제공 · 동의', mode: 'online', set: 2, tags: 'B', dst: 'x_td_hec' }
     ],
     destroy: {
       criteria: [
@@ -407,7 +422,7 @@ function presetPleos() {
     ],
     risks: [
       { tag: 'A', text: '본인인증 위탁 구간의 재위탁(나이스·KCB) 동의·공개가 처리방침에 함께 표시되어야 함 (§26⑥)' },
-      { tag: 'B', text: '개별 서비스 연동은 제3자 제공 동의를 항목별로 구분해 받아야 하며, 미동의 시 서비스 이용이 제한되지 않도록 설계 (§17①1)' },
+      { tag: 'B', text: '개별 서비스 연동은 제3자 제공 동의를 항목별로 구분해 받아야 하며, 제공처(현대차·기아·포티투닷·현대엔지니어링)별 제공 항목·목적·보유기간이 달라 처리방침에 각사별로 기재해야 함 (§17①1)' },
       { tag: 'C', text: 'AWS US·DE 국외이전 — 이전받는 자·국가·시기·방법·항목·목적·보유기간을 처리방침에 기재하고 계약이행 근거를 유지 (§28의8①3)' },
       { tag: 'D', text: '수탁·재위탁사(NHN Cloud 공동 재위탁·효성ITX 상담 위탁) 사실을 처리방침에 공개하고, 접근권한 최소화·교육과 계약 종료 시 파기 확인 필요 (§26①·§26⑥)' },
       { tag: 'E', text: 'CI 72시간 내 삭제와 파기대장 기록·연 1회 파기 점검으로 파기 이행을 입증 (§21)' },
@@ -505,7 +520,7 @@ function normalise(d) {
    3. document state
    ============================================================ */
 let doc = null;
-let ui = { scale: 1, fit: true, theme: 'light', pane: 'chart', extras: false };
+let ui = { scale: 1, fit: true, theme: 'light', pane: 'chart', extras: false, dir: 'h' };
 
 function loadDoc() {
   const raw = LS.get('pf.v3.doc');   /* v2 documents are not read: this page has its own schema + presets */
@@ -522,10 +537,11 @@ function loadUi() {
     const u = JSON.parse(LS.get('pf.v3.ui') || LS.get('pf.v2.ui') || '{}');
     if (u && u.theme) ui.theme = u.theme;
     if (u && typeof u.extras === 'boolean') ui.extras = u.extras;
+    if (u && u.dir === 'v') ui.dir = 'v';
   } catch (e) {}
 }
 const saveDoc = debounce(() => LS.set('pf.v3.doc', JSON.stringify(doc)), 420);
-const saveUi = debounce(() => LS.set('pf.v3.ui', JSON.stringify({ theme: ui.theme, extras: ui.extras })), 300);
+const saveUi = debounce(() => LS.set('pf.v3.ui', JSON.stringify({ theme: ui.theme, extras: ui.extras, dir: ui.dir })), 300);
 
 /* ============================================================
    4. labels
@@ -662,6 +678,13 @@ const ICONS = {
     ['path', [['M', 10.4, 10.4], ['L', 10.4, 16.6]]],
     ['path', [['M', 13.6, 10.4], ['L', 13.6, 16.6]]]
   ],
+  /* 제3자 제공처 로고에 쓰는 간략 브랜드 심볼 (타원 H) */
+  hyundai: [
+    ['ellipse', 12, 12, 10.3, 6.2],
+    ['path', [['M', 8.5, 17.9], ['L', 10.5, 6.1]]],
+    ['path', [['M', 15.5, 6.1], ['L', 13.5, 17.9]]],
+    ['path', [['M', 7.4, 12], ['L', 16.6, 12]]]
+  ],
   check: [
     ['path', [['M', 4.4, 12.6], ['L', 9.6, 17.8], ['L', 19.6, 6.6]]]
   ]
@@ -708,6 +731,26 @@ const pickIcon = (o, kind) => {
   if (kind === 'destroy') return 'trash';
   return 'system';
 };
+
+/* ============================================================
+   6b. partner logos (inline, no network: drawn like the other marks)
+   ============================================================ */
+const LOGOS = {
+  hyundai: { icon: 'hyundai', color: '#002c5f', label: '현대자동차' },
+  kia:     { text: 'KIA', color: '#05141f', size: 11.2, label: '기아' },
+  dot42:   { text: '42dot', color: '#111827', size: 10.4, label: '포티투닷' },
+  hec:     { text: 'HEC', color: '#002c5f', size: 11.2, label: '현대엔지니어링' }
+};
+function drawLogoSymbol(mid, fg, key, bx, by, bw, bh) {
+  const lg = LOGOS[key];
+  if (!lg) return;
+  if (lg.icon) {
+    const s = Math.min(bh * 0.78, bw * 0.62);
+    pushIcon(mid, bx + (bw - s) / 2, by + (bh - s) / 2, s, lg.icon, lg.color, 1.5);
+  } else if (lg.text) {
+    pushText(fg, bx, by, bw, bh, lg.text, { size: lg.size || 10.5, weight: 800, color: lg.color, mono: false });
+  }
+}
 
 /* ============================================================
    7. display-list primitives
@@ -781,13 +824,24 @@ function tagsFor(extId, stage) {
 }
 function extSpec(x, tags, p, w) {
   const cw = w || (G.D[1] - G.D[0]);
-  const tw = cw - 46 - 12;
+  const padL = x.logo ? 68 : 46;
+  const tw = cw - padL - 12;
   const tagW = (tags && tags.length) ? tags.length * 20 + 6 : 0;
-  const name = wrapMulti(label(x), tw - tagW, 10.4, 600, false, 3);
-  const meta = wrapMulti([kindLabel(x.kind), x.country, x.basis].filter(Boolean).join(' · '), tw, 8.2, 500, false, 2);
-  const sub = x.sub ? wrapMulti(x.sub, tw, 8, 500, false, 2) : [];
-  const h = 9 + name.length * 13.4 + (meta.length ? 4 + meta.length * 11 : 0) + (sub.length ? 3 + sub.length * 10 : 0) + 9;
-  return { name, meta, sub, h: Math.max(G.rowMin, Math.round(h)) };
+  /* 제3자 제공처: 한 회사가 받는 항목만 따로 적는 콤팩트 카드 (회사마다 다름) */
+  const compact = x.kind === 'third' && !!String(x.items || '').trim();
+  const nameFull = wrapMulti(label(x), tw - tagW, 10.4, 600, false, 2);
+  const nameFit = wrapMulti(label(x), tw - tagW - 96, 10.4, 600, false, 2);
+  const metaInline = compact && nameFit.length <= 1 && !tagW;
+  const name = metaInline ? nameFit : nameFull;
+  const metaTxt = compact ? [kindLabel(x.kind), x.basis].filter(Boolean).join(' · ')
+    : [kindLabel(x.kind), x.country, x.basis].filter(Boolean).join(' · ');
+  const meta = wrapMulti(metaTxt, compact ? Math.max(60, tw * 0.5) : tw, compact ? 7.2 : 8.2, 500, false, compact ? 1 : 2);
+  const sub = (!compact && x.sub) ? wrapMulti(x.sub, tw, 8, 500, false, 2) : [];
+  const items = compact ? wrapMulti(x.items, tw - 40, 7.9, 500, false, 3) : [];
+  const h = compact
+    ? 9 + name.length * 13.4 + 3 + items.length * 10 + (metaInline ? 0 : 11) + 9
+    : 9 + name.length * 13.4 + (meta.length ? 4 + meta.length * 11 : 0) + (sub.length ? 3 + sub.length * 10 : 0) + 9;
+  return { name, meta, sub, items, compact, metaInline, h: Math.max(G.rowMin, Math.round(h)) };
 }
 /* 재위탁 자식: 도착지로 쓰이지 않고 위탁 모체가 있는 외부 연계 */
 function isChildExt(x) {
@@ -799,13 +853,13 @@ function kidsOf(extId, stage, p) {
   return (doc.exts || []).filter(x => x.parent === extId && isChildExt(x) &&
     (!x.stage || Number(x.stage) === Number(stage)));
 }
-function kidsHeight(extId, stage, p) {
+function kidsHeight(extId, stage, p, w) {
   const ks = kidsOf(extId, stage, p);
   if (!ks.length) return 0;
-  return ks.reduce((s, k) => s + Math.max(G.rowMin, extSpec(k, ui.extras ? tagsFor(k.id, stage) : [], p).h) + 10, 0) + 6;
+  return ks.reduce((s, k) => s + Math.max(G.rowMin, extSpec(k, ui.extras ? tagsFor(k.id, stage) : [], p, w).h) + 10, 0) + 6;
 }
-function actSpec(act, p) {
-  const tw = (G.A[1] - G.A[0]) - 46 - 12;
+function actSpec(act, p, w) {
+  const tw = (w || (G.A[1] - G.A[0])) - 46 - 12;
   const name = wrapMulti(label(act), tw, 10.4, 600, false, 3);
   const sub = act.kind === 'staff' ? [(lang() === 'en' ? 'Processor' : '개인정보취급자')] : [];
   const h = 9 + name.length * 13.4 + (sub.length ? 2 + 10 : 0) + 9;
@@ -851,7 +905,7 @@ function drawActorCard(mid, fg, x, y, w, h, act, p) {
   pushRect(mid, x, y, w, h, { rx: 7, fill: p.card, stroke: p.cardLine, sw: 1 });
   const staff = act.kind === 'staff';
   iconBadge(mid, x + 12, y + h / 2 - 13, 26, pickIcon(act, 'actor'), staff ? p.sky : p.sl, staff ? p.skyTint : p.slTint, p);
-  const spec = actSpec(act, p);
+  const spec = actSpec(act, p, w);
   const tw = w - 46 - 12;
   const blockH = spec.name.length * 13.4 + (spec.sub.length ? 2 + 10 : 0);
   let ty = y + (h - blockH) / 2;
@@ -872,7 +926,7 @@ function drawDbCard(mid, fg, x, y, w, h, db, p, spread, tags) {
     pushText(fg, x + 46, y + 14, tw, nl.length * 14, nl, { size: 11, weight: 600, color: p.ink, align: 'left', lh: 14, valign: 'top' });
     pushLine(mid, x + 1, y + 14 + nl.length * 14 + 10, x + w - 1, y + 14 + nl.length * 14 + 10, { stroke: p.hair2, sw: 1 });
     drawTagPills(fg, x + w - 11, y + 12, tags, p);
-    let my = y + h - 14 - metaH;
+    let my = h > 210 ? y + 14 + nl.length * 14 + 22 : y + h - 14 - metaH;
     if (rl.length) { pushText(fg, x + 46, my, tw, rl.length * 11, rl, { size: 8.4, weight: 500, color: p.ink2, align: 'left', lh: 11, valign: 'top' }); my += rl.length * 11 + 3; }
     if (sl.length) pushText(fg, x + 46, my, tw, sl.length * 10.4, sl, { size: 8, weight: 500, color: p.mute, align: 'left', lh: 10.4, valign: 'top' });
     return;
@@ -888,20 +942,40 @@ function drawDbCard(mid, fg, x, y, w, h, db, p, spread, tags) {
 function drawExtCard(mid, fg, b, p, tags) {
   const x = b.x != null ? b.x : G.D[0], w = b.w != null ? b.w : (G.D[1] - G.D[0]);
   const y = b.y, h = b.h, st = extStyle(b.ext, p);
+  const padL = b.ext.logo ? 68 : 46;
   pushRect(mid, x, y, w, h, { rx: 7, fill: p.card, stroke: b.ext.kind === 'cross' ? p.vioLine : p.cardLine, sw: 1 });
-  iconBadge(mid, x + 12, y + h / 2 - 13, 26, pickIcon(b.ext, 'ext'), st.fg, st.tint, p);
-  const tw = w - 46 - 12;
+  if (b.ext.logo) {
+    pushRect(mid, x + 12, y + h / 2 - 12, 46, 24, { rx: 5, fill: p.lane, stroke: p.cardLine, sw: 0.8 });
+    drawLogoSymbol(mid, fg, b.ext.logo, x + 12, y + h / 2 - 12, 46, 24);
+  } else {
+    iconBadge(mid, x + 12, y + h / 2 - 13, 26, pickIcon(b.ext, 'ext'), st.fg, st.tint, p);
+  }
+  const tw = w - padL - 12;
   const spec = extSpec(b.ext, tags, p, w);
-  const blockH = spec.name.length * 13.4 + (spec.meta.length ? 4 + spec.meta.length * 11 : 0) + (spec.sub.length ? 3 + spec.sub.length * 10 : 0);
+  const blockH = spec.compact
+    ? spec.name.length * 13.4 + 3 + spec.items.length * 10 + (spec.metaInline ? 0 : 11)
+    : spec.name.length * 13.4 + (spec.meta.length ? 4 + spec.meta.length * 11 : 0) + (spec.sub.length ? 3 + spec.sub.length * 10 : 0);
   let ty = y + Math.max(9, (h - blockH) / 2);
-  pushText(fg, x + 46, ty, tw, spec.name.length * 13.4, spec.name, { size: 10.4, weight: 600, color: p.ink, align: 'left', lh: 13.4, valign: 'top' });
+  pushText(fg, x + padL, ty, spec.compact ? tw : tw, spec.name.length * 13.4, spec.name, { size: 10.4, weight: 600, color: p.ink, align: 'left', lh: 13.4, valign: 'top' });
   drawTagPills(fg, x + w - 11, y + 8, tags, p);
+  if (spec.compact) {
+    if (spec.metaInline && spec.meta.length) {
+      pushText(fg, x + w - 100, ty + 3, 88, 10, spec.meta[0], { size: 7.2, weight: 600, color: st.fg, align: 'right', lh: 10 });
+    }
+    ty += spec.name.length * 13.4 + 3;
+    pushText(fg, x + padL, ty, 38, 10, lang() === 'en' ? 'Items' : '제공 항목', { size: 7, weight: 600, color: st.fg, align: 'left', lh: 10 });
+    pushText(fg, x + padL + 40, ty, tw - 40, spec.items.length * 10, spec.items, { size: 7.9, weight: 500, color: p.ink2, align: 'left', lh: 10, valign: 'top' });
+    if (!spec.metaInline && spec.meta.length) {
+      pushText(fg, x + w - 130, ty + spec.items.length * 10 + 2, 118, 9, spec.meta[0], { size: 7, weight: 600, color: st.fg, align: 'right', lh: 9 });
+    }
+    return;
+  }
   ty += spec.name.length * 13.4 + 4;
   if (spec.meta.length) {
-    pushText(fg, x + 46, ty, tw, spec.meta.length * 11, spec.meta, { size: 8.2, weight: 500, color: b.ext.kind === 'cross' ? p.vio : p.ink2, align: 'left', lh: 11, valign: 'top' });
+    pushText(fg, x + padL, ty, tw, spec.meta.length * 11, spec.meta, { size: 8.2, weight: 500, color: b.ext.kind === 'cross' ? p.vio : p.ink2, align: 'left', lh: 11, valign: 'top' });
     ty += spec.meta.length * 11 + 3;
   }
-  if (spec.sub.length) pushText(fg, x + 46, ty, tw, spec.sub.length * 10, spec.sub, { size: 8, weight: 500, color: p.mute, align: 'left', lh: 10, valign: 'top' });
+  if (spec.sub.length) pushText(fg, x + padL, ty, tw, spec.sub.length * 10, spec.sub, { size: 8, weight: 500, color: p.mute, align: 'left', lh: 10, valign: 'top' });
 }
 
 /* ============================================================
@@ -1056,7 +1130,7 @@ function drawStage(stage, y0, rows, o) {
       if (leaves) pushLine(mid, G.C[1], spanTop, G.C[1], spanBot, { stroke: p.arw, sw: 1 });
     }
     STAGE_DB[stage].push({ id, x: G.C[0], y: top, w: G.C[1] - G.C[0], h: hh });
-    drawDbCard(mid, fg, G.C[0], top, G.C[1] - G.C[0], hh, db, p, false, ui.extras ? tagsFor(id, stage) : []);
+    drawDbCard(mid, fg, G.C[0], top, G.C[1] - G.C[0], hh, db, p, hh > 120, ui.extras ? tagsFor(id, stage) : []);
   });
 
   /* --- connectors --- */
@@ -1205,9 +1279,9 @@ function setSpecs(w, p) {
   });
   return out;
 }
-function drawData(yTop, yBot, o) {
+function drawData(yTop, yBot, o, gx, gw) {
   const { p, Lx, bg, mid, fg } = o;
-  const x = G.E[0], w = G.E[1] - G.E[0];
+  const x = gx == null ? G.E[0] : gx, w = gw == null ? (G.E[1] - G.E[0]) : gw;
   const blocks = setSpecs(w, p);
   let y = yTop + 16;
   blocks.forEach(b => {
@@ -1242,7 +1316,7 @@ function drawData(yTop, yBot, o) {
 /* ---------- legend ---------- */
 function drawLegend(y, o) {
   const { p, Lx, bg, fg } = o;
-  pushLine(bg, 0, y, G.W, y, { stroke: p.hair, sw: 1 });
+  pushLine(bg, 0, y, (o.W || G.W), y, { stroke: p.hair, sw: 1 });
   const cy = y + 19;
   let x = G.M;
   const label = (t) => {
@@ -1271,6 +1345,7 @@ function drawLegend(y, o) {
 /* ---------- sheet header ---------- */
 function sheetHeader(o, eyebrow, title, rightNote) {
   const { p, bg, fg } = o;
+  const W = o.W || G.W;
   pushText(fg, G.M, 16, 1040, 13, eyebrow, { size: 9, weight: 600, color: p.faint, align: 'left', ls: 1.5, lh: 13 });
   pushText(fg, G.M - 2, 30, 1060, 30, title, { size: 24, weight: 600, color: p.ink, align: 'left', lh: 29 });
   const metaLine = [doc.meta.date ? doc.meta.date : '', doc.meta.version || '', [doc.meta.org, doc.meta.dept].filter(Boolean).join(' ')]
@@ -1278,13 +1353,14 @@ function sheetHeader(o, eyebrow, title, rightNote) {
   pushText(fg, G.M, 63, 1040, 15, metaLine, { size: 9.6, weight: 500, color: p.mute, align: 'left', lh: 13 });
   if (rightNote) {
     const w = measure(rightNote, 8.2, 600, false) + 26;
-    pushRect(bg, G.W - G.M - w, 36, w, 21, { rx: 10.5, fill: 'none', stroke: p.hair, sw: 1 });
-    pushText(fg, G.W - G.M - w, 36, w, 21, rightNote, { size: 8.2, weight: 600, color: p.ink2 });
+    pushRect(bg, W - G.M - w, 36, w, 21, { rx: 10.5, fill: 'none', stroke: p.hair, sw: 1 });
+    pushText(fg, W - G.M - w, 36, w, 21, rightNote, { size: 8.2, weight: 600, color: p.ink2 });
   }
-  pushLine(bg, 0, G.hdr, G.W, G.hdr, { stroke: p.hair, sw: 1 });
+  pushLine(bg, 0, G.hdr, W, G.hdr, { stroke: p.hair, sw: 1 });
 }
 
 function buildFlow(p) {
+  if (ui.dir === 'h') return buildFlowH(p);
   const Lx = T(), en = lang() === 'en';
   const bg = [], mid = [], fg = [];
   const o = { p, Lx, bg, mid, fg, en };
@@ -1310,6 +1386,255 @@ function buildFlow(p) {
 
   const H = bottom + G.foot;
   return { W: G.W, H, items: bg.concat(mid, fg), bottom };
+}
+
+/* ============================================================
+   9b. horizontal flow sheet — the four lanes run left → right
+   수집 → DB · 저장소 → 보유·이용·제공 → 파기
+   ============================================================ */
+const HZ = {
+  W: 2084, M: 44,
+  L1: [44, 284], L2: [444, 724], L3: [884, 1264], L4: [1424, 1676], E: [1720, 2040],
+  g1: 284, g2: 724, g3: 1264,            /* left edge of each channel between lanes */
+  hdr: 88, colh: 26, bus: 22, padT: 8, padB: 12, gap: 9, rowMin: 66, foot: 36
+};
+
+function hLaneDefs(en) {
+  return [
+    { x: HZ.L1[0], ko: '수집', en: 'COLLECT' },
+    { x: HZ.L2[0], ko: en ? 'DB · storage' : 'DB · 저장소', en: 'STORE' },
+    { x: HZ.L3[0], ko: en ? 'Store · use · disclose' : '보유 · 이용 · 제공', en: 'USE · DISCLOSE' },
+    { x: HZ.L4[0], ko: en ? 'Destroy' : '파기', en: 'DESTROY' }
+  ];
+}
+
+/* the flow text sits in the channel: module above the line, action label below it */
+function hFlowLabel(fg, p, gx, ry, f) {
+  const setNo = Number(f.set) || 0;
+  if (setNo) numBadge(fg, gx + 15, ry - 18, setNo, p);
+  const ml = f.module ? wrapMulti(f.module, 88, 9.2, 600, false, 3) : [];
+  const ll = f.label ? wrapMulti(f.label, 110, 8.4, 500, false, 3) : [];
+  if (ml.length) pushText(fg, gx + 28, ry - 7 - ml.length * 12, 88, ml.length * 12, ml,
+    { size: 9.2, weight: 600, color: p.ink2, align: 'left', lh: 12, valign: 'top' });
+  if (ll.length) pushText(fg, gx + 8, ry + 7, 110, ll.length * 11, ll,
+    { size: 8.4, weight: 500, color: p.mute, align: 'left', lh: 11, valign: 'top' });
+}
+
+function buildFlowH(p) {
+  const Lx = T(), en = lang() === 'en';
+  const bg = [], mid = [], fg = [];
+  const o = { p, Lx, bg, mid, fg, en, W: HZ.W };
+  const svc = (en ? (doc.meta.enName || doc.meta.service) : doc.meta.service) || '';
+  sheetHeader(o, Lx.eyebrow, (svc ? svc + ' ' : '') + Lx.titleSuffix, Lx.stamp);
+
+  const [L1a, L1b] = HZ.L1, [L2a, L2b] = HZ.L2, [L3a, L3b] = HZ.L3, [L4a, L4b] = HZ.L4;
+  const LW1 = L1b - L1a, LW2 = L2b - L2a, LW3 = L3b - L3a, LW4 = L4b - L4a;
+  const Ex = HZ.E[0], Ew = HZ.E[1] - HZ.E[0];
+  const rows = stageRows(1).concat(stageRows(2));
+  const rowsTop = HZ.hdr + HZ.colh + HZ.bus;
+  const busTop = HZ.hdr + HZ.colh + HZ.bus / 2;
+  const RX1 = HZ.g1 + 144, RX2 = HZ.g2 + 126, RX2b = HZ.g2 + 138, RX2c = HZ.g2 + 150;
+
+  /* ---- row blocks: each row is one horizontal flow ---- */
+  const info = rows.map(f => {
+    const act = f.src[0] === 'a' ? (doc.actors || []).filter(x => x.id === f.src)[0] : null;
+    const ext = f.dst[0] === 'x' ? (doc.exts || []).filter(x => x.id === f.dst)[0] : null;
+    const ml = f.module ? wrapMulti(f.module, 88, 9.2, 600, false, 3) : [];
+    const ll = f.label ? wrapMulti(f.label, 110, 8.4, 500, false, 3) : [];
+    let up = Math.max(27, 13 + ml.length * 12), dn = Math.max(29, 18 + ll.length * 11);
+    if (act) { const ah = actSpec(act, p, LW1).h; up = Math.max(up, ah / 2 + 3); dn = Math.max(dn, ah / 2 + 3); }
+    let eH = 0, kH = 0;
+    if (ext) {
+      eH = extSpec(ext, ui.extras ? tagsFor(ext.id, f.stage) : [], p, LW3).h;
+      kH = kidsHeight(ext.id, f.stage, p, LW3);
+      up = Math.max(up, eH / 2 + 3);
+      dn = Math.max(dn, eH / 2 + (kH ? 14 + kH : 0) + 3);
+    }
+    return { f, act, ext, eH, kH, up: Math.round(up), dn: Math.round(dn) };
+  });
+  let cursor = rowsTop + HZ.padT;
+  info.forEach(it => { it.top = cursor; it.cy = cursor + it.up; cursor = it.cy + it.dn + HZ.gap; });
+  const rowsBottom = info.length ? (cursor - HZ.gap) : rowsTop + 90;
+
+  /* ---- DB cards: one card per unbroken run of rows ---- */
+  const segs = [];
+  const open = {};
+  info.forEach((it, i) => {
+    const f = it.f;
+    const id = f.dst[0] === 'd' ? f.dst : (f.src[0] === 'd' ? f.src : null);
+    if (!id) return;
+    const s = open[id];
+    if (s && s.to === i - 1) s.to = i;
+    else { const n = { id, from: i, to: i }; open[id] = n; segs.push(n); }
+  });
+  segs.forEach(s => {
+    const db = (doc.dbs || []).filter(d => d.id === s.id)[0];
+    if (!db) return;
+    const top = info[s.from].cy - info[s.from].up + 2;
+    const bot = info[s.to].cy + info[s.to].dn - 2;
+    const tw = LW2 - 46 - 12;
+    const nl = wrapMulti(label(db), tw, 11, 600, false, 3);
+    const rl = db.retention ? wrapMulti(db.retention, tw, 8.4, 500, false, 3) : [];
+    const sl = db.note ? wrapMulti(db.note, tw, 8, 500, false, 2) : [];
+    const need = 24 + nl.length * 14 + (rl.length ? 4 + rl.length * 11 : 0) + (sl.length ? 3 + sl.length * 10.4 : 0);
+    const hh = Math.max(need, bot - top);
+    const y = Math.round((top + bot) / 2 - hh / 2);
+    s.box = { x: L2a, y, w: LW2, h: Math.round(hh), id: s.id };
+    drawDbCard(mid, fg, L2a, y, LW2, Math.round(hh), db, p, hh > 120, ui.extras ? tagsFor(s.id, 0) : []);
+  });
+
+  /* ---- external cards (one per flow row) + re-trust children under them ---- */
+  const extBoxes = [];
+  info.forEach(it => {
+    if (!it.ext) return;
+    const tags = ui.extras ? tagsFor(it.ext.id, it.f.stage) : [];
+    const spec = extSpec(it.ext, tags, p, LW3);
+    const h = Math.max(spec.h, HZ.rowMin - 10);
+    const y = Math.round(it.cy - h / 2);
+    const parent = { ext: it.ext, spec, tags, x: L3a, w: LW3, y, h, cy: it.cy };
+    extBoxes.push(parent);
+    let yb = y + h + 14;
+    kidsOf(it.ext.id, it.f.stage, p).forEach(k => {
+      const kt = ui.extras ? tagsFor(k.id, it.f.stage) : [];
+      const ks = extSpec(k, kt, p, LW3);
+      const kh = Math.max(ks.h, HZ.rowMin - 10);
+      extBoxes.push({ ext: k, spec: ks, tags: kt, x: L3a, w: LW3, y: Math.round(yb), h: kh, below: it.ext.id, parent });
+      yb += kh + 8;
+    });
+  });
+
+  /* ---- destroy cards in the last lane ---- */
+  const crits = (doc.destroy && doc.destroy.criteria) || [];
+  const method = (doc.destroy && doc.destroy.method) || '';
+  const cards4 = crits.map(c => {
+    const tw = LW4 - 46 - 12;
+    const title = wrapMulti(c.title || '', tw, 10.2, 600, false, 2);
+    const db = (doc.dbs || []).filter(d => d.id === c.db)[0];
+    const cap = db ? Lx.target + ' · ' + label(db) : '';
+    const sl = c.sub ? wrapMulti(c.sub, tw, 8.2, 500, false, 2) : [];
+    const h = Math.max(54, 9 + title.length * 12.6 + (sl.length ? 2 + sl.length * 10 : 0) + (cap ? 4 + 9 : 0) + 9);
+    return { c, db, title, cap, sl, h: Math.round(h), y: 0 };
+  });
+  let c4 = rowsTop + 6;
+  cards4.slice().sort((a, b) => {
+    const sa = segs.filter(s => s.id === a.c.db && s.box).pop();
+    const sb = segs.filter(s => s.id === b.c.db && s.box).pop();
+    return (sa ? sa.box.y + sa.box.h / 2 : 1e9) - (sb ? sb.box.y + sb.box.h / 2 : 1e9);
+  }).forEach(cd => {
+    const seg = segs.filter(s => s.id === cd.c.db && s.box).pop();
+    const want = seg ? seg.box.y + seg.box.h / 2 : c4 + 40;
+    cd.y = Math.round(Math.max(c4, want - cd.h / 2));
+    c4 = cd.y + cd.h + 10;
+  });
+  const methodLines = method ? wrapMulti(method, LW4 - 2, 8.8, 500, false, 5) : [];
+  const methodTop = c4 + 2;
+
+  /* ---- 처리 개인정보 column on the right ---- */
+  const eBlocks = setSpecs(Ew, p);
+  const eTop = rowsTop - 2;
+  const eBottom = eTop + 16 + eBlocks.reduce((s, b) => s + b.h + 14, 0) - 14;
+  const laneBottom = Math.max(rowsBottom, methodTop + (methodLines.length ? 16 + methodLines.length * 11.4 : 0), eBottom + 12) + HZ.padB;
+
+  /* ---- lane shells, then the headers ---- */
+  const laneTop = rowsTop - 8;
+  [[L1a, LW1], [L2a, LW2], [L3a, LW3], [L4a, LW4]].forEach(([x, w]) => {
+    pushRect(bg, x, laneTop, w, laneBottom - laneTop, { fill: p.lane });
+  });
+  hLaneDefs(en).forEach((ln, i) => {
+    const ko = (i + 1) + '. ' + ln.ko;
+    pushText(fg, ln.x, HZ.hdr, 300, HZ.colh, ko, { size: 10.5, weight: 600, color: p.ink, align: 'left', lh: 14 });
+    pushText(fg, ln.x + measure(ko, 10.5, 600, false) + 8, HZ.hdr + 1, 220, 17, ln.en,
+      { size: 8, weight: 600, color: p.faint, align: 'left', ls: 1.1, lh: 14 });
+  });
+  pushText(fg, Ex, HZ.hdr, Ew, HZ.colh, Lx.colE, { size: 10.5, weight: 600, color: p.ink, align: 'left', lh: 14 });
+  pushText(fg, Ex + measure(Lx.colE, 10.5, 600, false) + 8, HZ.hdr + 1, Ew - 60, 17, en ? 'PERSONAL DATA' : 'PERSONAL DATA',
+    { size: 8, weight: 600, color: p.faint, align: 'left', ls: 1.1, lh: 14 });
+
+  /* ---- actor cards ---- */
+  const groups = [];
+  for (let i = 0; i < info.length; i++) {
+    const it = info[i];
+    if (!it.act) continue;
+    let j = i;
+    while (j + 1 < info.length && info[j + 1].act && info[j + 1].f.src === it.f.src) j++;
+    groups.push({ from: i, to: j, act: it.act });
+    i = j;
+  }
+  groups.forEach(g => {
+    const nat = actSpec(g.act, p, LW1).h;
+    const cy1 = info[g.from].cy, cy2 = info[g.to].cy;
+    const h = Math.max(nat, cy2 - cy1 + nat);
+    drawActorCard(mid, fg, L1a, Math.round((cy1 + cy2) / 2 - h / 2), LW1, Math.round(h), g.act, p);
+  });
+
+  /* ---- flow connectors + their labels ---- */
+  info.forEach(it => {
+    const f = it.f, ry = it.cy;
+    const sA = f.src[0] === 'a', sD = f.src[0] === 'd';
+    const dD = f.dst[0] === 'd', dX = f.dst[0] === 'x';
+    if (sA && dD) {
+      if (L2a - L1b > 12) pushArrow(mid, [[L1b, ry], [L2a, ry]], f.mode, 1.5, 'flow');
+      hFlowLabel(fg, p, HZ.g1, ry, f);
+    } else if (sD && dX) {
+      if (L3a - L2b > 12) pushArrow(mid, [[L2b, ry], [L3a, ry]], f.mode, 1.5, 'flow');
+      hFlowLabel(fg, p, HZ.g2, ry, f);
+    } else if (sA && dX) {
+      /* the subject hands the data straight to an outside party: rise over the DB lane */
+      pushArrow(mid, [[L1b, ry], [RX1, ry], [RX1, busTop], [RX2c, busTop], [RX2c, ry], [L3a, ry]], f.mode, 1.5, 'flow');
+      hFlowLabel(fg, p, HZ.g1, ry, f);
+    }
+  });
+
+  /* ---- external cards ---- */
+  extBoxes.forEach(b => drawExtCard(mid, fg, b, p, b.tags));
+
+  /* ---- re-trust connectors (parent bottom → child top) ---- */
+  extBoxes.filter(b => b.parent).forEach(b => {
+    const from = b.parent;
+    const x = Math.round(from.x + from.w / 2);
+    const y1 = from.y + from.h, y2 = b.y;
+    if (y2 <= y1 + 6) return;
+    pushArrow(mid, [[x, y1], [x, y2]], 'offline', 1.2, 'retrust');
+    pushText(fg, x + 10, (y1 + y2) / 2 - 7, 120, 14, en ? 're-trusted' : '재위탁',
+      { size: 7.4, weight: 600, color: p.faint, align: 'left', lh: 12 });
+  });
+
+  /* ---- destroy cards ---- */
+  cards4.forEach(cd => {
+    pushRect(mid, L4a, cd.y, LW4, cd.h, { rx: 7, fill: p.card, stroke: p.cardLine, sw: 1 });
+    iconBadge(mid, L4a + 12, cd.y + cd.h / 2 - 13, 26, 'trash', p.sl, p.slTint, p);
+    const tw = LW4 - 46 - 12;
+    let ty = cd.y + 9;
+    pushText(fg, L4a + 46, ty, tw, cd.title.length * 12.6, cd.title, { size: 10.2, weight: 600, color: p.ink, align: 'left', lh: 12.6, valign: 'top' });
+    ty += cd.title.length * 12.6 + 2;
+    if (cd.sl.length) pushText(fg, L4a + 46, ty, tw, cd.sl.length * 10, cd.sl, { size: 8, weight: 500, color: p.mute, align: 'left', lh: 10, valign: 'top' });
+    if (cd.cap) pushText(fg, L4a + 46, cd.y + cd.h - 18, tw, 9, cd.cap, { size: 7.4, weight: 600, color: p.faint, align: 'left', lh: 9, valign: 'top' });
+    if (ui.extras && cd.c.tags) drawTagPills(fg, L4a + LW4 - 10, cd.y + 8, String(cd.c.tags).split(/[\s,]+/).filter(Boolean), p);
+  });
+  if (methodLines.length) {
+    pushText(fg, L4a, methodTop + 4, LW4, 12, Lx.method, { size: 8, weight: 600, color: p.mute, align: 'left', lh: 12 });
+    pushText(fg, L4a, methodTop + 17, LW4, methodLines.length * 11.4, methodLines, { size: 8.8, weight: 500, color: p.ink2, align: 'left', lh: 11.4, valign: 'top' });
+  }
+
+  /* ---- disposal rail: DB card right edge → under the lanes → destroy card left edge ---- */
+  cards4.forEach((cd, i) => {
+    const seg = segs.filter(s => s.id === cd.c.db && s.box).pop();
+    const busY = laneBottom + 12 + i * 9;
+    const riser = (i % 2 ? RX2b : RX2) + (i > 1 ? 4 : 0);
+    const riser3 = HZ.g3 + 84 + i * 24;
+    const y0 = seg ? seg.box.y + seg.box.h - 6 : rowsBottom + 4;
+    const x0 = seg ? L2b : L2a + LW2 / 2;
+    const yc = cd.y + cd.h / 2;
+    pushArrow(mid, [[x0, y0], [riser, y0], [riser, busY], [riser3, busY], [riser3, yc], [L4a, yc]], 'offline', 1.1, 'destroy');
+  });
+
+  /* ---- 처리 개인정보 column ---- */
+  pushLine(bg, Ex - 22, HZ.hdr + HZ.colh, Ex - 22, laneBottom, { stroke: p.hair, sw: 1 });
+  drawData(eTop, laneBottom, o, Ex, Ew);
+
+  pushLine(bg, 0, laneBottom, HZ.W, laneBottom, { stroke: p.hair, sw: 1 });
+  drawLegend(laneBottom + 2, o);
+  return { W: HZ.W, H: laneBottom + 2 + G.foot, items: bg.concat(mid, fg) };
 }
 
 /* ============================================================
@@ -1417,12 +1742,13 @@ function buildSummary(p) {
   return { W: G.W, H, items: bg.concat(mid, fg) };
 }
 
-function offsetItems(items, dy) {
+function offsetItems(items, dy, dx) {
+  const ox = dx || 0;
   return items.map(it => {
     const c = Object.assign({}, it);
-    if (c.t === 'line') { c.y1 += dy; c.y2 += dy; }
-    else if (c.t === 'arrow') c.pts = c.pts.map(q => [q[0], q[1] + dy]);
-    else { c.y += dy; }
+    if (c.t === 'line') { c.x1 += ox; c.x2 += ox; c.y1 += dy; c.y2 += dy; }
+    else if (c.t === 'arrow') c.pts = c.pts.map(q => [q[0] + ox, q[1] + dy]);
+    else { c.x += ox; c.y += dy; }
     return c;
   });
 }
@@ -1504,8 +1830,8 @@ function buildAll(p) {
   const flow = buildFlow(p);
   if (!ui.extras) return flow;
   const sum = buildSummary(p);
-  const div = [{ t: 'line', x1: 0, y1: flow.H + 12, x2: G.W, y2: flow.H + 12, stroke: p.hair, sw: 1 }];
-  return { W: flow.W, H: flow.H + 26 + sum.H, items: flow.items.concat(div, offsetItems(sum.items, flow.H + 26)) };
+  const div = [{ t: 'line', x1: 0, y1: flow.H + 12, x2: flow.W, y2: flow.H + 12, stroke: p.hair, sw: 1 }];
+  return { W: flow.W, H: flow.H + 26 + sum.H, items: flow.items.concat(div, offsetItems(sum.items, flow.H + 26, Math.round((flow.W - sum.W) / 2))) };
 }
 
 function render() {
@@ -1523,7 +1849,7 @@ const renderSoon = debounce(render, 90);
 function computeFit() {
   const c = $('#canvas');
   const avail = Math.max(240, c.clientWidth - 38);
-  fitScale = clamp(avail / G.W, 0.2, 1.2);
+  fitScale = clamp(avail / (ui.dir === 'h' ? HZ.W : G.W), 0.2, 1.2);
 }
 
 /* ============================================================
@@ -1963,9 +2289,11 @@ function renderEditor(keepView) {
       </div>
       <div class="row2">
         <div><label class="lb">법적 근거</label>${inp('exts.' + a.id + '.basis', a.basis, '§28의8①3')}</div>
-        <div><label class="lb">비고</label>${inp('exts.' + a.id + '.sub', a.sub, '인프라 운영')}</div>
+        <div><label class="lb">제공 목적 · 비고</label>${inp('exts.' + a.id + '.sub', a.sub, '인프라 운영')}</div>
       </div>
       <label class="lb">영문명</label>${inp('exts.' + a.id + '.en', a.en, '')}
+      <label class="lb">제공 항목 (제3자 제공 · 카드에 표시)</label>${area('exts.' + a.id + '.items', a.items || '', 2)}
+      <label class="lb">로고</label>${sel('exts.' + a.id + '.logo', a.logo || '', [['', '— 없음 (기본 아이콘) —'], ['hyundai', '현대자동차'], ['kia', '기아'], ['dot42', '포티투닷'], ['hec', '현대엔지니어링']])}
       <label class="lb">위탁 모체 (재위탁인 경우)</label>${sel('exts.' + a.id + '.parent', a.parent || '', [['', '— 없음 —']].concat((d.exts || []).filter(x => x.id !== a.id).map(x => [x.id, x.name])))}
       <label class="lb">표시 단계 (재위탁 자식)</label>${sel('exts.' + a.id + '.stage', a.stage || '', [['', '— 모든 단계 —'], ['1', '수집'], ['2', '보유·이용·제공']])}
     </div>`;
@@ -2150,6 +2478,18 @@ function setExtras(on) {
   saveUi();
   render();
 }
+function setDir(d) {
+  ui.dir = d === 'v' ? 'v' : 'h';
+  $$('[data-dir]').forEach(b => {
+    const on = b.dataset.dir === ui.dir;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+  saveUi();
+  computeFit();
+  ui.fit = true;
+  render();
+}
 
 function bind() {
   $('#editor').addEventListener('input', onEditorInput);
@@ -2188,6 +2528,8 @@ function bind() {
     setExtras(!ui.extras);
     if (ui.extras) toast('설명·체크포인트를 함께 표시합니다');
   });
+
+  $$('[data-dir]').forEach(b => b.addEventListener('click', () => setDir(b.dataset.dir)));
 
   $$('[data-zoom]').forEach(b => b.addEventListener('click', () => {
     const k = b.dataset.zoom;
@@ -2247,7 +2589,7 @@ function bind() {
 
 function baseName() {
   const s = (doc.meta.service || 'privacy-flow').replace(/[\\/:*?"<>|\s]+/g, '_');
-  return s + '_개인정보흐름도_' + (doc.meta.version || '');
+  return s + '_개인정보흐름도_' + (doc.meta.version || '') + (ui.dir === 'h' ? '_가로' : '_세로');
 }
 function exportSvg() {
   const p = pal('light'), g = buildAll(p);
@@ -2304,6 +2646,11 @@ function init() {
   $('#extraBtn').setAttribute('aria-pressed', ui.extras ? 'true' : 'false');
   render();
   bind();
+  $$('[data-dir]').forEach(b => {
+    const on = b.dataset.dir === ui.dir;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
   setTimeout(() => { if (ui.fit) { computeFit(); render(); } }, 260);
 }
 
@@ -2312,6 +2659,7 @@ window.__pf = {
   doc: () => doc,
   ui: () => ui,
   render: () => render(),
+  dir: (d) => { setDir(d); return ui.dir; },
   build: () => buildFlow(pal('light')),
   buildSummary: () => buildSummary(pal('light')),
   buildAll: () => buildAll(pal('light')),
