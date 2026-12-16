@@ -609,7 +609,7 @@ const kindLabel = (k) => (KINDS[k] || KINDS.trust)[lang()] || (KINDS[k] || KINDS
    ============================================================ */
 const P = {
   light: {
-    paper: '#ffffff', lane: '#f8fafc', ink: '#0f172a', ink2: '#475569', mute: '#64748b', faint: '#94a3b8',
+    paper: '#F7F9FC', dots: '#DCE3EE', lane: '#f8fafc', ink: '#0f172a', ink2: '#475569', mute: '#64748b', faint: '#94a3b8',
     hair: '#e2e8f0', hair2: '#eef2f7', sep: '#cbd5e1',
     card: '#ffffff', cardLine: '#e2e8f0',
     sl: '#64748b', slTint: '#f1f5f9',
@@ -620,10 +620,24 @@ const P = {
     amb: '#b45309', ambTint: '#fffbeb', ambLine: '#fde68a',
     badge: '#4f46e5', badgeInk: '#ffffff',
     arw: '#94a3b8', arwEnc: '#4f46e5', arwCross: '#7c3aed',
-    tick: '#cbd5e1'
+    tick: '#cbd5e1',
+    hdrBar: '#4f46e5',
+    l1: '#F2F4FF', l1Line: '#DCE1FF', l1Col: '#4f46e5', l1Cap: '#4f46e5',
+    l2: '#EDF2F9', l2Line: '#D8E1EE', l2Col: '#0f172a', l2Cap: '#0f172a',
+    l3: '#EFFAF8', l3Line: '#C9EDE6', l3Col: '#0d9488', l3Cap: '#0d9488',
+    l4: '#FFF2F4', l4Line: '#FFD6DD', l4Col: '#e11d48', l4Cap: '#e11d48',
+    eCol: '#334155', eCap: '#334155',
+    accentSub: '#6366f1', accentStaff: '#0ea5e9', accentInd: '#4f46e5', accentIndTint: '#eef2ff', accentStaffTint: '#e0f2fe',
+    rose: '#e11d48', roseTint: '#ffe4e6', roseLine: '#fecdd3',
+    dbFill: '#0f172a', dbStroke: '#1e293b', dbInk: '#f8fafc', dbSub: '#93c5fd', dbMute: '#94a3b8',
+    dbAccent: '#38bdf8', dbBadge: '#1e293b', dbIcon: '#38bdf8', dbRule: '#1e293b',
+    dbTagBg: '#1e293b', dbTagLine: '#334155', dbTagInk: '#fcd34d',
+    pillFill: '#ffffff', pillLine: '#dbe3ee', pillInk: '#0f172a', pillSub: '#64748b',
+    noteFill: '#ffffff', noteLine: '#e2e8f0',
+    logoBox: '#ffffff', logoLine: '#dbe3ee'
   },
   dark: {
-    paper: '#0f172a', lane: '#131c2e', ink: '#e6ebf3', ink2: '#b6c2d4', mute: '#8a9ab0', faint: '#64748b',
+    paper: '#0b1220', dots: '#1c2940', lane: '#131c2e', ink: '#e6ebf3', ink2: '#b6c2d4', mute: '#8a9ab0', faint: '#64748b',
     hair: '#243044', hair2: '#1a2438', sep: '#334155',
     card: '#131c2e', cardLine: '#26344b',
     sl: '#9aa8bb', slTint: '#1b2536',
@@ -634,7 +648,21 @@ const P = {
     amb: '#f0a35e', ambTint: '#2a1f10', ambLine: '#5c3f16',
     badge: '#6366f1', badgeInk: '#ffffff',
     arw: '#64748b', arwEnc: '#a5a3ff', arwCross: '#c4b5fd',
-    tick: '#334155'
+    tick: '#334155',
+    hdrBar: '#6366f1',
+    l1: '#141a35', l1Line: '#2a3264', l1Col: '#4338ca', l1Cap: '#a5b4fc',
+    l2: '#101a2f', l2Line: '#22324e', l2Col: '#334155', l2Cap: '#cbd5e1',
+    l3: '#0c2422', l3Line: '#155e56', l3Col: '#0f766e', l3Cap: '#5eead4',
+    l4: '#2a1520', l4Line: '#5c2334', l4Col: '#be123c', l4Cap: '#fda4af',
+    eCol: '#334155', eCap: '#94a3b8',
+    accentSub: '#818cf8', accentStaff: '#38bdf8', accentInd: '#a5a3ff', accentIndTint: '#1b2046', accentStaffTint: '#0a2537',
+    rose: '#fb7185', roseTint: '#3b1622', roseLine: '#5c2334',
+    dbFill: '#1e293b', dbStroke: '#334155', dbInk: '#f8fafc', dbSub: '#93c5fd', dbMute: '#94a3b8',
+    dbAccent: '#38bdf8', dbBadge: '#0f172a', dbIcon: '#38bdf8', dbRule: '#334155',
+    dbTagBg: '#0f172a', dbTagLine: '#334155', dbTagInk: '#fcd34d',
+    pillFill: '#172033', pillLine: '#2b3a55', pillInk: '#e6ebf3', pillSub: '#8a9ab0',
+    noteFill: '#131c2e', noteLine: '#26344b',
+    logoBox: '#ffffff', logoLine: '#dbe3ee'
   }
 };
 const pal = (force) => P[(force || ui.theme) === 'dark' ? 'dark' : 'light'];
@@ -752,9 +780,9 @@ const pickIcon = (o, kind) => {
    ============================================================ */
 const LOGOS = {
   hyundai: { icon: 'hyundai', color: '#002c5f', label: '현대자동차' },
-  kia:     { text: 'KIA', color: '#05141f', size: 11.2, label: '기아' },
-  dot42:   { text: '42dot', color: '#111827', size: 10.4, label: '포티투닷' },
-  hec:     { text: 'HEC', color: '#002c5f', size: 11.2, label: '현대엔지니어링' }
+  kia:     { text: 'KIA', color: '#05141f', size: 12.2, label: '기아' },
+  dot42:   { text: '42dot', color: '#111827', size: 11.2, label: '포티투닷' },
+  hec:     { text: 'HEC', color: '#002c5f', size: 12.2, label: '현대엔지니어링' }
 };
 function drawLogoSymbol(mid, fg, key, bx, by, bw, bh) {
   const lg = LOGOS[key];
@@ -771,7 +799,7 @@ function drawLogoSymbol(mid, fg, key, bx, by, bw, bh) {
    7. display-list primitives
    ============================================================ */
 function pushRect(a, x, y, w, h, o) {
-  a.push({ t: 'rect', x, y, w, h, rx: (o && o.rx) || 0, fill: o && o.fill, stroke: o && o.stroke, sw: o && o.sw != null ? o.sw : 1, dash: (o && o.dash) || null });
+  a.push({ t: 'rect', x, y, w, h, rx: (o && o.rx) || 0, fill: o && o.fill, stroke: o && o.stroke, sw: o && o.sw != null ? o.sw : 1, dash: (o && o.dash) || null, shadow: (o && o.shadow) || null, deco: !!(o && o.deco) });
 }
 function pushOval(a, x, y, w, h, o) {
   a.push({ t: 'oval', x, y, w, h, fill: o && o.fill, stroke: o && o.stroke, sw: o && o.sw != null ? o.sw : 1, dash: (o && o.dash) || null });
@@ -781,6 +809,78 @@ function pushLine(a, x1, y1, x2, y2, o) {
 }
 function pushArrow(a, pts, mode, sw, tag) {
   a.push({ t: 'arrow', pts, mode: mode || 'online', sw: sw || 1.5, tag: tag || null });
+}
+/* orthogonal rail with rounded corners (border-radius-style elbows) */
+function pushRail(a, pts, mode, sw, tag, r) {
+  a.push({ t: 'arrow', pts, mode: mode || 'online', sw: sw || 1.5, tag: tag || null, r: r == null ? 14 : r });
+}
+/* smooth cubic-bezier S-curve between two edges */
+function pushCurve(a, p0, c1, c2, p1, mode, sw, tag) {
+  a.push({ t: 'curve', p0, c1, c2, p1, mode: mode || 'online', sw: sw || 1.5, tag: tag || null });
+}
+/* rounded orthogonal polyline → path commands (M / L / Q) */
+function railCmds(pts, r) {
+  const cmds = [];
+  const n = pts.length;
+  if (!n) return cmds;
+  cmds.push({ k: 'M', x: pts[0][0], y: pts[0][1] });
+  for (let i = 1; i < n; i++) {
+    const p1 = pts[i - 1], v = pts[i];
+    if (i < n - 1) {
+      const p2 = pts[i + 1];
+      const l1 = Math.hypot(v[0] - p1[0], v[1] - p1[1]);
+      const l2 = Math.hypot(p2[0] - v[0], p2[1] - v[1]);
+      const rr = Math.min(r == null ? 14 : r, l1 / 2, l2 / 2);
+      if (rr > 0.5 && l1 > 0.01 && l2 > 0.01) {
+        const a = [v[0] + (p1[0] - v[0]) / l1 * rr, v[1] + (p1[1] - v[1]) / l1 * rr];
+        const b = [v[0] + (p2[0] - v[0]) / l2 * rr, v[1] + (p2[1] - v[1]) / l2 * rr];
+        cmds.push({ k: 'L', x: a[0], y: a[1] });
+        cmds.push({ k: 'Q', cx: v[0], cy: v[1], x: b[0], y: b[1] });
+        continue;
+      }
+    }
+    cmds.push({ k: 'L', x: v[0], y: v[1] });
+  }
+  return cmds;
+}
+/* dense samples along any connector — the geometry self-check walks these */
+function arrowSamples(it) {
+  if (it.t === 'curve') {
+    const out = [];
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24, u = 1 - t;
+      out.push([
+        u * u * u * it.p0[0] + 3 * u * u * t * it.c1[0] + 3 * u * t * t * it.c2[0] + t * t * t * it.p1[0],
+        u * u * u * it.p0[1] + 3 * u * u * t * it.c1[1] + 3 * u * t * t * it.c2[1] + t * t * t * it.p1[1]
+      ]);
+    }
+    return out;
+  }
+  if (typeof it.r === 'number') {
+    const cmds = railCmds(it.pts, it.r);
+    const out = [];
+    let cx = 0, cy = 0;
+    cmds.forEach(c => {
+      if (c.k === 'M') { cx = c.x; cy = c.y; out.push([cx, cy]); }
+      else if (c.k === 'L') { cx = c.x; cy = c.y; out.push([cx, cy]); }
+      else if (c.k === 'Q') {
+        const sx = cx, sy = cy;
+        for (let i = 1; i <= 8; i++) {
+          const t = i / 8, u = 1 - t;
+          out.push([u * u * sx + 2 * u * t * c.cx + t * t * c.x, u * u * sy + 2 * u * t * c.cy + t * t * c.y]);
+        }
+        cx = c.x; cy = c.y;
+      }
+    });
+    return out;
+  }
+  return it.pts;
+}
+function railD(pts, r, R) {
+  return railCmds(pts, r).map(c => c.k === 'M' ? `M${R(c.x)},${R(c.y)}` : c.k === 'L' ? `L${R(c.x)},${R(c.y)}` : `Q${R(c.cx)},${R(c.cy)} ${R(c.x)},${R(c.y)}`).join(' ');
+}
+function curveD(it, R) {
+  return `M${R(it.p0[0])},${R(it.p0[1])} C${R(it.c1[0])},${R(it.c1[1])} ${R(it.c2[0])},${R(it.c2[1])} ${R(it.p1[0])},${R(it.p1[1])}`;
 }
 function pushIcon(a, x, y, size, name, color, sw) {
   a.push({ t: 'icon', x, y, size, name, color, sw: sw || 1.5 });
@@ -839,23 +939,23 @@ function tagsFor(extId, stage) {
 }
 function extSpec(x, tags, p, w) {
   const cw = w || (G.D[1] - G.D[0]);
-  const padL = x.logo ? 68 : 46;
+  const padL = x.logo ? 76 : 52;
   const tw = cw - padL - 12;
   const tagW = (tags && tags.length) ? tags.length * 20 + 6 : 0;
   /* 제3자 제공처: 한 회사가 받는 항목만 따로 적는 콤팩트 카드 (회사마다 다름) */
   const compact = x.kind === 'third' && !!String(x.items || '').trim();
-  const nameFull = wrapMulti(label(x), tw - tagW, 10.4, 600, false, 2);
-  const nameFit = wrapMulti(label(x), tw - tagW - 96, 10.4, 600, false, 2);
+  const nameFull = wrapMulti(label(x), tw - tagW, 10.4, 700, false, 2);
+  const nameFit = wrapMulti(label(x), tw - tagW - 96, 10.4, 700, false, 2);
   const metaInline = compact && nameFit.length <= 1 && !tagW;
   const name = metaInline ? nameFit : nameFull;
   const metaTxt = compact ? [kindLabel(x.kind), x.basis].filter(Boolean).join(' · ')
     : [kindLabel(x.kind), x.country, x.basis].filter(Boolean).join(' · ');
-  const meta = wrapMulti(metaTxt, compact ? Math.max(60, tw * 0.5) : tw, compact ? 7.2 : 8.2, 500, false, compact ? 1 : 2);
+  const meta = wrapMulti(metaTxt, compact ? Math.max(60, tw * 0.5) : tw, compact ? 7.2 : 8.2, 600, false, compact ? 1 : 2);
   const sub = (!compact && x.sub) ? wrapMulti(x.sub, tw, 8, 500, false, 2) : [];
-  const items = compact ? wrapMulti(x.items, tw - 40, 7.9, 500, false, 3) : [];
+  const items = compact ? wrapMulti(x.items, tw - 42, 7.9, 500, false, 3) : [];
   const h = compact
-    ? 9 + name.length * 13.4 + 3 + items.length * 10 + (metaInline ? 0 : 11) + 9
-    : 9 + name.length * 13.4 + (meta.length ? 4 + meta.length * 11 : 0) + (sub.length ? 3 + sub.length * 10 : 0) + 9;
+    ? 11 + name.length * 13.4 + 3 + items.length * 10 + (metaInline ? 0 : 11) + 11
+    : 11 + name.length * 13.4 + (meta.length ? 4 + meta.length * 11 : 0) + (sub.length ? 3 + sub.length * 10 : 0) + 11;
   return { name, meta, sub, items, compact, metaInline, h: Math.max(G.rowMin, Math.round(h)) };
 }
 /* 재위탁 자식: 도착지로 쓰이지 않고 위탁 모체가 있는 외부 연계 */
@@ -874,10 +974,10 @@ function kidsHeight(extId, stage, p, w) {
   return ks.reduce((s, k) => s + Math.max(G.rowMin, extSpec(k, ui.extras ? tagsFor(k.id, stage) : [], p, w).h) + 10, 0) + 6;
 }
 function actSpec(act, p, w) {
-  const tw = (w || (G.A[1] - G.A[0])) - 46 - 12;
-  const name = wrapMulti(label(act), tw, 10.4, 600, false, 3);
+  const tw = (w || (G.A[1] - G.A[0])) - 52 - 12;
+  const name = wrapMulti(label(act), tw, 10.4, 700, false, 3);
   const sub = act.kind === 'staff' ? [(lang() === 'en' ? 'Processor' : '개인정보취급자')] : [];
-  const h = 9 + name.length * 13.4 + (sub.length ? 2 + 10 : 0) + 9;
+  const h = 10 + name.length * 13.4 + (sub.length ? 2 + 10 : 0) + 10;
   return { name, sub, h: Math.max(G.rowMin, Math.round(h)) };
 }
 function rowNeed(f, p, stage) {
@@ -890,95 +990,168 @@ function rowNeed(f, p, stage) {
 }
 
 /* ---------- cards ---------- */
-function iconBadge(a, x, y, size, name, fg, tint, p) {
-  pushRect(a, x, y, size, size, { rx: size * 0.27, fill: tint });
-  const is = size * 0.62;
-  pushIcon(a, x + (size - is) / 2, y + (size - is) / 2, is, name, fg, 1.55);
+function iconBadge(a, x, y, size, name, fg, tint, p, opt) {
+  opt = opt || {};
+  pushRect(a, x, y, size, size, { rx: opt.rx != null ? opt.rx : size * 0.3, fill: tint, stroke: opt.stroke, sw: opt.sw || 1, deco: true });
+  const is = size * (opt.iconScale || 0.58);
+  pushIcon(a, x + (size - is) / 2, y + (size - is) / 2, is, name, fg, opt.iconSw || 1.6);
 }
 function numBadge(a, x, y, n, p, r) {
   r = r || 8.5;
   pushOval(a, x - r, y - r, r * 2, r * 2, { fill: p.badge });
-  pushText(a, x - r, y - r - 0.3, r * 2, r * 2, String(n), { size: r * 1.05, weight: 600, color: p.badgeInk });
+  pushText(a, x - r, y - r - 0.3, r * 2, r * 2, String(n), { size: r * 1.05, weight: 700, color: p.badgeInk });
 }
-function tagPill(a, x, y, text, p, w) {
+function numChip(a, x, y, n, p, size, color) {
+  size = size || 18;
+  pushRect(a, x, y, size, size, { rx: size * 0.3, fill: color || p.badge, deco: true });
+  pushText(a, x, y - 0.2, size, size, String(n), { size: size * 0.56, weight: 700, color: p.badgeInk });
+}
+function tagPill(a, x, y, text, p, w, dark) {
   const tw = w || (measure(String(text), 7.6, 600, false) + 12);
-  pushRect(a, x, y, tw, 14, { rx: 7, fill: p.ambTint, stroke: p.ambLine, sw: 0.8 });
-  pushText(a, x, y, tw, 14, String(text), { size: 7.6, weight: 600, color: p.amb });
+  pushRect(a, x, y, tw, 14, { rx: 7, fill: dark ? p.dbTagBg : p.ambTint, stroke: dark ? p.dbTagLine : p.ambLine, sw: 0.8, deco: true });
+  pushText(a, x, y, tw, 14, String(text), { size: 7.6, weight: 600, color: dark ? p.dbTagInk : p.amb });
   return tw;
 }
-function drawTagPills(fg, rightX, y, tags, p) {
+function drawTagPills(fg, rightX, y, tags, p, dark) {
   if (!tags || !tags.length) return;
   let px = rightX;
   for (let i = tags.length - 1; i >= 0; i--) {
     const pw = measure(tags[i], 7.6, 600, false) + 11;
     px -= pw;
-    tagPill(fg, px, y, tags[i], p, pw);
+    tagPill(fg, px, y, tags[i], p, pw, dark);
     px -= 5;
   }
 }
+/* capsule label that rides above a connector: number dot + module + action */
+function flowPillSpec(f, w, en) {
+  const padX = 6, padY = 5, bd = 15, gap = 5;
+  const hasBadge = !!Number(f && f.set);
+  const tw = w - padX * 2 - (hasBadge ? bd + gap : 0);
+  const ml = f && f.module ? wrapMulti(f.module, tw, 9, 700, false, 3) : [];
+  const ll = f && f.label ? wrapMulti(f.label, tw, 7.9, 500, false, 3) : [];
+  const lh1 = 11.8, lh2 = 10.4;
+  const h = Math.max(28, Math.round(padY * 2 + ml.length * lh1 + ll.length * lh2));
+  return { w, h, ml, ll, padX, padY, bd, gap, tw, lh1, lh2, hasBadge };
+}
+function drawFlowPill(fg, x, y, f, sp, p) {
+  pushRect(fg, x, y, sp.w, sp.h, { rx: 10, fill: p.pillFill, stroke: p.pillLine, sw: 1, shadow: 'pill', deco: true });
+  const cy = y + sp.h / 2;
+  if (sp.hasBadge) {
+    const bx = x + sp.padX, by = cy - sp.bd / 2;
+    pushOval(fg, bx, by, sp.bd, sp.bd, { fill: p.badge });
+    pushText(fg, bx, by - 0.3, sp.bd, sp.bd, String(Number(f.set)), { size: 8.2, weight: 700, color: p.badgeInk });
+  }
+  const tx = x + sp.padX + (sp.hasBadge ? sp.bd + sp.gap : 0);
+  let ty = y + sp.padY;
+  if (sp.ml.length) {
+    pushText(fg, tx, ty, sp.tw, sp.ml.length * sp.lh1, sp.ml, { size: 9, weight: 700, color: p.pillInk, align: 'left', lh: sp.lh1, valign: 'top' });
+    ty += sp.ml.length * sp.lh1;
+  }
+  if (sp.ll.length) pushText(fg, tx, ty, sp.tw, sp.ll.length * sp.lh2, sp.ll, { size: 7.9, weight: 500, color: p.pillSub, align: 'left', lh: sp.lh2, valign: 'top' });
+}
+/* header KPI chips */
+function kpiSpec(p, en) {
+  const flows = liveFlows();
+  const exts = doc.exts || [];
+  const cnt = k => exts.filter(x => x.kind === k).length;
+  const items = [
+    { c: p.accentSub, label: en ? 'Collect' : '수집', val: flows.filter(f => f.src[0] === 'a').length + (en ? ' ch' : '채널') },
+    { c: p.l2Cap, label: en ? 'Storage' : '저장소', val: String((doc.dbs || []).length) },
+    { c: p.teal, label: en ? 'Outsourced' : '위탁·재위탁', val: String(cnt('trust') + cnt('retrust')) },
+    { c: p.vio, label: en ? 'Cross-border' : '국외이전', val: String(cnt('cross')) },
+    { c: p.sky, label: en ? '3rd party' : '제3자 제공', val: cnt('third') + (en ? '' : '사') }
+  ];
+  return items.map(it => {
+    const wl = measure(it.label, 8.3, 600, false), wv = measure(it.val, 8.7, 700, false);
+    return Object.assign({ wl, wv, w: Math.round(36 + wl + wv) }, it);
+  });
+}
+function drawKpiChip(fg, x, y, it, p) {
+  const h = 23;
+  pushRect(fg, x, y, it.w, h, { rx: 11.5, fill: p.pillFill, stroke: p.pillLine, sw: 1, shadow: 'pill', deco: true });
+  pushOval(fg, x + 10, y + h / 2 - 3, 6, 6, { fill: it.c });
+  pushText(fg, x + 22, y, it.wl + 10, h, it.label, { size: 8.3, weight: 600, color: p.mute, align: 'left', lh: 11 });
+  pushText(fg, x + 22 + it.wl + 4, y, it.wv + 8, h, it.val, { size: 8.7, weight: 700, color: p.ink, align: 'left', lh: 11 });
+}
+/* lane header pill */
+function lanePill(fg, x, y, title, en, pillCol, capCol, p) {
+  const tw = measure(title, 9.4, 700, false);
+  const w = Math.round(tw + 22), h = 22;
+  pushRect(fg, x, y, w, h, { rx: 11, fill: pillCol, deco: true });
+  pushText(fg, x, y - 0.3, w, h, title, { size: 9.4, weight: 700, color: '#ffffff' });
+  if (en) pushText(fg, x + w + 8, y + 2, measure(en, 8, 700, false) + 60, 18, en, { size: 8, weight: 700, color: capCol || pillCol, align: 'left', ls: 1.2, lh: 12 });
+  return w;
+}
 function drawActorCard(mid, fg, x, y, w, h, act, p) {
-  pushRect(mid, x, y, w, h, { rx: 7, fill: p.card, stroke: p.cardLine, sw: 1 });
   const staff = act.kind === 'staff';
-  iconBadge(mid, x + 12, y + h / 2 - 13, 26, pickIcon(act, 'actor'), staff ? p.sky : p.sl, staff ? p.skyTint : p.slTint, p);
+  const accent = staff ? p.accentStaff : p.accentSub;
+  pushRect(mid, x, y, w, h, { rx: 12, fill: p.card, stroke: p.cardLine, sw: 1, shadow: 'card' });
+  pushRect(mid, x, y + 10, 3, Math.max(4, h - 20), { rx: 1.5, fill: accent, deco: true });
+  iconBadge(mid, x + 12, y + h / 2 - 14, 28, pickIcon(act, 'actor'), staff ? p.accentStaff : p.ind, staff ? p.accentStaffTint : p.accentIndTint, p, { stroke: staff ? p.skyLine : p.indLine, sw: 0.8 });
   const spec = actSpec(act, p, w);
-  const tw = w - 46 - 12;
+  const tw = w - 52 - 12;
   const blockH = spec.name.length * 13.4 + (spec.sub.length ? 2 + 10 : 0);
   let ty = y + (h - blockH) / 2;
-  pushText(fg, x + 46, ty, tw, spec.name.length * 13.4, spec.name, { size: 10.4, weight: 600, color: p.ink, align: 'left', lh: 13.4, valign: 'top' });
+  pushText(fg, x + 52, ty, tw, spec.name.length * 13.4, spec.name, { size: 10.4, weight: 700, color: p.ink, align: 'left', lh: 13.4, valign: 'top' });
   ty += spec.name.length * 13.4 + 2;
-  if (spec.sub.length && h > 52) pushText(fg, x + 46, ty, tw, 10, spec.sub[0], { size: 7.8, weight: 600, color: p.faint, align: 'left', lh: 10, valign: 'top' });
+  if (spec.sub.length && h > 50) pushText(fg, x + 52, ty, tw, 10, spec.sub[0], { size: 7.8, weight: 600, color: p.faint, align: 'left', lh: 10, valign: 'top' });
 }
 function drawDbCard(mid, fg, x, y, w, h, db, p, spread, tags) {
-  pushRect(mid, x, y, w, h, { rx: 7, fill: p.card, stroke: p.cardLine, sw: 1 });
-  const tw = w - 46 - 12 - ((tags && tags.length) ? tags.length * 20 + 4 : 0);
-  const nl = wrapMulti(label(db), tw, 11, 600, false, 3);
-  const rl = db.retention ? wrapMulti(db.retention, tw, 8.4, 500, false, 2) : [];
+  /* deep navy centrepiece card */
+  pushRect(mid, x, y, w, h, { rx: 14, fill: p.dbFill, stroke: p.dbStroke, sw: 1, shadow: 'db' });
+  pushRect(mid, x, y + 12, 3, Math.max(4, h - 24), { rx: 1.5, fill: p.dbAccent, deco: true });
+  const tw = w - 54 - 12 - ((tags && tags.length) ? tags.length * 20 + 4 : 0);
+  const nl = wrapMulti(label(db), tw, 11.2, 700, false, 3);
+  const rl = db.retention ? wrapMulti(db.retention, tw, 8.4, 600, false, 2) : [];
   const sl = db.note ? wrapMulti(db.note, tw, 8, 500, false, 1) : [];
   const metaH = (rl.length ? rl.length * 11 : 0) + (sl.length ? 3 + sl.length * 10.4 : 0);
-  const blockH = nl.length * 14 + (metaH ? 4 + metaH : 0);
+  const blockH = nl.length * 14.4 + (metaH ? 4 + metaH : 0);
+  const badge = (by) => iconBadge(mid, x + 13, by, 28, 'db', p.dbIcon, p.dbBadge, p, { stroke: p.dbStroke, sw: 0.8, iconSw: 1.6 });
   if (spread && h > 104) {
-    iconBadge(mid, x + 12, y + 14, 26, 'db', p.ind, p.indTint, p);
-    pushText(fg, x + 46, y + 14, tw, nl.length * 14, nl, { size: 11, weight: 600, color: p.ink, align: 'left', lh: 14, valign: 'top' });
-    pushLine(mid, x + 1, y + 14 + nl.length * 14 + 10, x + w - 1, y + 14 + nl.length * 14 + 10, { stroke: p.hair2, sw: 1 });
-    drawTagPills(fg, x + w - 11, y + 12, tags, p);
-    let my = h > 210 ? y + 14 + nl.length * 14 + 22 : y + h - 14 - metaH;
-    if (rl.length) { pushText(fg, x + 46, my, tw, rl.length * 11, rl, { size: 8.4, weight: 500, color: p.ink2, align: 'left', lh: 11, valign: 'top' }); my += rl.length * 11 + 3; }
-    if (sl.length) pushText(fg, x + 46, my, tw, sl.length * 10.4, sl, { size: 8, weight: 500, color: p.mute, align: 'left', lh: 10.4, valign: 'top' });
+    badge(y + 14);
+    pushText(fg, x + 52, y + 14, tw, nl.length * 14.4, nl, { size: 11.2, weight: 700, color: p.dbInk, align: 'left', lh: 14.4, valign: 'top' });
+    pushLine(mid, x + 14, y + 14 + nl.length * 14.4 + 11, x + w - 14, y + 14 + nl.length * 14.4 + 11, { stroke: p.dbRule, sw: 1 });
+    drawTagPills(fg, x + w - 11, y + 12, tags, p, true);
+    let my = y + 14 + nl.length * 14.4 + 24;
+    if (rl.length) { pushText(fg, x + 52, my, tw, rl.length * 11, rl, { size: 8.4, weight: 600, color: p.dbSub, align: 'left', lh: 11, valign: 'top' }); my += rl.length * 11 + 3; }
+    if (sl.length) pushText(fg, x + 52, y + h - 14 - sl.length * 10.4, tw, sl.length * 10.4, sl, { size: 8, weight: 500, color: p.dbMute, align: 'left', lh: 10.4, valign: 'top' });
     return;
   }
-  iconBadge(mid, x + 12, y + h / 2 - 13, 26, 'db', p.ind, p.indTint, p);
-  drawTagPills(fg, x + w - 11, y + 9, tags, p);
+  badge(y + h / 2 - 14);
+  drawTagPills(fg, x + w - 11, y + 9, tags, p, true);
   let ty = y + (h - blockH) / 2;
-  pushText(fg, x + 46, ty, tw, nl.length * 14, nl, { size: 11, weight: 600, color: p.ink, align: 'left', lh: 14, valign: 'top' });
-  ty += nl.length * 14 + 4;
-  if (rl.length) { pushText(fg, x + 46, ty, tw, rl.length * 11, rl, { size: 8.4, weight: 500, color: p.ink2, align: 'left', lh: 11, valign: 'top' }); ty += rl.length * 11 + 3; }
-  if (sl.length) pushText(fg, x + 46, ty, tw, sl.length * 10.4, sl, { size: 8, weight: 500, color: p.mute, align: 'left', lh: 10.4, valign: 'top' });
+  pushText(fg, x + 52, ty, tw, nl.length * 14.4, nl, { size: 11.2, weight: 700, color: p.dbInk, align: 'left', lh: 14.4, valign: 'top' });
+  ty += nl.length * 14.4 + 4;
+  if (rl.length) { pushText(fg, x + 52, ty, tw, rl.length * 11, rl, { size: 8.4, weight: 600, color: p.dbSub, align: 'left', lh: 11, valign: 'top' }); ty += rl.length * 11 + 3; }
+  if (sl.length) pushText(fg, x + 52, ty, tw, sl.length * 10.4, sl, { size: 8, weight: 500, color: p.dbMute, align: 'left', lh: 10.4, valign: 'top' });
 }
 function drawExtCard(mid, fg, b, p, tags) {
   const x = b.x != null ? b.x : G.D[0], w = b.w != null ? b.w : (G.D[1] - G.D[0]);
   const y = b.y, h = b.h, st = extStyle(b.ext, p);
-  const padL = b.ext.logo ? 68 : 46;
-  pushRect(mid, x, y, w, h, { rx: 7, fill: p.card, stroke: b.ext.kind === 'cross' ? p.vioLine : p.cardLine, sw: 1 });
+  const padL = b.ext.logo ? 76 : 52;
+  pushRect(mid, x, y, w, h, { rx: 12, fill: p.card, stroke: b.ext.kind === 'cross' ? p.vioLine : p.cardLine, sw: 1, shadow: 'card' });
+  pushRect(mid, x, y + 10, 3, Math.max(4, h - 20), { rx: 1.5, fill: st.fg, deco: true });
   if (b.ext.logo) {
-    pushRect(mid, x + 12, y + h / 2 - 12, 46, 24, { rx: 5, fill: p.lane, stroke: p.cardLine, sw: 0.8 });
-    drawLogoSymbol(mid, fg, b.ext.logo, x + 12, y + h / 2 - 12, 46, 24);
+    const lw = 50, lh = 30, ly = Math.round(y + h / 2 - lh / 2);
+    pushRect(mid, x + 13, ly, lw, lh, { rx: 8, fill: p.logoBox, stroke: p.logoLine, sw: 1, shadow: 'pill', deco: true });
+    drawLogoSymbol(mid, fg, b.ext.logo, x + 13, ly, lw, lh);
   } else {
-    iconBadge(mid, x + 12, y + h / 2 - 13, 26, pickIcon(b.ext, 'ext'), st.fg, st.tint, p);
+    iconBadge(mid, x + 13, y + h / 2 - 14, 28, pickIcon(b.ext, 'ext'), st.fg, st.tint, p, { stroke: st.line || p.cardLine, sw: 0.8 });
   }
   const tw = w - padL - 12;
   const spec = extSpec(b.ext, tags, p, w);
   const blockH = spec.compact
     ? spec.name.length * 13.4 + 3 + spec.items.length * 10 + (spec.metaInline ? 0 : 11)
     : spec.name.length * 13.4 + (spec.meta.length ? 4 + spec.meta.length * 11 : 0) + (spec.sub.length ? 3 + spec.sub.length * 10 : 0);
-  let ty = y + Math.max(9, (h - blockH) / 2);
-  pushText(fg, x + padL, ty, spec.compact ? tw : tw, spec.name.length * 13.4, spec.name, { size: 10.4, weight: 600, color: p.ink, align: 'left', lh: 13.4, valign: 'top' });
+  let ty = y + Math.max(11, (h - blockH) / 2);
+  pushText(fg, x + padL, ty, tw, spec.name.length * 13.4, spec.name, { size: 10.4, weight: 700, color: p.ink, align: 'left', lh: 13.4, valign: 'top' });
   drawTagPills(fg, x + w - 11, y + 8, tags, p);
   if (spec.compact) {
     if (spec.metaInline && spec.meta.length) {
-      pushText(fg, x + w - 100, ty + 3, 88, 10, spec.meta[0], { size: 7.2, weight: 600, color: st.fg, align: 'right', lh: 10 });
+      pushText(fg, x + w - 100, ty + 2, 88, 10, spec.meta[0], { size: 7.2, weight: 700, color: st.fg, align: 'right', lh: 10 });
     }
     ty += spec.name.length * 13.4 + 3;
-    pushText(fg, x + padL, ty, 38, 10, lang() === 'en' ? 'Items' : '제공 항목', { size: 7, weight: 600, color: st.fg, align: 'left', lh: 10 });
+    pushText(fg, x + padL, ty, 38, 10, lang() === 'en' ? 'Items' : '제공 항목', { size: 7, weight: 700, color: st.fg, align: 'left', lh: 10 });
     pushText(fg, x + padL + 40, ty, tw - 40, spec.items.length * 10, spec.items, { size: 7.9, weight: 500, color: p.ink2, align: 'left', lh: 10, valign: 'top' });
     if (!spec.metaInline && spec.meta.length) {
       pushText(fg, x + w - 130, ty + spec.items.length * 10 + 2, 118, 9, spec.meta[0], { size: 7, weight: 600, color: st.fg, align: 'right', lh: 9 });
@@ -987,7 +1160,7 @@ function drawExtCard(mid, fg, b, p, tags) {
   }
   ty += spec.name.length * 13.4 + 4;
   if (spec.meta.length) {
-    pushText(fg, x + padL, ty, tw, spec.meta.length * 11, spec.meta, { size: 8.2, weight: 500, color: b.ext.kind === 'cross' ? p.vio : p.ink2, align: 'left', lh: 11, valign: 'top' });
+    pushText(fg, x + padL, ty, tw, spec.meta.length * 11, spec.meta, { size: 8.2, weight: 600, color: b.ext.kind === 'cross' ? p.vio : p.ink2, align: 'left', lh: 11, valign: 'top' });
     ty += spec.meta.length * 11 + 3;
   }
   if (spec.sub.length) pushText(fg, x + padL, ty, tw, spec.sub.length * 10, spec.sub, { size: 8, weight: 500, color: p.mute, align: 'left', lh: 10, valign: 'top' });
@@ -1056,7 +1229,43 @@ function drawStage(stage, y0, rows, o) {
   const { p, Lx, bg, mid, fg } = o;
   const n = rows.length;
   STAGE_DB[stage] = [];
-  const hs = rows.map(f => rowNeed(f, p, stage));
+  const vGeom = f => {
+    const x1 = f.src[0] === 'd' ? G.C[1] : G.A[1];
+    const x2 = f.dst[0] === 'd' ? G.C[0] : G.D[0];
+    return Math.max(120, Math.min(240, x2 - x1 - 24));
+  };
+  /* DB cards: one card per unbroken run of rows (same rule as the horizontal sheet) */
+  const dbRuns = [];
+  const openRun = {};
+  rows.forEach((f, i) => {
+    [f.src, f.dst].forEach(id => {
+      if (id[0] !== 'd') return;
+      const s = openRun[id];
+      if (s && s.to === i - 1) s.to = i;
+      else { const n = { id: id, from: i, to: i }; openRun[id] = n; dbRuns.push(n); }
+    });
+  });
+  const dbNeedCache = {};
+  const dbNeed = db => {
+    if (dbNeedCache[db.id] != null) return dbNeedCache[db.id];
+    const cw = G.C[1] - G.C[0];
+    const nl = wrapMulti(label(db), cw - 66, 11.2, 700, false, 3);
+    const rl = db.retention ? wrapMulti(db.retention, cw - 66, 8.4, 600, false, 2) : [];
+    const v = Math.max(60, Math.min(108, 28 + nl.length * 14.4 + (rl.length ? 4 + rl.length * 11 : 0) + (db.note ? 3 + 10.4 : 0)));
+    dbNeedCache[db.id] = v;
+    return v;
+  };
+  const rowDbMin = [];
+  dbRuns.forEach(r => {
+    if (r.to > r.from) return;
+    const db = (doc.dbs || []).filter(d => d.id === r.id)[0];
+    if (db) rowDbMin[r.from] = dbNeed(db) + 12;
+  });
+  const hs = rows.map((f, i) => {
+    const rn = rowNeed(f, p, stage);
+    const ps = flowPillSpec(f, vGeom(f));
+    return Math.max(rn, ps.h + 14, rowDbMin[i] || 0);
+  });
   const centers = [];
   let yy2 = y0 + G.bandT + G.padT;
   rows.forEach((f, i) => { centers.push(yy2 + hs[i] / 2); yy2 += hs[i] + G.gap; });
@@ -1071,13 +1280,11 @@ function drawStage(stage, y0, rows, o) {
   const bandBottom = Math.max(rowsBottom, extBottom) + G.padB;
   const bandH = bandBottom - y0;
 
-  pushRect(bg, 0, y0, G.sep, bandH, { fill: p.lane });
+  const theme = stage === 1 ? { tint: p.l1, line: p.l1Line, col: p.l1Col, cap: p.l1Cap } : { tint: p.l3, line: p.l3Line, col: p.l3Col, cap: p.l3Cap };
+  pushRect(bg, 20, y0 + 2, G.sep - 24, bandH - 8, { rx: 16, fill: theme.tint, stroke: theme.line, sw: 1, deco: true });
   const lbl = stage === 1 ? Lx.b1 : Lx.b2;
   const enl = stage === 1 ? Lx.b1e : Lx.b2e;
-  pushOval(bg, G.M, y0 + 9, 6, 6, { fill: p.ind });
-  pushText(fg, G.M + 14, y0 + 2, 240, 18, lbl, { size: 10.5, weight: 600, color: p.ink, align: 'left', lh: 14 });
-  pushText(fg, G.M + 14 + measure(lbl, 10.5, 600, false) + 9, y0 + 3, 300, 17, enl, { size: 8, weight: 600, color: p.faint, align: 'left', ls: 1.1, lh: 14 });
-  pushLine(bg, 0, y0 + G.bandT, G.sep, y0 + G.bandT, { stroke: p.hair, sw: 1 });
+  lanePill(fg, G.M, y0 + 5, (stage === 1 ? '1. ' : '2. ') + lbl, enl, theme.col, theme.cap, p);
 
   if (!n) {
     pushText(fg, G.M, y0 + G.bandT + 8, 500, 24, Lx.emptyFlow, { size: 9.5, weight: 500, color: p.faint, align: 'left' });
@@ -1119,36 +1326,24 @@ function drawStage(stage, y0, rows, o) {
   });
 
   /* --- db cards --- */
-  const dbUse = {};
-  rows.forEach((f, i) => {
-    [f.src, f.dst].forEach(id => {
-      if (id[0] !== 'd') return;
-      const r = dbUse[id] || (dbUse[id] = { min: 1e9, max: -1e9 });
-      r.min = Math.min(r.min, i); r.max = Math.max(r.max, i);
-    });
-  });
-  Object.keys(dbUse).forEach(id => {
-    const r = dbUse[id];
-    const db = (doc.dbs || []).filter(d => d.id === id)[0];
+  dbRuns.forEach(run => {
+    const db = (doc.dbs || []).filter(d => d.id === run.id)[0];
     if (!db) return;
-    const spanTop = centers[r.min], spanBot = centers[r.max];
-    const needH = Math.max(56, Math.min(104,
-      24 + wrapMulti(label(db), G.C[1] - G.C[0] - 58, 11, 700, false, 3).length * 14 +
-      (db.retention ? 4 + wrapMulti(db.retention, G.C[1] - G.C[0] - 58, 8.4, 500, false, 2).length * 11 : 0) +
-      (db.note ? 3 + 10.4 : 0)));
-    const hh = Math.max(needH, spanBot - spanTop + 26);
+    const spanTop = centers[run.from], spanBot = centers[run.to];
+    const cw = G.C[1] - G.C[0];
+    const hh = Math.max(dbNeed(db), spanBot - spanTop + 26);
     const top = (spanTop + spanBot) / 2 - hh / 2, bot = top + hh;
-    const enters = rows.some((f, i) => f.dst === id && (centers[i] < top - 2 || centers[i] > bot + 2));
-    const leaves = rows.some((f, i) => f.src === id && (centers[i] < top - 2 || centers[i] > bot + 2));
+    const enters = rows.some((f, i) => f.dst === run.id && (centers[i] < top - 2 || centers[i] > bot + 2));
+    const leaves = rows.some((f, i) => f.src === run.id && (centers[i] < top - 2 || centers[i] > bot + 2));
     if (spanBot - spanTop > 2) {
       if (enters) pushLine(mid, G.C[0], spanTop, G.C[0], spanBot, { stroke: p.arw, sw: 1 });
       if (leaves) pushLine(mid, G.C[1], spanTop, G.C[1], spanBot, { stroke: p.arw, sw: 1 });
     }
-    STAGE_DB[stage].push({ id, x: G.C[0], y: top, w: G.C[1] - G.C[0], h: hh });
-    drawDbCard(mid, fg, G.C[0], top, G.C[1] - G.C[0], hh, db, p, hh > 120, ui.extras ? tagsFor(id, stage) : []);
+    STAGE_DB[stage].push({ id: run.id, x: G.C[0], y: top, w: cw, h: hh });
+    drawDbCard(mid, fg, G.C[0], top, cw, hh, db, p, hh > 120, ui.extras ? tagsFor(run.id, stage) : []);
   });
 
-  /* --- connectors --- */
+  /* --- connectors + capsule labels --- */
   rows.forEach((f, i) => {
     const ry = lineY[i];
     const srcDb = f.src[0] === 'd';
@@ -1157,20 +1352,9 @@ function drawStage(stage, y0, rows, o) {
     const x2 = dstDb ? G.C[0] : G.D[0];
     if (x2 <= x1 + 12) return;
     pushArrow(mid, [[x1, ry], [x2, ry]], f.mode, 1.5, 'flow');
-    const setNo = Number(f.set) || 0;
-    /* the number badge sits above the line, clear of both the line and the card */
-    if (setNo) numBadge(fg, x1 + 14, ry - 16, setNo, p);
-    const lx = x1 + (setNo ? 30 : 28), lw = x2 - lx - 8;
-    if (lw < 60) return;
-    const ml = f.module ? wrapMulti(f.module, lw, 9.2, 600, false, 2) : [];
-    const ll = f.label ? wrapMulti(f.label, lw, 8.4, 500, false, 2) : [];
-    const bh = ml.length * 12 + ll.length * 11;
-    let ty = ry - 8 - bh;
-    if (ml.length) {
-      pushText(fg, lx, ty, lw, ml.length * 12, ml, { size: 9.2, weight: 600, color: p.ink2, align: 'left', lh: 12, valign: 'top' });
-      ty += ml.length * 12;
-    }
-    if (ll.length) pushText(fg, lx, ty, lw, ll.length * 11, ll, { size: 8.4, weight: 500, color: p.mute, align: 'left', lh: 11, valign: 'top' });
+    const pw = Math.max(120, Math.min(240, x2 - x1 - 24));
+    const sp = flowPillSpec(f, pw, o.en);
+    drawFlowPill(fg, x1 + 12, ry - 5 - sp.h, f, sp, p);
   });
 
   /* --- external cards --- */
@@ -1187,7 +1371,10 @@ function drawStage(stage, y0, rows, o) {
     if (y2 <= y1 + 6) return;
     pushArrow(mid, [[x, y1], [x, y2]], 'offline', 1.2, 'retrust');
     const midY = (y1 + y2) / 2;
-    pushText(fg, x + 10, midY - 7, 120, 14, lang() === 'en' ? 're-trusted' : '재위탁', { size: 7.4, weight: 600, color: p.faint, align: 'left', lh: 12 });
+    const rt = lang() === 'en' ? 're-trusted' : '재위탁';
+    const rtw = Math.round(measure(rt, 6.8, 700, false) + 14);
+    pushRect(fg, x + 9, midY - 6.5, rtw, 13, { rx: 6.5, fill: p.pillFill, stroke: p.pillLine, sw: 0.8, deco: true });
+    pushText(fg, x + 9, midY - 6.8, rtw, 13, rt, { size: 6.8, weight: 700, color: p.mute });
   });
 
   return bandBottom;
@@ -1205,57 +1392,55 @@ function drawDestroy(y0, o) {
   const rowsN = Math.max(1, Math.ceil(crits.length / cols));
   const gridW = cols * cw + (cols - 1) * gapx;
   const gx0 = Math.round((G.C[0] + G.C[1] - gridW) / 2);
-  const tw = cw - 46 - 12;
+  const tw = cw - 52 - 12;
   const xAt = j => gx0 + j * (cw + gapx);
+  const topPad = G.bandT + 20;
 
   /* measure each card, then one height per row so the row reads as a row */
   const cells = crits.map((c, i) => {
-    const title = wrapMulti(c.title || '', tw, 10.2, 600, false, 2);
+    const title = wrapMulti(c.title || '', tw, 10.4, 700, false, 2);
     const db = (doc.dbs || []).filter(d => d.id === c.db)[0];
     const cap = db ? Lx.target + ' · ' + label(db) : '';
     const sl = c.sub ? wrapMulti(c.sub, tw, 8.2, 500, false, 2) : [];
-    const h = Math.max(54, 9 + title.length * 12.6 + (sl.length ? 2 + sl.length * 10 : 0) + (cap ? 4 + 9 : 0) + 9);
+    const h = Math.max(56, 11 + title.length * 12.8 + (sl.length ? 2 + sl.length * 10 : 0) + (cap ? 4 + 9 : 0) + 11);
     return { c, i, title, cap, sl, h: Math.round(h) };
   });
   const rowH = [], rowY = [];
   for (let r = 0; r < rowsN; r++) rowH[r] = Math.max.apply(null, cells.slice(r * cols, r * cols + cols).map(x => x.h));
-  let ry0 = y0 + G.bandT + 14;
+  let ry0 = y0 + topPad;
   for (let r = 0; r < rowsN; r++) { rowY[r] = ry0; ry0 += rowH[r] + rowGap; }
-  const gridH = ry0 - rowGap - (y0 + G.bandT + 14);
+  const gridH = ry0 - rowGap - (y0 + topPad);
 
   const methodLines = method ? wrapMulti(method, 300, 8.8, 500, false, 4) : [];
   const methodH = methodLines.length ? methodLines.length * 11.4 + 18 : 0;
-  const bandH = G.bandT + 14 + Math.max(gridH, methodH) + 12;
+  const bandH = topPad + Math.max(gridH, methodH) + 12;
 
-  pushRect(bg, 0, y0, G.sep, bandH, { fill: p.lane });
-  pushOval(bg, G.M, y0 + 9, 6, 6, { fill: p.ind });
-  pushText(fg, G.M + 14, y0 + 2, 240, 18, Lx.b3, { size: 10.5, weight: 600, color: p.ink, align: 'left', lh: 14 });
-  pushText(fg, G.M + 14 + measure(Lx.b3, 10.5, 600, false) + 9, y0 + 3, 300, 17, Lx.b3e, { size: 8, weight: 600, color: p.faint, align: 'left', ls: 1.1, lh: 14 });
-  pushLine(bg, 0, y0 + G.bandT, G.sep, y0 + G.bandT, { stroke: p.hair, sw: 1 });
+  pushRect(bg, 20, y0 + 2, G.sep - 24, bandH - 8, { rx: 16, fill: p.l4, stroke: p.l4Line, sw: 1, deco: true });
+  lanePill(fg, G.M, y0 + 5, '3. ' + Lx.b3, Lx.b3e, p.l4Col, p.l4Cap, p);
 
   cells.forEach(cell => {
     const j = cell.i % cols, r = Math.floor(cell.i / cols);
     const cx = xAt(j), cy = rowY[r], chh = rowH[r];
-    pushRect(mid, cx, cy, cw, chh, { rx: 7, fill: p.card, stroke: p.cardLine, sw: 1 });
-    iconBadge(mid, cx + 12, cy + chh / 2 - 13, 26, 'trash', p.sl, p.slTint, p);
-    let ty = cy + 9;
-    pushText(fg, cx + 46, ty, tw, cell.title.length * 12.6, cell.title, { size: 10.2, weight: 600, color: p.ink, align: 'left', lh: 12.6, valign: 'top' });
-    ty += cell.title.length * 12.6 + 2;
-    if (cell.sl.length) pushText(fg, cx + 46, ty, tw, cell.sl.length * 10, cell.sl, { size: 8, weight: 500, color: p.mute, align: 'left', lh: 10, valign: 'top' });
-    if (cell.cap) pushText(fg, cx + 46, cy + chh - 18, tw, 9, cell.cap, { size: 7.4, weight: 600, color: p.faint, align: 'left', lh: 9, valign: 'top' });
+    pushRect(mid, cx, cy, cw, chh, { rx: 12, fill: p.card, stroke: p.cardLine, sw: 1, shadow: 'card' });
+    pushRect(mid, cx, cy + 10, 3, Math.max(4, chh - 20), { rx: 1.5, fill: p.rose, deco: true });
+    iconBadge(mid, cx + 12, cy + chh / 2 - 14, 28, 'trash', p.rose, p.roseTint, p, { stroke: p.roseLine, sw: 0.8 });
+    let ty = cy + 11;
+    pushText(fg, cx + 52, ty, tw, cell.title.length * 12.8, cell.title, { size: 10.4, weight: 700, color: p.ink, align: 'left', lh: 12.8, valign: 'top' });
+    ty += cell.title.length * 12.8 + 2;
+    if (cell.sl.length) pushText(fg, cx + 52, ty, tw, cell.sl.length * 10, cell.sl, { size: 8.2, weight: 500, color: p.mute, align: 'left', lh: 10, valign: 'top' });
+    if (cell.cap) pushText(fg, cx + 52, cy + chh - 18, tw, 9, cell.cap, { size: 7.4, weight: 600, color: p.faint, align: 'left', lh: 9, valign: 'top' });
     if (ui.extras && cell.c.tags) drawTagPills(fg, cx + cw - 10, cy + 8, String(cell.c.tags).split(/[,\s]+/).filter(Boolean), p);
   });
 
   if (methodLines.length) {
     const mx = Math.min(gx0 + gridW + 20, G.sep - 120);
-    pushText(fg, mx, rowY[0], 200, 12, Lx.method, { size: 8, weight: 600, color: p.mute, align: 'left', lh: 12 });
+    pushText(fg, mx, rowY[0], 200, 12, Lx.method, { size: 8, weight: 700, color: p.rose, align: 'left', lh: 12 });
     pushText(fg, mx, rowY[0] + 14, Math.min(300, G.sep - mx - 10), methodLines.length * 11.4, methodLines, { size: 8.8, weight: 500, color: p.ink2, align: 'left', lh: 11.4, valign: 'top' });
   }
 
-  /* orthogonal rail: from the bottom centre of the DB card the lane drains,
-     down to a rail above the cards, then straight into each card's top centre */
+  /* rounded rail: from the bottom centre of the DB card down, then elbows softly into the card tops */
   if (crits.length) {
-    const railY = y0 + 14;
+    const railY = y0 + 22;
     const xs = [];
     for (let j = 0; j < cols; j++) if (cells[j]) xs.push(xAt(j) + cw / 2);
     const boxes = (STAGE_DB[2] && STAGE_DB[2].length) ? STAGE_DB[2] : (STAGE_DB[1] || []);
@@ -1264,9 +1449,22 @@ function drawDestroy(y0, o) {
     const trunk = (pool.length ? pool : boxes).slice().sort((a, b) => (b.y + b.h) - (a.y + a.h))[0];
     const tx = trunk ? trunk.x + trunk.w / 2 : (G.C[0] + G.C[1]) / 2;
     const ty0 = trunk ? trunk.y + trunk.h : y0 - 2;
-    if (ty0 < railY - 1) pushLine(mid, tx, ty0, tx, railY, { stroke: p.tick, sw: 1, dash: '4 3', tag: 'trunk' });
-    if (xs.length > 1) pushLine(mid, Math.min.apply(null, xs), railY, Math.max.apply(null, xs), railY, { stroke: p.tick, sw: 1, dash: '4 3' });
-    xs.forEach(x => pushArrow(mid, [[x, railY], [x, rowY[0]]], 'offline', 1.1, 'destroy'));
+    if (xs.length === 1) {
+      const x = xs[0];
+      if (Math.abs(x - tx) < 1) {
+        if (ty0 < rowY[0] - 1) pushArrow(mid, [[tx, ty0], [x, rowY[0]]], 'offline', 1.1, 'destroy');
+      } else {
+        const dy = rowY[0] - ty0;
+        pushCurve(mid, [tx, ty0], [tx, ty0 + dy * 0.6], [x, rowY[0] - dy * 0.6], [x, rowY[0]], 'offline', 1.1, 'destroy');
+      }
+    } else {
+      /* smooth cubic-bezier S-curves fanning out of the DB card's bottom centre into each card top */
+      const dy = Math.max(1, rowY[0] - ty0);
+      xs.forEach(x => {
+        if (Math.abs(x - tx) < 1) { if (ty0 < rowY[0] - 1) pushArrow(mid, [[tx, ty0], [x, rowY[0]]], 'offline', 1.1, 'destroy'); }
+        else pushCurve(mid, [tx, ty0], [tx, ty0 + dy * 0.62], [x, rowY[0] - dy * 0.62], [x, rowY[0]], 'offline', 1.1, 'destroy');
+      });
+    }
     /* extra rows of criteria hang from the card above them in the same column */
     for (let r = 1; r < rowsN; r++) {
       for (let j = 0; j < cols; j++) {
@@ -1280,16 +1478,21 @@ function drawDestroy(y0, o) {
 }
 
 /* ---------- data sidebar ---------- */
+function setLabelW() {
+  const Lx = T();
+  return Math.max(28, Math.ceil(measure(Lx.required, 7.6, 700, false)) + 4, Math.ceil(measure(Lx.optional, 7.6, 700, false)) + 4);
+}
 function setSpecs(w, p) {
-  const tw = w - 34 - 12;
-  const iw = w - 40 - 12;
+  const lw = setLabelW();
+  const tw = w - 38 - 12;
+  const iw = w - 13 - lw - 2 - 10;
   const out = [];
   (doc.sets || []).forEach((s, i) => {
-    const title = wrapMulti(setLabel(s), tw, 11.5, 600, false, 2);
+    const title = wrapMulti(setLabel(s), tw, 11.4, 700, false, 2);
     const req = splitItems(s.required), opt = splitItems(s.optional);
     const rl = req.length ? wrapMulti(req.join(', '), iw, 9, 500, false, 6) : [];
     const ol = opt.length ? wrapMulti(opt.join(', '), iw, 9, 500, false, 4) : [];
-    const h = 13 + title.length * 14.2 + (rl.length ? 6 + 10 + rl.length * 11.6 : 0) + (ol.length ? 5 + 10 + ol.length * 11.6 : 0) + 13;
+    const h = 14 + title.length * 14.2 + (rl.length ? 6 + 10 + rl.length * 11.6 : 0) + (ol.length ? 5 + 10 + ol.length * 11.6 : 0) + 14;
     out.push({ i, s, title, req: rl, opt: ol, h: Math.round(h), no: i + 1 });
   });
   return out;
@@ -1298,20 +1501,23 @@ function drawData(yTop, yBot, o, gx, gw) {
   const { p, Lx, bg, mid, fg } = o;
   const x = gx == null ? G.E[0] : gx, w = gw == null ? (G.E[1] - G.E[0]) : gw;
   const blocks = setSpecs(w, p);
+  const lw = setLabelW();
+  const ix = x + 13 + lw + 2, iw = w - 13 - lw - 2 - 10;
   let y = yTop + 16;
   blocks.forEach(b => {
-    pushRect(mid, x, y, w, b.h, { rx: 7, fill: p.card, stroke: p.cardLine, sw: 1 });
-    numBadge(fg, x + 20, y + 19, b.no, p, 8);
-    pushText(fg, x + 34, y + 10, w - 46, b.title.length * 14.2, b.title, { size: 11.5, weight: 600, color: p.ink, align: 'left', lh: 14.2, valign: 'top' });
-    let ty = y + 13 + b.title.length * 14.2 + 6;
+    pushRect(mid, x, y, w, b.h, { rx: 12, fill: p.card, stroke: p.cardLine, sw: 1, shadow: 'card' });
+    pushRect(mid, x, y + 9, 3, Math.max(4, b.h - 18), { rx: 1.5, fill: p.ind, deco: true });
+    numChip(fg, x + 13, y + 11, b.no, p, 18, p.ind);
+    pushText(fg, x + 38, y + 12, w - 50, b.title.length * 14.2, b.title, { size: 11.4, weight: 700, color: p.ink, align: 'left', lh: 14.2, valign: 'top' });
+    let ty = y + 14 + b.title.length * 14.2 + 6;
     if (b.req.length) {
-      pushText(fg, x + 12, ty, 26, 11, Lx.required, { size: 7.6, weight: 600, color: p.faint, align: 'left', lh: 11 });
-      pushText(fg, x + 40, ty, w - 52, b.req.length * 11.6, b.req, { size: 9, weight: 500, color: p.ink2, align: 'left', lh: 11.6, valign: 'top' });
+      pushText(fg, x + 13, ty, lw, 11, Lx.required, { size: 7.6, weight: 700, color: p.ind, align: 'left', lh: 11 });
+      pushText(fg, ix, ty, iw, b.req.length * 11.6, b.req, { size: 9, weight: 500, color: p.ink2, align: 'left', lh: 11.6, valign: 'top' });
       ty += 10 + b.req.length * 11.6 + 5;
     }
     if (b.opt.length) {
-      pushText(fg, x + 12, ty, 26, 11, Lx.optional, { size: 7.6, weight: 600, color: p.faint, align: 'left', lh: 11 });
-      pushText(fg, x + 40, ty, w - 52, b.opt.length * 11.6, b.opt, { size: 9, weight: 500, color: p.mute, align: 'left', lh: 11.6, valign: 'top' });
+      pushText(fg, x + 13, ty, lw, 11, Lx.optional, { size: 7.6, weight: 700, color: p.faint, align: 'left', lh: 11 });
+      pushText(fg, ix, ty, iw, b.opt.length * 11.6, b.opt, { size: 9, weight: 500, color: p.mute, align: 'left', lh: 11.6, valign: 'top' });
     }
     y += b.h + 14;
   });
@@ -1323,7 +1529,7 @@ function drawData(yTop, yBot, o, gx, gw) {
   (doc.sets || []).forEach(s => { reqN += splitItems(s.required).length; optN += splitItems(s.optional).length; });
   pushLine(bg, x, yBot - 34, x + w, yBot - 34, { stroke: p.hair, sw: 1 });
   pushText(fg, x, yBot - 27, w, 12, (lang() === 'en' ? 'Required ' : '필수 ') + reqN + (lang() === 'en' ? ' · Optional ' : ' · 선택 ') + optN,
-    { size: 8, weight: 600, color: p.mute, align: 'left', lh: 12 });
+    { size: 8, weight: 700, color: p.ink2, align: 'left', lh: 12 });
   pushText(fg, x, yBot - 15, w, 12, lang() === 'en' ? 'Numbers match the flow badges.' : '번호는 흐름도 화살표 배지와 대응합니다.',
     { size: 7.6, weight: 500, color: p.faint, align: 'left', lh: 12 });
 }
@@ -1331,29 +1537,44 @@ function drawData(yTop, yBot, o, gx, gw) {
 /* ---------- legend ---------- */
 function drawLegend(y, o) {
   const { p, Lx, bg, fg } = o;
-  pushLine(bg, 0, y, (o.W || G.W), y, { stroke: p.hair, sw: 1 });
-  const cy = y + 19;
-  let x = G.M;
+  const W = o.W || G.W;
+  /* measure the legend content first so the pill bar hugs it and leaves the rail area clear */
+  let need = 16;
+  const addM = t => { need += measure(t, 8.2, 600, false) + 20; };
+  need += 20; addM(Lx.subject);
+  need += 20; addM(Lx.db);
+  need += 20; addM(Lx.ext);
+  need += 24; addM(Lx.online);
+  need += 24; addM(Lx.offline);
+  need += 24; addM(Lx.encrypted);
+  need += 24; addM(Lx.cross);
+  need += 20; addM(Lx.legendNum);
+  const barW = Math.min(W - G.M * 2, Math.ceil(need) + 4);
+  pushRect(bg, G.M, y + 3, barW, 28, { rx: 14, fill: p.pillFill, stroke: p.pillLine, sw: 1, deco: true });
+  const cy = y + 17;
+  let x = G.M + 16;
   const label = (t) => {
-    pushText(fg, x, cy - 6, 240, 12, t, { size: 8.2, weight: 500, color: p.mute, align: 'left', lh: 12 });
-    x += measure(t, 8.2, 500, false) + 18;
+    const tw = measure(t, 8.2, 600, false);
+    pushText(fg, x, cy - 6, tw + 10, 12, t, { size: 8.2, weight: 600, color: p.mute, align: 'left', lh: 12 });
+    x += tw + 20;
   };
   const ic = (name, color, t) => {
-    pushIcon(bg, x, cy - 7, 14, name, color, 1.45);
+    pushIcon(bg, x, cy - 7, 14, name, color, 1.55);
     x += 20; label(t);
   };
-  ic('person', p.sl, Lx.subject);
-  ic('db', p.ind, Lx.db);
+  ic('person', p.accentSub, Lx.subject);
+  ic('db', p.dbAccent, Lx.db);
   ic('building', p.teal, Lx.ext);
   const ln = (mode, t) => {
-    pushArrow(bg, [[x, cy], [x + 18, cy]], mode, 1.4);
+    pushArrow(bg, [[x, cy], [x + 18, cy]], mode, 1.5);
     x += 24; label(t);
   };
   ln('online', Lx.online);
   ln('offline', Lx.offline);
   ln('encrypted', Lx.encrypted);
   ln('cross', Lx.cross);
-  numBadge(fg, x + 7, cy, 1, p, 7.5);
+  pushOval(bg, x, cy - 7, 14, 14, { fill: p.badge });
+  pushText(fg, x, cy - 7.3, 14, 14, '1', { size: 7.8, weight: 700, color: p.badgeInk });
   x += 20; label(Lx.legendNum);
 }
 
@@ -1361,15 +1582,23 @@ function drawLegend(y, o) {
 function sheetHeader(o, eyebrow, title, rightNote) {
   const { p, bg, fg } = o;
   const W = o.W || G.W;
-  pushText(fg, G.M, 16, 1040, 13, eyebrow, { size: 9, weight: 600, color: p.faint, align: 'left', ls: 1.5, lh: 13 });
-  pushText(fg, G.M - 2, 30, 1060, 30, title, { size: 24, weight: 600, color: p.ink, align: 'left', lh: 29 });
+  const en = lang() === 'en';
+  const chips = kpiSpec(p, en);
+  const chipsW = chips.reduce((s, c) => s + c.w, 0) + (chips.length - 1) * 6;
+  pushRect(bg, 0, 0, W, 4, { fill: p.hdrBar, deco: true });
+  pushOval(bg, G.M, 17.5, 6, 6, { fill: p.ind });
+  pushText(fg, G.M + 13, 13, 900, 12, eyebrow, { size: 8.8, weight: 700, color: p.faint, align: 'left', ls: 1.5, lh: 12 });
+  const titleW = Math.max(360, W - G.M * 2 - chipsW - 36);
+  pushText(fg, G.M - 1, 26, titleW, 32, title, { size: 25, weight: 700, color: p.ink, align: 'left', lh: 30 });
   const metaLine = [doc.meta.date ? doc.meta.date : '', doc.meta.version || '', [doc.meta.org, doc.meta.dept].filter(Boolean).join(' ')]
     .filter(Boolean).join('   ·   ');
-  pushText(fg, G.M, 63, 1040, 15, metaLine, { size: 9.6, weight: 500, color: p.mute, align: 'left', lh: 13 });
+  pushText(fg, G.M, 62, 900, 14, metaLine, { size: 9.4, weight: 500, color: p.mute, align: 'left', lh: 13 });
+  let cx = W - G.M - chipsW;
+  chips.forEach(c => { drawKpiChip(fg, cx, 31, c, p); cx += c.w + 6; });
   if (rightNote) {
-    const w = measure(rightNote, 8.2, 600, false) + 26;
-    pushRect(bg, W - G.M - w, 36, w, 21, { rx: 10.5, fill: 'none', stroke: p.hair, sw: 1 });
-    pushText(fg, W - G.M - w, 36, w, 21, rightNote, { size: 8.2, weight: 600, color: p.ink2 });
+    const w = measure(rightNote, 8, 700, false) + 22;
+    pushRect(bg, W - G.M - w, 61, w, 18, { rx: 9, fill: p.pillFill, stroke: p.pillLine, sw: 1, deco: true });
+    pushText(fg, W - G.M - w, 61.2, w, 18, rightNote, { size: 8, weight: 700, color: p.ink2 });
   }
   pushLine(bg, 0, G.hdr, W, G.hdr, { stroke: p.hair, sw: 1 });
 }
@@ -1400,7 +1629,7 @@ function buildFlow(p) {
   drawLegend(bottom, o);
 
   const H = bottom + G.foot;
-  return { W: G.W, H, items: bg.concat(mid, fg), bottom };
+  return { W: G.W, H, items: [{ t: 'dots', x: 0, y: 0, w: G.W, h: H, gap: 26, r: 1.05, color: p.dots }].concat(bg, mid, fg), bottom };
 }
 
 /* ============================================================
@@ -1408,16 +1637,16 @@ function buildFlow(p) {
    수집 → DB · 저장소 → 보유·이용·제공 → 파기
    ============================================================ */
 const HZ = {
-  W: 2124, M: 44,
-  L1: [44, 284], L2: [444, 724], L3: [884, 1304], L4: [1464, 1716], E: [1760, 2080],
-  g1: 284, g2: 724, g3: 1304,            /* left edge of each channel between lanes */
+  W: 2144, M: 44,
+  L1: [44, 284], L2: [454, 734], L3: [904, 1324], L4: [1484, 1736], E: [1780, 2100],
+  g1: 284, g2: 734, g3: 1324,            /* left edge of each channel between lanes */
   hdr: 88, colh: 26, bus: 22, padT: 8, padB: 12, gap: 9, rowMin: 66, foot: 36,
   pairGap: 40                            /* 위탁 | 재위탁 사이의 가로 채널 */
 };
 
 function hLaneDefs(en) {
   return [
-    { x: HZ.L1[0], ko: '수집', en: 'COLLECT' },
+    { x: HZ.L1[0], ko: en ? 'Collect' : '수집', en: 'COLLECT' },
     { x: HZ.L2[0], ko: en ? 'DB · storage' : 'DB · 저장소', en: 'STORE' },
     { x: HZ.L3[0], ko: en ? 'Store · use · disclose' : '보유 · 이용 · 제공', en: 'USE · DISCLOSE' },
     { x: HZ.L4[0], ko: en ? 'Destroy' : '파기', en: 'DESTROY' }
@@ -1448,19 +1677,20 @@ function buildFlowH(p) {
   const Ex = HZ.E[0], Ew = HZ.E[1] - HZ.E[0];
   const rows = stageRows(1).concat(stageRows(2));
   const rowsTop = HZ.hdr + HZ.colh + HZ.bus;
-  const busTop = HZ.hdr + HZ.colh + HZ.bus / 2;
-  const RX1 = HZ.g1 + 144, RX2 = HZ.g2 + 126, RX2b = HZ.g2 + 138, RX2c = HZ.g2 + 150;
+  const laneTop = rowsTop - 10;
+  const busTop = laneTop + 5;
+  const RX1 = L2a - 8, RX2 = L3a - 10, RX2b = L3a - 8, RX2c = L3a - 6;
   /* 위탁 | 재위탁: the processor keeps the lane's left edge, the re-processor sits beside it on
      the right, joined by a short horizontal 재위탁 arrow — no more stacking below the row */
   const PW = 212, GAP3 = HZ.pairGap, CW = LW3 - PW - GAP3;
+  const PILL_W = 144;
 
   /* ---- row blocks: each row is one horizontal flow ---- */
   const info = rows.map(f => {
     const act = f.src[0] === 'a' ? (doc.actors || []).filter(x => x.id === f.src)[0] : null;
     const ext = f.dst[0] === 'x' ? (doc.exts || []).filter(x => x.id === f.dst)[0] : null;
-    const ml = f.module ? wrapMulti(f.module, 88, 9.2, 600, false, 3) : [];
-    const ll = f.label ? wrapMulti(f.label, 110, 8.4, 500, false, 3) : [];
-    let up = Math.max(27, 13 + ml.length * 12), dn = Math.max(29, 18 + ll.length * 11);
+    const sp = flowPillSpec(f, PILL_W, en);
+    let up = Math.max(sp.h + 6, 20), dn = 14;
     if (act) { const ah = actSpec(act, p, LW1).h; up = Math.max(up, ah / 2 + 3); dn = Math.max(dn, ah / 2 + 3); }
     let eH = 0, kH = 0, bandH = 0;
     if (ext) {
@@ -1476,7 +1706,7 @@ function buildFlowH(p) {
       up = Math.max(up, bandH / 2 + 3);
       dn = Math.max(dn, bandH / 2 + 3);
     }
-    return { f, act, ext, eH, kH, bandH, up: Math.round(up), dn: Math.round(dn) };
+    return { f, act, ext, eH, kH, bandH, pill: sp, up: Math.round(up), dn: Math.round(dn) };
   });
   let cursor = rowsTop + HZ.padT;
   info.forEach(it => { it.top = cursor; it.cy = cursor + it.up; cursor = it.cy + it.dn + HZ.gap; });
@@ -1498,11 +1728,11 @@ function buildFlowH(p) {
     if (!db) return;
     const top = info[s.from].cy - info[s.from].up + 2;
     const bot = info[s.to].cy + info[s.to].dn - 2;
-    const tw = LW2 - 46 - 12;
-    const nl = wrapMulti(label(db), tw, 11, 600, false, 3);
-    const rl = db.retention ? wrapMulti(db.retention, tw, 8.4, 500, false, 3) : [];
+    const tw = LW2 - 54 - 12;
+    const nl = wrapMulti(label(db), tw, 11.2, 700, false, 3);
+    const rl = db.retention ? wrapMulti(db.retention, tw, 8.4, 600, false, 3) : [];
     const sl = db.note ? wrapMulti(db.note, tw, 8, 500, false, 2) : [];
-    const need = 24 + nl.length * 14 + (rl.length ? 4 + rl.length * 11 : 0) + (sl.length ? 3 + sl.length * 10.4 : 0);
+    const need = 30 + nl.length * 14.4 + (rl.length ? 4 + rl.length * 11 : 0) + (sl.length ? 3 + sl.length * 10.4 : 0);
     const hh = Math.max(need, bot - top);
     const y = Math.round((top + bot) / 2 - hh / 2);
     s.box = { x: L2a, y, w: LW2, h: Math.round(hh), id: s.id };
@@ -1544,12 +1774,12 @@ function buildFlowH(p) {
   const crits = (doc.destroy && doc.destroy.criteria) || [];
   const method = (doc.destroy && doc.destroy.method) || '';
   const cards4 = crits.map(c => {
-    const tw = LW4 - 46 - 12;
-    const title = wrapMulti(c.title || '', tw, 10.2, 600, false, 2);
+    const tw = LW4 - 52 - 12;
+    const title = wrapMulti(c.title || '', tw, 10.4, 700, false, 2);
     const db = (doc.dbs || []).filter(d => d.id === c.db)[0];
     const cap = db ? Lx.target + ' · ' + label(db) : '';
     const sl = c.sub ? wrapMulti(c.sub, tw, 8.2, 500, false, 2) : [];
-    const h = Math.max(54, 9 + title.length * 12.6 + (sl.length ? 2 + sl.length * 10 : 0) + (cap ? 4 + 9 : 0) + 9);
+    const h = Math.max(56, 11 + title.length * 12.8 + (sl.length ? 2 + sl.length * 10 : 0) + (cap ? 4 + 9 : 0) + 11);
     return { c, db, title, cap, sl, h: Math.round(h), y: 0 };
   });
   let c4 = rowsTop + 6;
@@ -1573,19 +1803,17 @@ function buildFlowH(p) {
   const laneBottom = Math.max(rowsBottom, methodTop + (methodLines.length ? 16 + methodLines.length * 11.4 : 0), eBottom + 12) + HZ.padB;
 
   /* ---- lane shells, then the headers ---- */
-  const laneTop = rowsTop - 8;
-  [[L1a, LW1], [L2a, LW2], [L3a, LW3], [L4a, LW4]].forEach(([x, w]) => {
-    pushRect(bg, x, laneTop, w, laneBottom - laneTop, { fill: p.lane });
-  });
+  [[L1a, LW1, p.l1, p.l1Line], [L2a, LW2, p.l2, p.l2Line], [L3a, LW3, p.l3, p.l3Line], [L4a, LW4, p.l4, p.l4Line]]
+    .forEach(([x, w, fill, line]) => {
+      pushRect(bg, x, laneTop, w, laneBottom - laneTop, { rx: 16, fill, stroke: line, sw: 1, deco: true });
+    });
   hLaneDefs(en).forEach((ln, i) => {
     const ko = (i + 1) + '. ' + ln.ko;
-    pushText(fg, ln.x, HZ.hdr, 300, HZ.colh, ko, { size: 10.5, weight: 600, color: p.ink, align: 'left', lh: 14 });
-    pushText(fg, ln.x + measure(ko, 10.5, 600, false) + 8, HZ.hdr + 1, 220, 17, ln.en,
-      { size: 8, weight: 600, color: p.faint, align: 'left', ls: 1.1, lh: 14 });
+    const col = i === 0 ? p.l1Col : i === 1 ? p.l2Col : i === 2 ? p.l3Col : p.l4Col;
+    const cap = i === 0 ? p.l1Cap : i === 1 ? p.l2Cap : i === 2 ? p.l3Cap : p.l4Cap;
+    lanePill(fg, ln.x, HZ.hdr + 7, ko, ln.en, col, cap, p);
   });
-  pushText(fg, Ex, HZ.hdr, Ew, HZ.colh, Lx.colE, { size: 10.5, weight: 600, color: p.ink, align: 'left', lh: 14 });
-  pushText(fg, Ex + measure(Lx.colE, 10.5, 600, false) + 8, HZ.hdr + 1, Ew - 60, 17, en ? 'PERSONAL DATA' : 'PERSONAL DATA',
-    { size: 8, weight: 600, color: p.faint, align: 'left', ls: 1.1, lh: 14 });
+  lanePill(fg, Ex, HZ.hdr + 7, Lx.colE, en ? 'PERSONAL DATA' : 'PERSONAL DATA', p.eCol, p.eCap, p);
 
   /* ---- actor cards ---- */
   const groups = [];
@@ -1604,29 +1832,31 @@ function buildFlowH(p) {
     drawActorCard(mid, fg, L1a, Math.round((cy1 + cy2) / 2 - h / 2), LW1, Math.round(h), g.act, p);
   });
 
-  /* ---- flow connectors + their labels ---- */
+  /* ---- flow connectors + capsule labels ---- */
   info.forEach(it => {
     const f = it.f, ry = it.cy;
     const sA = f.src[0] === 'a', sD = f.src[0] === 'd';
     const dD = f.dst[0] === 'd', dX = f.dst[0] === 'x';
+    let pillX = HZ.g1 + 6;
     if (sA && dD) {
       if (L2a - L1b > 12) pushArrow(mid, [[L1b, ry], [L2a, ry]], f.mode, 1.5, 'flow');
-      hFlowLabel(fg, p, HZ.g1, ry, f);
+      pillX = HZ.g1 + 6;
     } else if (sD && dX) {
       if (L3a - L2b > 12) pushArrow(mid, [[L2b, ry], [L3a, ry]], f.mode, 1.5, 'flow');
-      hFlowLabel(fg, p, HZ.g2, ry, f);
+      pillX = HZ.g2 + 6;
     } else if (sA && dX) {
       /* the subject hands the data straight to an outside party. Where the DB lane is empty at
          this row the line simply runs across; only when a DB card blocks it does it ride the bus
-         over the lane top and come back down. */
+         over the lane top and come back down — a rounded rail, never a sharp elbow. */
       const blocked = segs.some(s => s.box && ry > s.box.y + 1 && ry < s.box.y + s.box.h - 1);
       if (!blocked) {
         pushArrow(mid, [[L1b, ry], [L3a, ry]], f.mode, 1.5, 'flow');
       } else {
-        pushArrow(mid, [[L1b, ry], [RX1, ry], [RX1, busTop], [RX2c, busTop], [RX2c, ry], [L3a, ry]], f.mode, 1.5, 'flow');
+        pushRail(mid, [[L1b, ry], [RX1, ry], [RX1, busTop], [RX2c, busTop], [RX2c, ry], [L3a, ry]], f.mode, 1.5, 'flow', 14);
       }
-      hFlowLabel(fg, p, HZ.g1, ry, f);
+      pillX = HZ.g1 + 6;
     }
+    drawFlowPill(fg, pillX, ry - 5 - it.pill.h, f, it.pill, p);
   });
 
   /* ---- external cards ---- */
@@ -1638,28 +1868,32 @@ function buildFlowH(p) {
     const x1 = from.x + from.w, x2 = b.x, yy = Math.round(b.cy);
     if (x2 <= x1 + 6) return;
     pushArrow(mid, [[x1, yy], [x2, yy]], 'offline', 1.2, 'retrust');
-    pushText(fg, x1 + 6, yy - 15, 60, 13, en ? 're-trusted' : '재위탁',
-      { size: 7.4, weight: 600, color: p.faint, align: 'left', lh: 12 });
+    const rt = en ? 're-trusted' : '재위탁';
+    const rtw = Math.round(measure(rt, 6.8, 700, false) + 12);
+    const rx = x1 + Math.round((x2 - x1 - rtw) / 2);
+    pushRect(fg, rx, yy - 19, rtw, 13, { rx: 6.5, fill: p.pillFill, stroke: p.pillLine, sw: 0.8, deco: true });
+    pushText(fg, rx, yy - 19.3, rtw, 13, rt, { size: 6.8, weight: 700, color: p.mute });
   });
 
   /* ---- destroy cards ---- */
   cards4.forEach(cd => {
-    pushRect(mid, L4a, cd.y, LW4, cd.h, { rx: 7, fill: p.card, stroke: p.cardLine, sw: 1 });
-    iconBadge(mid, L4a + 12, cd.y + cd.h / 2 - 13, 26, 'trash', p.sl, p.slTint, p);
-    const tw = LW4 - 46 - 12;
-    let ty = cd.y + 9;
-    pushText(fg, L4a + 46, ty, tw, cd.title.length * 12.6, cd.title, { size: 10.2, weight: 600, color: p.ink, align: 'left', lh: 12.6, valign: 'top' });
-    ty += cd.title.length * 12.6 + 2;
-    if (cd.sl.length) pushText(fg, L4a + 46, ty, tw, cd.sl.length * 10, cd.sl, { size: 8, weight: 500, color: p.mute, align: 'left', lh: 10, valign: 'top' });
-    if (cd.cap) pushText(fg, L4a + 46, cd.y + cd.h - 18, tw, 9, cd.cap, { size: 7.4, weight: 600, color: p.faint, align: 'left', lh: 9, valign: 'top' });
+    pushRect(mid, L4a, cd.y, LW4, cd.h, { rx: 12, fill: p.card, stroke: p.cardLine, sw: 1, shadow: 'card' });
+    pushRect(mid, L4a, cd.y + 10, 3, Math.max(4, cd.h - 20), { rx: 1.5, fill: p.rose, deco: true });
+    iconBadge(mid, L4a + 12, cd.y + cd.h / 2 - 14, 28, 'trash', p.rose, p.roseTint, p, { stroke: p.roseLine, sw: 0.8 });
+    const tw = LW4 - 52 - 12;
+    let ty = cd.y + 11;
+    pushText(fg, L4a + 52, ty, tw, cd.title.length * 12.8, cd.title, { size: 10.4, weight: 700, color: p.ink, align: 'left', lh: 12.8, valign: 'top' });
+    ty += cd.title.length * 12.8 + 2;
+    if (cd.sl.length) pushText(fg, L4a + 52, ty, tw, cd.sl.length * 10, cd.sl, { size: 8.2, weight: 500, color: p.mute, align: 'left', lh: 10, valign: 'top' });
+    if (cd.cap) pushText(fg, L4a + 52, cd.y + cd.h - 18, tw, 9, cd.cap, { size: 7.4, weight: 600, color: p.faint, align: 'left', lh: 9, valign: 'top' });
     if (ui.extras && cd.c.tags) drawTagPills(fg, L4a + LW4 - 10, cd.y + 8, String(cd.c.tags).split(/[\s,]+/).filter(Boolean), p);
   });
   if (methodLines.length) {
-    pushText(fg, L4a, methodTop + 4, LW4, 12, Lx.method, { size: 8, weight: 600, color: p.mute, align: 'left', lh: 12 });
+    pushText(fg, L4a, methodTop + 4, LW4, 12, Lx.method, { size: 8, weight: 700, color: p.rose, align: 'left', lh: 12 });
     pushText(fg, L4a, methodTop + 17, LW4, methodLines.length * 11.4, methodLines, { size: 8.8, weight: 500, color: p.ink2, align: 'left', lh: 11.4, valign: 'top' });
   }
 
-  /* ---- disposal rail: DB card right edge → under the lanes → destroy card left edge ---- */
+  /* ---- disposal rail: DB card right edge → under the lanes → destroy card left edge (rounded elbows) ---- */
   cards4.forEach((cd, i) => {
     const seg = segs.filter(s => s.id === cd.c.db && s.box).pop();
     const busY = laneBottom + 12 + i * 9;
@@ -1668,16 +1902,17 @@ function buildFlowH(p) {
     const y0 = seg ? seg.box.y + seg.box.h - 6 : rowsBottom + 4;
     const x0 = seg ? L2b : L2a + LW2 / 2;
     const yc = cd.y + cd.h / 2;
-    pushArrow(mid, [[x0, y0], [riser, y0], [riser, busY], [riser3, busY], [riser3, yc], [L4a, yc]], 'offline', 1.1, 'destroy');
+    pushRail(mid, [[x0, y0], [riser, y0], [riser, busY], [riser3, busY], [riser3, yc], [L4a, yc]], 'offline', 1.1, 'destroy', 14);
   });
 
   /* ---- 처리 개인정보 column ---- */
-  pushLine(bg, Ex - 22, HZ.hdr + HZ.colh, Ex - 22, laneBottom, { stroke: p.hair, sw: 1 });
+  pushLine(bg, Ex - 22, HZ.hdr + 14, Ex - 22, laneBottom, { stroke: p.hair, sw: 1 });
   drawData(eTop, laneBottom, o, Ex, Ew);
 
   pushLine(bg, 0, laneBottom, HZ.W, laneBottom, { stroke: p.hair, sw: 1 });
   drawLegend(laneBottom + 2, o);
-  return { W: HZ.W, H: laneBottom + 2 + G.foot, items: bg.concat(mid, fg) };
+  const HH = laneBottom + 2 + G.foot;
+  return { W: HZ.W, H: HH, items: [{ t: 'dots', x: 0, y: 0, w: HZ.W, h: HH, gap: 26, r: 1.05, color: p.dots }].concat(bg, mid, fg) };
 }
 
 /* ============================================================
@@ -1691,10 +1926,10 @@ function riskParts(r) {
 }
 function secHead(o, y, num, title, cap) {
   const { p, fg, bg } = o;
-  pushText(fg, G.M, y, 26, 20, num, { size: 10, weight: 600, color: p.ind, align: 'left', lh: 14, mono: true });
-  pushText(fg, G.M + 28, y - 1, 420, 20, title, { size: 12.5, weight: 600, color: p.ink, align: 'left', lh: 15 });
-  const tx = G.M + 28 + measure(title, 12.5, 600, false) + 14;
-  pushText(fg, tx, y + 3, 460, 16, cap, { size: 8.6, weight: 500, color: p.faint, align: 'left', lh: 12 });
+  numChip(fg, G.M, y - 2, num, p, 22, p.ind);
+  pushText(fg, G.M + 32, y - 3, 420, 22, title, { size: 12.5, weight: 700, color: p.ink, align: 'left', lh: 15 });
+  const tx = G.M + 32 + measure(title, 12.5, 700, false) + 14;
+  pushText(fg, tx, y + 2, 460, 16, cap, { size: 8.6, weight: 500, color: p.faint, align: 'left', lh: 12 });
   pushLine(bg, G.M, y + 27, G.E[1], y + 27, { stroke: p.hair, sw: 1 });
 }
 
@@ -1740,11 +1975,12 @@ function buildSummary(p) {
   notes.forEach((n, i) => {
     const cx = x0 + (i % cols) * (cw + gap);
     const cy = y + Math.floor(i / cols) * (nh + gapV);
-    pushRect(mid, cx, cy, cw, nh, { rx: 8, fill: p.card, stroke: p.cardLine, sw: 1 });
+    pushRect(mid, cx, cy, cw, nh, { rx: 12, fill: p.card, stroke: p.cardLine, sw: 1, shadow: 'card' });
+    pushRect(mid, cx, cy + 10, 3, Math.max(4, nh - 20), { rx: 1.5, fill: p.ind, deco: true });
     const tl = nLines[i];
     const bh = tl.length * 15;
     const ty = cy + (nh - bh) / 2;
-    numBadge(fg, cx + 26, ty + 7, i + 1, p, 9.5);
+    numChip(fg, cx + 17, ty + 7 - 9, i + 1, p, 18, p.ind);
     pushText(fg, cx + 46, ty, cw - 62, bh, tl, { size: 10.2, weight: 500, color: p.ink2, align: 'left', lh: 15, valign: 'top' });
   });
   if (!notes.length) pushText(fg, x0, y, 600, 20, Lx.empty, { size: 9.5, color: p.faint, align: 'left' });
@@ -1758,13 +1994,13 @@ function buildSummary(p) {
     const cx = x0 + (i % rCols) * (rw + gap);
     const cy = y3 + Math.floor(i / rCols) * (rh + gapV);
     const info = rInfo[i];
-    pushRect(mid, cx, cy, rw, rh, { rx: 8, fill: p.card, stroke: p.cardLine, sw: 1 });
-    pushRect(mid, cx, cy + 8, 3, rh - 16, { rx: 1.5, fill: p.amb });
+    pushRect(mid, cx, cy, rw, rh, { rx: 12, fill: p.card, stroke: p.cardLine, sw: 1, shadow: 'card' });
+    pushRect(mid, cx, cy + 9, 3, Math.max(4, rh - 18), { rx: 1.5, fill: p.amb, deco: true });
     const pw = tagPill(fg, cx + 16, cy + 13, (r.tag || String.fromCharCode(65 + i)), p, 24);
-    pushText(fg, cx + 16 + pw + 10, cy + 13, rw - pw - 42, 14, lang() === 'en' ? 'Concern' : '검토 포인트', { size: 8.2, weight: 600, color: p.amb, align: 'left', lh: 14 });
+    pushText(fg, cx + 16 + pw + 10, cy + 13, rw - pw - 42, 14, lang() === 'en' ? 'Concern' : '검토 포인트', { size: 8.2, weight: 700, color: p.amb, align: 'left', lh: 14 });
     if (info.rp.ref) {
       const tw = measure(info.rp.ref, 7.8, 600, false) + 16;
-      pushRect(mid, cx + rw - 16 - tw, cy + 12, tw, 16, { rx: 8, fill: p.lane, stroke: p.hair, sw: .8 });
+      pushRect(mid, cx + rw - 16 - tw, cy + 12, tw, 16, { rx: 8, fill: p.lane, stroke: p.hair, sw: .8, deco: true });
       pushText(fg, cx + rw - 16 - tw, cy + 12, tw, 16, info.rp.ref, { size: 7.8, weight: 600, color: p.mute });
     }
     const th = info.lines.length * 14;
@@ -1780,7 +2016,8 @@ function buildSummary(p) {
     ? 'Every item links to the flow diagram above.'
     : '각 항목은 위 흐름도의 단계·번호와 대응합니다.', { size: 8, weight: 500, color: p.faint, align: 'left', lh: 12 });
   const stamp = lang() === 'en' ? 'KISA FORMAT' : 'KISA 표준 도식 기반';
-  pushText(fg, G.W - G.M - 260, bottom + 20, 260, 14, stamp, { size: 8, weight: 600, color: p.faint, align: 'right', lh: 12 });
+  const stw = measure(stamp, 8, 600, false);
+  pushText(fg, G.W - G.M - stw - 4, bottom + 20, stw + 16, 14, stamp, { size: 8, weight: 600, color: p.faint, align: 'left', lh: 12 });
 
   return { W: G.W, H, items: bg.concat(mid, fg) };
 }
@@ -1814,14 +2051,29 @@ function svgBody(g, p) {
     out += `<marker id="${mid(c)}" viewBox="0 0 9 9" refX="8.2" refY="4.5" markerWidth="9" markerHeight="9" markerUnits="userSpaceOnUse" orient="auto">` +
       `<path d="M1,1.1 L8.2,4.5 L1,7.9" fill="none" stroke="${c}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></marker>`;
   });
+  const sh = {};
+  g.items.forEach(it => { if (it.t === 'rect' && it.shadow) sh[it.shadow] = true; });
+  if (sh.card) out += '<filter id="shCard" x="-25%" y="-25%" width="150%" height="160%" color-interpolation-filters="sRGB">' +
+    '<feDropShadow dx="0" dy="1.4" stdDeviation="1.3" flood-color="#0F172A" flood-opacity="0.07"/>' +
+    '<feDropShadow dx="0" dy="4.5" stdDeviation="5" flood-color="#0F172A" flood-opacity="0.07"/></filter>';
+  if (sh.db) out += '<filter id="shDb" x="-25%" y="-25%" width="150%" height="160%" color-interpolation-filters="sRGB">' +
+    '<feDropShadow dx="0" dy="2" stdDeviation="2" flood-color="#020617" flood-opacity="0.28"/>' +
+    '<feDropShadow dx="0" dy="8" stdDeviation="9" flood-color="#020617" flood-opacity="0.22"/></filter>';
+  if (sh.pill) out += '<filter id="shPill" x="-20%" y="-30%" width="140%" height="160%" color-interpolation-filters="sRGB">' +
+    '<feDropShadow dx="0" dy="1" stdDeviation="1.1" flood-color="#0F172A" flood-opacity="0.10"/></filter>';
+  const dotIt = g.items.filter(i => i.t === 'dots')[0];
+  if (dotIt) out += `<pattern id="dotPat" width="${dotIt.gap}" height="${dotIt.gap}" patternUnits="userSpaceOnUse"><circle cx="${r2(dotIt.gap / 2)}" cy="${r2(dotIt.gap / 2)}" r="${dotIt.r}" fill="${dotIt.color}"/></pattern>`;
   out += '</defs>';
 
   g.items.forEach(it => {
     if (it.t === 'rect') {
       const fill = it.fill && it.fill !== 'none' ? it.fill : 'none';
       const stroke = it.stroke ? ` stroke="${it.stroke}" stroke-width="${it.sw}"${dashOf(it.dash)}` : ' stroke="none"';
+      const flt = it.shadow ? ` filter="url(#${it.shadow === 'db' ? 'shDb' : it.shadow === 'pill' ? 'shPill' : 'shCard'})"` : '';
       out += `<rect x="${r2(it.x)}" y="${r2(it.y)}" width="${r2(it.w)}" height="${r2(it.h)}"` +
-        (it.rx ? ` rx="${it.rx}" ry="${it.rx}"` : '') + ` fill="${fill}"${stroke}/>`;
+        (it.rx ? ` rx="${it.rx}" ry="${it.rx}"` : '') + ` fill="${fill}"${stroke}${flt}/>`;
+    } else if (it.t === 'dots') {
+      out += `<rect x="${it.x}" y="${it.y}" width="${it.w}" height="${it.h}" fill="url(#dotPat)"/>`;
     } else if (it.t === 'oval') {
       const stroke = it.stroke ? ` stroke="${it.stroke}" stroke-width="${it.sw}"${dashOf(it.dash)}` : ' stroke="none"';
       out += `<ellipse cx="${r2(it.x + it.w / 2)}" cy="${r2(it.y + it.h / 2)}" rx="${r2(it.w / 2)}" ry="${r2(it.h / 2)}" fill="${it.fill || 'none'}"${stroke}/>`;
@@ -1830,9 +2082,17 @@ function svgBody(g, p) {
     } else if (it.t === 'arrow') {
       const c = modeColor(it.mode, p);
       const d = MODE[it.mode] ? MODE[it.mode].dash : null;
-      let dstr = `M${r2(it.pts[0][0])},${r2(it.pts[0][1])}`;
-      for (let i = 1; i < it.pts.length; i++) dstr += ` L${r2(it.pts[i][0])},${r2(it.pts[i][1])}`;
+      let dstr;
+      if (typeof it.r === 'number') dstr = railD(it.pts, it.r, r2);
+      else {
+        dstr = `M${r2(it.pts[0][0])},${r2(it.pts[0][1])}`;
+        for (let i = 1; i < it.pts.length; i++) dstr += ` L${r2(it.pts[i][0])},${r2(it.pts[i][1])}`;
+      }
       out += `<path d="${dstr}" fill="none" stroke="${c}" stroke-width="${it.sw}"${dashOf(d)} stroke-linecap="round" stroke-linejoin="round" marker-end="url(#${mid(c)})"/>`;
+    } else if (it.t === 'curve') {
+      const c = modeColor(it.mode, p);
+      const d = MODE[it.mode] ? MODE[it.mode].dash : null;
+      out += `<path d="${curveD(it, r2)}" fill="none" stroke="${c}" stroke-width="${it.sw}"${dashOf(d)} stroke-linecap="round" stroke-linejoin="round" marker-end="url(#${mid(c)})"/>`;
     } else if (it.t === 'icon') {
       const s = it.size / 24;
       out += `<g class="ic" transform="translate(${r2(it.x)},${r2(it.y)}) scale(${r2(s * 1000) / 1000})">` +
@@ -2045,8 +2305,40 @@ function slideXml(g, p, SW, SH) {
     return s + '</p:txBody>';
   };
   const dashVal = d => !d ? null : (/^8 3/.test(d) ? 'lgDashDot' : /^4 3/.test(d) ? 'sysDash' : 'dash');
+  const shadowXml = (kind) => {
+    if (!kind) return '';
+    const m = kind === 'db' ? [101600, 50800, 22000] : kind === 'pill' ? [31750, 12700, 11000] : [63500, 25400, 11000];
+    return `<a:effectLst><a:outerShdw blurRad="${m[0]}" dist="${m[1]}" dir="5400000" algn="t" rotWithShape="0"><a:srgbClr val="0F172A"><a:alpha val="${m[2]}"/></a:srgbClr></a:outerShdw></a:effectLst>`;
+  };
+  /* freeform path (cubic S-curve or rounded rail) as one native shape, arrow ends the outline */
+  const pathShape = (cmds, c, sw, dash, kind) => {
+    let minX = 1e9, minY = 1e9, maxX = -1e9, maxY = -1e9;
+    const acc = (x, y) => { if (x < minX) minX = x; if (y < minY) minY = y; if (x > maxX) maxX = x; if (y > maxY) maxY = y; };
+    cmds.forEach(q => {
+      acc(q.x, q.y);
+      if (q.k === 'Q') acc(q.cx, q.cy);
+      if (q.k === 'C') { acc(q.c1x, q.c1y); acc(q.c2x, q.c2y); }
+    });
+    const bw = Math.max(0.01, maxX - minX), bh = Math.max(0.01, maxY - minY);
+    const U = 100;
+    const PW = Math.max(1, Math.round(bw * U)), PH = Math.max(1, Math.round(bh * U));
+    const px = v => Math.round((v - minX) * U), py = v => Math.round((v - minY) * U);
+    let d = '';
+    cmds.forEach(q => {
+      if (q.k === 'M') d += `<a:moveTo><a:pt x="${px(q.x)}" y="${py(q.y)}"/></a:moveTo>`;
+      else if (q.k === 'L') d += `<a:lnTo><a:pt x="${px(q.x)}" y="${py(q.y)}"/></a:lnTo>`;
+      else if (q.k === 'Q') d += `<a:quadBezTo><a:pt x="${px(q.cx)}" y="${py(q.cy)}"/><a:pt x="${px(q.x)}" y="${py(q.y)}"/></a:quadBezTo>`;
+      else if (q.k === 'C') d += `<a:cubicBezTo><a:pt x="${px(q.c1x)}" y="${py(q.c1y)}"/><a:pt x="${px(q.c2x)}" y="${py(q.c2y)}"/><a:pt x="${px(q.x)}" y="${py(q.y)}"/></a:cubicBezTo>`;
+    });
+    return `<p:sp><p:nvSpPr><p:cNvPr id="${id++}" name="${kind || 'flow'}"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>` +
+      `<p:spPr><a:xfrm><a:off x="${X(minX)}" y="${Y(minY)}"/><a:ext cx="${Math.max(1, L(bw))}" cy="${Math.max(1, L(bh))}"/></a:xfrm>` +
+      `<a:custGeom><a:avLst/><a:gdLst/><a:ahLst/><a:cxnLst/><a:rect l="0" t="0" r="${PW}" b="${PH}"/>` +
+      `<a:pathLst><a:path w="${PW}" h="${PH}" fill="none">${d}</a:path></a:pathLst></a:custGeom>` +
+      `<a:noFill/>` + lnXml(sw, c, dash, true) + `</p:spPr></p:sp>`;
+  };
 
   g.items.forEach(it => {
+    if (it.t === 'dots') return;
     if (it.t === 'rect' || it.t === 'oval') {
       const fill = hexA(it.fill), stroke = hexA(it.stroke);
       let geom;
@@ -2059,7 +2351,7 @@ function slideXml(g, p, SW, SH) {
         `<p:sp><p:nvSpPr><p:cNvPr id="${id++}" name="shape"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>` +
         `<p:spPr><a:xfrm><a:off x="${X(it.x)}" y="${Y(it.y)}"/><a:ext cx="${Math.max(1, L(it.w))}" cy="${Math.max(1, L(it.h))}"/></a:xfrm>` +
         geom + (fill ? `<a:solidFill><a:srgbClr val="${fill}"/></a:solidFill>` : '<a:noFill/>') +
-        lnXml(it.sw || 1, stroke, dashVal(it.dash), false) + `</p:spPr></p:sp>`
+        lnXml(it.sw || 1, stroke, dashVal(it.dash), false) + shadowXml(it.shadow) + `</p:spPr></p:sp>`
       );
     } else if (it.t === 'icon') {
       const c = hexA(it.color);
@@ -2082,6 +2374,10 @@ function slideXml(g, p, SW, SH) {
       const c = hexA(modeColor(it.mode, p));
       const dash = MODE[it.mode] ? it.mode === 'cross' ? 'lgDashDot' : it.mode === 'offline' ? 'dash' : null : null;
       const pts = it.pts;
+      if (typeof it.r === 'number') {
+        shapes.push(pathShape(railCmds(pts, it.r), c, it.sw, dash, it.tag || 'flow'));
+        return;
+      }
       for (let i = 1; i < pts.length; i++) {
         const x1 = pts[i - 1][0], y1 = pts[i - 1][1], x2 = pts[i][0], y2 = pts[i][1];
         const x = Math.min(x1, x2), y = Math.min(y1, y2);
@@ -2094,6 +2390,13 @@ function slideXml(g, p, SW, SH) {
           `<a:prstGeom prst="line"><a:avLst/></a:prstGeom>` + lnXml(it.sw, c, dash, last) + `</p:spPr></p:cxnSp>`
         );
       }
+    } else if (it.t === 'curve') {
+      const c = hexA(modeColor(it.mode, p));
+      const dash = MODE[it.mode] ? it.mode === 'cross' ? 'lgDashDot' : it.mode === 'offline' ? 'dash' : null : null;
+      shapes.push(pathShape([
+        { k: 'M', x: it.p0[0], y: it.p0[1] },
+        { k: 'C', c1x: it.c1[0], c1y: it.c1[1], c2x: it.c2[0], c2y: it.c2[1], x: it.p1[0], y: it.p1[1] }
+      ], c, it.sw, dash, it.tag || 'curve'));
     } else if (it.t === 'text') {
       if (!it.lines.length) return;
       shapes.push(
@@ -2107,7 +2410,7 @@ function slideXml(g, p, SW, SH) {
 
   return XML_HEAD +
     `<p:sld xmlns:a="${NS_A}" xmlns:r="${NS_R}" xmlns:p="${NS_P}">` +
-    `<p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="FFFFFF"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>` +
+    `<p:cSld><p:bg><p:bgPr><a:solidFill><a:srgbClr val="${hexA(p.paper) || 'FFFFFF'}"/></a:solidFill><a:effectLst/></p:bgPr></p:bg>` +
     `<p:spTree><p:nvGrpSpPr><p:cNvPr id="1" name=""/><p:cNvGrpSpPr/><p:nvPr/></p:nvGrpSpPr>` +
     `<p:grpSpPr><a:xfrm><a:off x="0" y="0"/><a:ext cx="0" cy="0"/><a:chOff x="0" y="0"/><a:chExt cx="0" cy="0"/></a:xfrm></p:grpSpPr>` +
     shapes.join('') +
@@ -2715,24 +3018,28 @@ window.__pf = {
 /* geometry self-check: every connector must land exactly on a card border */
 function geoCheck(g) {
   const TOL = 0.75;
-  const cards = g.items.filter(i => i.t === 'rect' && i.rx >= 6 && i.w >= 60 && i.h >= 24);
+  /* real cards only — decorative pills, bars and lane shells carry deco:true */
+  const cards = g.items.filter(i => i.t === 'rect' && i.rx >= 6 && i.w >= 60 && i.h >= 24 && !i.deco);
   const onEdge = (x, y) => cards.some(c => {
     if (x < c.x - TOL || x > c.x + c.w + TOL || y < c.y - TOL || y > c.y + c.h + TOL) return false;
     return Math.abs(x - c.x) <= TOL || Math.abs(x - (c.x + c.w)) <= TOL ||
       Math.abs(y - c.y) <= TOL || Math.abs(y - (c.y + c.h)) <= TOL;
   });
   const inside = (x, y, p) => cards.some(c => x > c.x + p && x < c.x + c.w - p && y > c.y + p && y < c.y + c.h - p);
-  const arrows = g.items.filter(i => i.t === 'arrow' && i.tag);
+  const arrows = g.items.filter(i => (i.t === 'arrow' || i.t === 'curve') && i.tag);
   const combLines = g.items.filter(i => i.t === 'line' && i.tag === 'comb');
   const onComb = (x, y) => combLines.some(l => Math.abs(x - l.x1) <= TOL && Math.abs(x - l.x2) <= TOL &&
     y >= Math.min(l.y1, l.y2) - TOL && y <= Math.max(l.y1, l.y2) + TOL);
   const out = { arrows: arrows.length, startOff: [], endOff: [], through: [], badgeHits: [], cardOverlaps: [], trunkOff: [] };
+  const samplesOf = new Map();
   arrows.forEach(it => {
-    const p0 = it.pts[0], pn = it.pts[it.pts.length - 1];
+    const sp = arrowSamples(it);
+    samplesOf.set(it, sp);
+    const p0 = sp[0], pn = sp[sp.length - 1];
     if (it.tag !== 'destroy' && !onEdge(p0[0], p0[1]) && !onComb(p0[0], p0[1])) out.startOff.push([it.tag, p0[0], p0[1]]);
     if (!onEdge(pn[0], pn[1])) out.endOff.push([it.tag, pn[0], pn[1]]);
-    for (let i = 1; i < it.pts.length; i++) {
-      const a = it.pts[i - 1], b = it.pts[i];
+    for (let i = 1; i < sp.length; i++) {
+      const a = sp[i - 1], b = sp[i];
       const steps = Math.max(1, Math.round(Math.hypot(b[0] - a[0], b[1] - a[1]) / 4));
       for (let k = 1; k < steps; k++) {
         const x = a[0] + (b[0] - a[0]) * k / steps, y = a[1] + (b[1] - a[1]) * k / steps;
@@ -2754,8 +3061,9 @@ function geoCheck(g) {
   g.items.filter(i => i.t === 'oval' && Math.abs(i.w - i.h) < 0.6 && i.w >= 14 && i.w <= 21).forEach(o => {
     const cx = o.x + o.w / 2, cy = o.y + o.h / 2, r = o.w / 2;
     arrows.forEach(it => {
-      for (let i = 1; i < it.pts.length; i++) {
-        if (segDist(cx, cy, it.pts[i - 1], it.pts[i]) < r - 0.5) out.badgeHits.push([+cx.toFixed(1), +cy.toFixed(1), it.tag]);
+      const sp = samplesOf.get(it);
+      for (let i = 1; i < sp.length; i++) {
+        if (segDist(cx, cy, sp[i - 1], sp[i]) < r - 0.5) out.badgeHits.push([+cx.toFixed(1), +cy.toFixed(1), it.tag]);
       }
     });
   });
