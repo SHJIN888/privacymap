@@ -1408,10 +1408,11 @@ function buildFlow(p) {
    수집 → DB · 저장소 → 보유·이용·제공 → 파기
    ============================================================ */
 const HZ = {
-  W: 2084, M: 44,
-  L1: [44, 284], L2: [444, 724], L3: [884, 1264], L4: [1424, 1676], E: [1720, 2040],
-  g1: 284, g2: 724, g3: 1264,            /* left edge of each channel between lanes */
-  hdr: 88, colh: 26, bus: 22, padT: 8, padB: 12, gap: 9, rowMin: 66, foot: 36
+  W: 2124, M: 44,
+  L1: [44, 284], L2: [444, 724], L3: [884, 1304], L4: [1464, 1716], E: [1760, 2080],
+  g1: 284, g2: 724, g3: 1304,            /* left edge of each channel between lanes */
+  hdr: 88, colh: 26, bus: 22, padT: 8, padB: 12, gap: 9, rowMin: 66, foot: 36,
+  pairGap: 40                            /* 위탁 | 재위탁 사이의 가로 채널 */
 };
 
 function hLaneDefs(en) {
@@ -1427,9 +1428,9 @@ function hLaneDefs(en) {
 function hFlowLabel(fg, p, gx, ry, f) {
   const setNo = Number(f.set) || 0;
   if (setNo) numBadge(fg, gx + 15, ry - 18, setNo, p);
-  const ml = f.module ? wrapMulti(f.module, 88, 9.2, 600, false, 3) : [];
+  const ml = f.module ? wrapMulti(f.module, 92, 9.2, 600, false, 3) : [];
   const ll = f.label ? wrapMulti(f.label, 110, 8.4, 500, false, 3) : [];
-  if (ml.length) pushText(fg, gx + 28, ry - 7 - ml.length * 12, 88, ml.length * 12, ml,
+  if (ml.length) pushText(fg, gx + 28, ry - 7 - ml.length * 12, 100, ml.length * 12, ml,
     { size: 9.2, weight: 600, color: p.ink2, align: 'left', lh: 12, valign: 'top' });
   if (ll.length) pushText(fg, gx + 8, ry + 7, 110, ll.length * 11, ll,
     { size: 8.4, weight: 500, color: p.mute, align: 'left', lh: 11, valign: 'top' });
@@ -1449,6 +1450,9 @@ function buildFlowH(p) {
   const rowsTop = HZ.hdr + HZ.colh + HZ.bus;
   const busTop = HZ.hdr + HZ.colh + HZ.bus / 2;
   const RX1 = HZ.g1 + 144, RX2 = HZ.g2 + 126, RX2b = HZ.g2 + 138, RX2c = HZ.g2 + 150;
+  /* 위탁 | 재위탁: the processor keeps the lane's left edge, the re-processor sits beside it on
+     the right, joined by a short horizontal 재위탁 arrow — no more stacking below the row */
+  const PW = 212, GAP3 = HZ.pairGap, CW = LW3 - PW - GAP3;
 
   /* ---- row blocks: each row is one horizontal flow ---- */
   const info = rows.map(f => {
@@ -1458,14 +1462,21 @@ function buildFlowH(p) {
     const ll = f.label ? wrapMulti(f.label, 110, 8.4, 500, false, 3) : [];
     let up = Math.max(27, 13 + ml.length * 12), dn = Math.max(29, 18 + ll.length * 11);
     if (act) { const ah = actSpec(act, p, LW1).h; up = Math.max(up, ah / 2 + 3); dn = Math.max(dn, ah / 2 + 3); }
-    let eH = 0, kH = 0;
+    let eH = 0, kH = 0, bandH = 0;
     if (ext) {
-      eH = extSpec(ext, ui.extras ? tagsFor(ext.id, f.stage) : [], p, LW3).h;
-      kH = kidsHeight(ext.id, f.stage, p, LW3);
-      up = Math.max(up, eH / 2 + 3);
-      dn = Math.max(dn, eH / 2 + (kH ? 14 + kH : 0) + 3);
+      const kids = kidsOf(ext.id, f.stage, p);
+      if (kids.length) {
+        const ph = Math.max(extSpec(ext, ui.extras ? tagsFor(ext.id, f.stage) : [], p, PW).h, HZ.rowMin - 10);
+        const kh = kids.reduce((s, k) => s + Math.max(extSpec(k, ui.extras ? tagsFor(k.id, f.stage) : [], p, CW).h, HZ.rowMin - 10), 0) + (kids.length - 1) * 8;
+        bandH = Math.max(ph, kh, HZ.rowMin - 10);
+      } else {
+        eH = extSpec(ext, ui.extras ? tagsFor(ext.id, f.stage) : [], p, LW3).h;
+        bandH = Math.max(eH, HZ.rowMin - 10);
+      }
+      up = Math.max(up, bandH / 2 + 3);
+      dn = Math.max(dn, bandH / 2 + 3);
     }
-    return { f, act, ext, eH, kH, up: Math.round(up), dn: Math.round(dn) };
+    return { f, act, ext, eH, kH, bandH, up: Math.round(up), dn: Math.round(dn) };
   });
   let cursor = rowsTop + HZ.padT;
   info.forEach(it => { it.top = cursor; it.cy = cursor + it.up; cursor = it.cy + it.dn + HZ.gap; });
@@ -1498,23 +1509,34 @@ function buildFlowH(p) {
     drawDbCard(mid, fg, L2a, y, LW2, Math.round(hh), db, p, hh > 120, ui.extras ? tagsFor(s.id, 0) : []);
   });
 
-  /* ---- external cards (one per flow row) + re-trust children under them ---- */
+  /* ---- external cards (one per flow row); a re-processor sits to the right of its processor ---- */
   const extBoxes = [];
   info.forEach(it => {
     if (!it.ext) return;
     const tags = ui.extras ? tagsFor(it.ext.id, it.f.stage) : [];
-    const spec = extSpec(it.ext, tags, p, LW3);
-    const h = Math.max(spec.h, HZ.rowMin - 10);
-    const y = Math.round(it.cy - h / 2);
-    const parent = { ext: it.ext, spec, tags, x: L3a, w: LW3, y, h, cy: it.cy };
-    extBoxes.push(parent);
-    let yb = y + h + 14;
-    kidsOf(it.ext.id, it.f.stage, p).forEach(k => {
+    const kids = kidsOf(it.ext.id, it.f.stage, p);
+    if (!kids.length) {
+      const spec = extSpec(it.ext, tags, p, LW3);
+      const h = Math.max(spec.h, HZ.rowMin - 10);
+      const y = Math.round(it.cy - h / 2);
+      extBoxes.push({ ext: it.ext, spec, tags, x: L3a, w: LW3, y, h, cy: it.cy });
+      return;
+    }
+    const ks = kids.map(k => {
       const kt = ui.extras ? tagsFor(k.id, it.f.stage) : [];
-      const ks = extSpec(k, kt, p, LW3);
-      const kh = Math.max(ks.h, HZ.rowMin - 10);
-      extBoxes.push({ ext: k, spec: ks, tags: kt, x: L3a, w: LW3, y: Math.round(yb), h: kh, below: it.ext.id, parent });
-      yb += kh + 8;
+      const s = extSpec(k, kt, p, CW);
+      return { ext: k, spec: s, tags: kt, h: Math.max(s.h, HZ.rowMin - 10) };
+    });
+    const stackH = ks.reduce((s, k) => s + k.h, 0) + (ks.length - 1) * 8;
+    const spec = extSpec(it.ext, tags, p, PW);
+    const h = Math.max(spec.h, HZ.rowMin - 10, stackH);
+    const y = Math.round(it.cy - h / 2);
+    const parent = { ext: it.ext, spec, tags, x: L3a, w: PW, y, h, cy: it.cy };
+    extBoxes.push(parent);
+    let ky = Math.round(it.cy - stackH / 2);
+    ks.forEach(k => {
+      extBoxes.push({ ext: k.ext, spec: k.spec, tags: k.tags, x: L3a + PW + GAP3, w: CW, y: ky, h: k.h, cy: ky + k.h / 2, sideOf: parent });
+      ky += k.h + 8;
     });
   });
 
@@ -1594,8 +1616,15 @@ function buildFlowH(p) {
       if (L3a - L2b > 12) pushArrow(mid, [[L2b, ry], [L3a, ry]], f.mode, 1.5, 'flow');
       hFlowLabel(fg, p, HZ.g2, ry, f);
     } else if (sA && dX) {
-      /* the subject hands the data straight to an outside party: rise over the DB lane */
-      pushArrow(mid, [[L1b, ry], [RX1, ry], [RX1, busTop], [RX2c, busTop], [RX2c, ry], [L3a, ry]], f.mode, 1.5, 'flow');
+      /* the subject hands the data straight to an outside party. Where the DB lane is empty at
+         this row the line simply runs across; only when a DB card blocks it does it ride the bus
+         over the lane top and come back down. */
+      const blocked = segs.some(s => s.box && ry > s.box.y + 1 && ry < s.box.y + s.box.h - 1);
+      if (!blocked) {
+        pushArrow(mid, [[L1b, ry], [L3a, ry]], f.mode, 1.5, 'flow');
+      } else {
+        pushArrow(mid, [[L1b, ry], [RX1, ry], [RX1, busTop], [RX2c, busTop], [RX2c, ry], [L3a, ry]], f.mode, 1.5, 'flow');
+      }
       hFlowLabel(fg, p, HZ.g1, ry, f);
     }
   });
@@ -1603,14 +1632,13 @@ function buildFlowH(p) {
   /* ---- external cards ---- */
   extBoxes.forEach(b => drawExtCard(mid, fg, b, p, b.tags));
 
-  /* ---- re-trust connectors (parent bottom → child top) ---- */
-  extBoxes.filter(b => b.parent).forEach(b => {
-    const from = b.parent;
-    const x = Math.round(from.x + from.w / 2);
-    const y1 = from.y + from.h, y2 = b.y;
-    if (y2 <= y1 + 6) return;
-    pushArrow(mid, [[x, y1], [x, y2]], 'offline', 1.2, 'retrust');
-    pushText(fg, x + 10, (y1 + y2) / 2 - 7, 120, 14, en ? 're-trusted' : '재위탁',
+  /* ---- re-trust connectors (processor right edge → re-processor left edge) ---- */
+  extBoxes.filter(b => b.sideOf).forEach(b => {
+    const from = b.sideOf;
+    const x1 = from.x + from.w, x2 = b.x, yy = Math.round(b.cy);
+    if (x2 <= x1 + 6) return;
+    pushArrow(mid, [[x1, yy], [x2, yy]], 'offline', 1.2, 'retrust');
+    pushText(fg, x1 + 6, yy - 15, 60, 13, en ? 're-trusted' : '재위탁',
       { size: 7.4, weight: 600, color: p.faint, align: 'left', lh: 12 });
   });
 
@@ -1689,7 +1717,7 @@ function buildSummary(p) {
   const rw = Math.round((x1 - x0 - (rCols - 1) * gap) / rCols);
   const rRows = Math.max(1, Math.ceil(risks.length / rCols));
 
-  const nLines = notes.map(n => wrapMulti(n, cw - 34, 10, 500, false, 6));
+  const nLines = notes.map(n => wrapMulti(n, cw - 62, 10.2, 500, false, 6));
   const nhMin = Math.max(96, 46 + Math.max(1, ...nLines.map(l => l.length)) * 14.6 + 12);
   const rInfo = risks.map(r => { const rp = riskParts(r); return { rp, lines: wrapMulti(rp.body, rw - 62, 9.8, 500, false, 4) }; });
   const rhMin = Math.max(88, 16 + Math.max(1, ...rInfo.map(i => i.lines.length)) * 14 + (rInfo.some(i => i.rp.ref) ? 24 : 0) + 16);
