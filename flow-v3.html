@@ -2347,31 +2347,31 @@ function xlsxBuild() {
     ['사용법 2', 'ID 열은 기존 항목의 식별자입니다. 비우면 새 항목으로 추가됩니다.', '이름을 바꾸려면 이름 열만 고치면 됩니다.'],
     ['사용법 3', '수정한 파일을 앱의 [엑셀 불러오기]로 올리면 흐름도가 다시 그려집니다.', 'PPTX·PNG·SVG로 바로 내보낼 수 있습니다.']
   ];
-  const s2 = [['세트번호', '수집 상황', '이용자 구분', '이용자 유형', '수집 채널', '행위', '저장 위치', '필수 항목', '선택 항목', '전송 방식', '검토 태그']];
+  const s2 = [['세트번호', '수집 상황', '이용자 구분', '이용자 유형', '수집 채널', '행위', '저장 위치', '필수 항목', '선택 항목', '전송 방식']];
   (doc.flows || []).filter(f => f.src[0] === 'a').forEach(f => {
     const a = (doc.actors || []).filter(x => x.id === f.src)[0] || {};
     const s = setOf(f.set);
     s2.push([Number(f.set) || '', s.title || '', a.kind === 'staff' ? '개인정보취급자' : '정보주체', label(a), f.module || '', f.label || '',
-      nm(f.dst), s.required || '', s.optional || '', modeTxt(f.mode), f.tags || '']);
+      nm(f.dst), s.required || '', s.optional || '', modeTxt(f.mode)]);
   });
   const s3 = [['ID', '저장소명', '유형', '보관 기준', '보안 조치']];
   (doc.dbs || []).forEach(d => s3.push([d.id, d.name || '', d.id === 'd_legal' ? '분리보관 DB' : '통합·업무 DB', d.retention || '', d.note || '']));
 
-  const s4 = [['ID', '구분', '수탁·이전사', '상위 위탁사', '국가', '법적 근거', '업무 내용', '행위', '보내는 주체', '전송 방식', '검토 태그']];
+  const s4 = [['ID', '구분', '수탁·이전사', '상위 위탁사', '국가', '법적 근거', '업무 내용', '행위', '보내는 주체', '전송 방식']];
   (doc.exts || []).filter(x => x.kind !== 'third').forEach(x => {
     const fs = (doc.flows || []).filter(q => q.dst === x.id);
     if (!fs.length) {
-      s4.push([x.id, kindLabel(x.kind), x.name || '', x.parent ? nm(x.parent) : '', x.country || '', x.basis || '', x.sub || '', '', '', '', '']);
+      s4.push([x.id, kindLabel(x.kind), x.name || '', x.parent ? nm(x.parent) : '', x.country || '', x.basis || '', x.sub || '', '', '', '']);
       return;
     }
     fs.forEach(f => s4.push([x.id, kindLabel(x.kind), x.name || '', x.parent ? nm(x.parent) : '', x.country || '', x.basis || '',
-      f.module || x.sub || '', f.label || '', f.src ? nm(f.src) : '', f.mode ? modeTxt(f.mode) : '', f.tags || '']));
+      f.module || x.sub || '', f.label || '', f.src ? nm(f.src) : '', f.mode ? modeTxt(f.mode) : '']));
   });
-  const s5 = [['ID', '제공받는자', '로고키', '법적 근거', '제공 항목', '보유기간', '업무 내용', '행위', '보내는 저장소', '검토 태그']];
+  const s5 = [['ID', '제공받는자', '로고키', '법적 근거', '제공 항목', '보유기간', '업무 내용', '행위', '보내는 주체']];
   (doc.exts || []).filter(x => x.kind === 'third').forEach(x => {
     const fs = (doc.flows || []).filter(q => q.dst === x.id);
-    if (!fs.length) { s5.push([x.id, x.name || '', x.logo || '', x.basis || '', x.items || '', '', x.sub || '', '', '', '']); return; }
-    fs.forEach(f => s5.push([x.id, x.name || '', x.logo || '', x.basis || '', x.items || '', '', f.module || x.sub || '', f.label || '', f.src ? nm(f.src) : '', f.tags || '']));
+    if (!fs.length) { s5.push([x.id, x.name || '', x.logo || '', x.basis || '', x.items || '', '', x.sub || '', '', '']); return; }
+    fs.forEach(f => s5.push([x.id, x.name || '', x.logo || '', x.basis || '', x.items || '', '', f.module || x.sub || '', f.label || '', f.src ? nm(f.src) : '']));
   });
   const s6 = [['ID', '파기 시점', '대상 저장소', '파기 기준', '파기 방법']];
   ((doc.destroy && doc.destroy.criteria) || []).forEach(c => s6.push([c.id, c.title || '', nm(c.db), c.sub || '', '']));
@@ -2379,10 +2379,10 @@ function xlsxBuild() {
 
   const sheets = [
     { name: '1_기본정보', rows: s1, w: [16, 46, 52] },
-    { name: '2_수집및항목', rows: s2, w: [9, 22, 13, 20, 20, 22, 18, 40, 24, 12, 9] },
+    { name: '2_수집및항목', rows: s2, w: [9, 22, 13, 20, 20, 22, 18, 40, 24, 12] },
     { name: '3_저장소', rows: s3, w: [16, 22, 14, 30, 26] },
-    { name: '4_위탁및국외이전', rows: s4, w: [16, 12, 26, 24, 10, 12, 26, 22, 18, 12, 9] },
-    { name: '5_제3자제공', rows: s5, w: [16, 24, 10, 12, 46, 12, 24, 20, 18, 9] },
+    { name: '4_위탁및국외이전', rows: s4, w: [16, 12, 26, 24, 10, 12, 26, 22, 18, 12] },
+    { name: '5_제3자제공', rows: s5, w: [16, 24, 10, 12, 46, 12, 24, 20, 18] },
     { name: '6_파기', rows: s6, w: [16, 26, 20, 40, 44] }
   ];
   const files = [];
@@ -3716,10 +3716,7 @@ function renderEditor(keepView) {
       <label class="lb">도착 (DB · 외부 연계)</label><select class="f" data-path="flows.${f.id}.dst">${dstOpts(f.dst)}</select>
       <label class="lb">처리 업무 (화살표 위 굵은 라벨)</label>${inp('flows.' + f.id + '.module', f.module, '회원가입 · 로그인')}
       <label class="lb">행위 라벨 (화살표 아래 라벨)</label>${inp('flows.' + f.id + '.label', f.label, '가입 · 로그인 입력')}
-      <div class="row2">
-        <div><label class="lb">연결 번호</label><select class="f" data-path="flows.${f.id}.set">${setOpts(f.set)}</select></div>
-        <div><label class="lb">우려사항 태그</label>${inp('flows.' + f.id + '.tags', f.tags, 'A, B')}</div>
-      </div>
+      <label class="lb">연결 번호</label><select class="f" data-path="flows.${f.id}.set">${setOpts(f.set)}</select>
     </div>`;
   });
   h += `<div class="row3" style="margin-top:8px">
@@ -3734,8 +3731,8 @@ function renderEditor(keepView) {
     h += `<div class="card"><div class="hd"><span class="idx">파기</span><span class="ttl">${E(c.title || '')}</span>${mini('del', 'criteria', c.id, '삭제', 'del')}</div>
       <label class="lb">제목</label>${inp('destroy.criteria.' + c.id + '.title', c.title, '탈퇴 시 즉시 파기')}
       <label class="lb">기준 · 방법</label>${inp('destroy.criteria.' + c.id + '.sub', c.sub, 'CI는 72시간 내 삭제')}
-      <label class="lb">대상 DB</label>${sel('destroy.criteria.' + c.id + '.db', c.db, [['', '— 없음 —']].concat((d.dbs || []).map(x => [x.id, x.name])))}
-      <label class="lb">우려사항 태그</label>${inp('destroy.criteria.' + c.id + '.tags', c.tags || '', 'E')}
+      <label class="lb">대상 (DB · 위탁사)</label>${sel('destroy.criteria.' + c.id + '.db', c.db, [['', '— 없음 —']].concat((d.dbs || []).map(x => [x.id, x.name])).concat((d.exts || []).filter(x => x.kind === 'trust').map(x => [x.id, x.name])))}
+
     </div>`;
   });
   h += `<button class="addbtn" data-act="add" data-kind="criteria">＋ 파기 기준 추가</button>
