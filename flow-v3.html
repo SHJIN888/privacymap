@@ -3909,6 +3909,8 @@ function applyPreset(key) {
 }
 function setExtras(on) {
   ui.extras = !!on;
+  /* v4 장표는 참고 노트를 항상 표시하므로 '설명·체크포인트' 토글은 감춘다 */
+  if ($('#extraBtn')) $('#extraBtn').style.display = 'none';
   $('#extraBtn').classList.toggle('on', ui.extras);
   $('#extraBtn').setAttribute('aria-pressed', ui.extras ? 'true' : 'false');
   saveUi();
@@ -4137,6 +4139,7 @@ function init() {
   ui.fit = true;
   $('#extraBtn').classList.toggle('on', ui.extras);
   $('#extraBtn').setAttribute('aria-pressed', ui.extras ? 'true' : 'false');
+  $('#extraBtn').style.display = 'none';   /* v4 장표는 참고 노트를 항상 표시한다 */
   render();
   bind();
   $$('[data-sheet]').forEach(b => {
