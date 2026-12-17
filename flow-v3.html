@@ -371,15 +371,14 @@ function presetPleos() {
       { id: 'a_cs',      kind: 'staff',   name: '고객센터 담당자',      en: 'Customer center' }
     ],
     dbs: [
-      { id: 'd_pleos', name: 'Pleos 통합계정 DB', en: 'Pleos account DB', retention: '탈퇴 시까지 · CI 최대 72시간', note: '암호화 저장 · 접근통제' },
-      { id: 'd_legal', name: '법정 분리보관 DB',  en: 'Segregated DB',    retention: '전자상거래 3년 · 통신비밀 6개월', note: '별도 분리 · 만료 즉시 파기' }
+      { id: 'd_pleos', name: 'Pleos 통합계정 DB', en: 'Pleos account DB', retention: '탈퇴 시까지 · CI 최대 72시간', note: '암호화 저장 · 접근통제' }
     ],
     exts: [
       { id: 'x_hk',    kind: 'trust',   country: 'KR',     basis: '§26①',      name: '현대자동차㈜ · 기아㈜', en: 'Hyundai · Kia', sub: '본인인증·계정 운영' },
       { id: 'x_nice',  kind: 'retrust', country: 'KR',     basis: '§26⑥',      name: '나이스평가정보 · KCB', en: 'NICE · KCB', sub: '현대차·기아 경유', parent: 'x_hk', stage: 1 },
       { id: 'x_aws',   kind: 'cross',   country: 'US · DE', basis: '§28의8①3', name: 'Amazon Web Services Inc.', en: 'AWS Inc.', sub: '인프라 운영 · 데이터 보관' },
       { id: 'x_nhn',   kind: 'retrust', country: 'KR',     basis: '§26⑥',      name: 'NHN Cloud', en: 'NHN Cloud', sub: '알림톡 · SMS 발송 재위탁', parent: 'x_hk', stage: 2 },
-      { id: 'x_hyo',   kind: 'trust',   country: 'KR',     basis: '§26①',      name: '효성ITX', en: 'Hyosung ITX', sub: '문의 · 상담 · 분쟁 처리 위탁' },
+      { id: 'x_hyo',   kind: 'trust',   country: 'KR',     basis: '§26①',      name: '효성ITX', en: 'Hyosung ITX', sub: '문의 · 상담 · 분쟁 처리 위탁 · 위탁사 내 보관' },
       { id: 'x_td_hk',  kind: 'third', country: 'KR', basis: '§17①1', name: '현대자동차㈜', en: 'Hyundai Motor Co.', sub: '통합계정 기반 개별 서비스 연동', items: '계정 식별번호, 이름, CI, 서비스 이용기록 · 회사별 상이', logo: 'hyundai' },
       { id: 'x_td_kia', kind: 'third', country: 'KR', basis: '§17①1', name: '기아㈜', en: 'Kia Corp.', sub: '통합계정 기반 개별 서비스 연동', items: '계정 식별번호, 이름, CI, 서비스 이용기록 · 회사별 상이', logo: 'kia' },
       { id: 'x_td_42d', kind: 'third', country: 'KR', basis: '§17①1', name: '포티투닷㈜', en: '42dot Inc.', sub: '통합계정 기반 개별 서비스 연동', items: '계정 식별번호, 이름, CI, 서비스 이용기록 · 회사별 상이', logo: 'dot42' },
@@ -402,8 +401,7 @@ function presetPleos() {
       { id: 'f2', stage: 1, src: 'a_legacy',  module: '통합계정 전환처리',        label: '전환 동의 · 데이터 이전',    mode: 'encrypted', set: 2, tags: '',  dst: 'd_pleos' },
       { id: 'f3', stage: 1, src: 'a_browser', module: '접속국가 · 로그 자동수집', label: '접속 시 자동 수집',          mode: 'online',    set: 4, tags: 'F', dst: 'd_pleos' },
       { id: 'f4', stage: 1, src: 'a_member',  module: '본인인증 · 법정대리인 확인', label: '휴대폰·카드 인증 → CI 회신', mode: 'encrypted', set: 3, tags: 'A', dst: 'x_hk' },
-      { id: 'f8', stage: 2, src: 'a_cs',      module: '문의 · 분쟁 처리',          label: '상담 · 분쟁 기록',          mode: 'offline',   set: 5, tags: '',  dst: 'd_legal' },
-      { id: 'f9', stage: 2, src: 'd_legal',   module: '문의 · 분쟁 처리 위탁',     label: '상담 · 분쟁 대응 위탁',      mode: 'offline',   set: 5, tags: 'D', dst: 'x_hyo' },
+      { id: 'f8', stage: 2, src: 'a_cs',      module: '문의 · 분쟁 처리 위탁',      label: '상담 · 분쟁 기록 (위탁사 시스템)', mode: 'offline', set: 5, tags: 'D', dst: 'x_hyo' },
       { id: 'f5', stage: 2, src: 'd_pleos',   module: '인프라 운영 · 데이터 보관', label: '국외이전 · 암호화 전송',     mode: 'cross',     set: 2, tags: 'C', dst: 'x_aws' },
       { id: 'f6', stage: 2, src: 'd_pleos',   module: '알림톡 · SMS 발송 위탁',     label: '위탁 발송 · 재위탁',          mode: 'offline',   set: 1, tags: 'D', dst: 'x_hk' },
       { id: 'f7a', stage: 2, src: 'd_pleos', module: '개별 서비스 연동', label: '제3자 제공 · 동의', mode: 'online', set: 2, tags: 'B', dst: 'x_td_hk' },
@@ -414,7 +412,7 @@ function presetPleos() {
     destroy: {
       criteria: [
         { id: 'c1', title: '탈퇴 시 즉시 파기', sub: 'CI는 부정이용 방지 목적 최대 72시간 내 삭제', db: 'd_pleos', tags: 'E' },
-        { id: 'c2', title: '법정 보관기간 만료 후 파기', sub: '전자상거래 3년 · 통신비밀 6개월 경과 시', db: 'd_legal', tags: '' }
+        { id: 'c2', title: '법정 보관기간 만료 후 파기', sub: '전자상거래 3년 · 통신비밀 6개월 경과 시 · 위탁사 파기', db: 'x_hyo', tags: '' }
       ],
       method: '전자적 파일 재생 불가 파기 · 종이 문서 분쇄 · 소각 · 파기대장 기록 (연 1회 점검)'
     },
@@ -423,17 +421,10 @@ function presetPleos() {
       '기존 현대차·기아 회원은 전환에 동의한 경우에만 계정 식별정보·CI·이용기록이 통합계정으로 이전된다.',
       '본인인증은 현대차·기아 위탁을 거쳐 나이스평가정보·KCB 재위탁으로 수행되고, 결과값(CI)만 통합계정에 보관된다.',
       '접속국가·가입국가는 접속 시 자동 수집되어 리전(KR/US/DE) 분기와 부정이용 방지에 사용된다.',
-      '고객센터 상담은 효성ITX에 위탁되어 있으며, 상담·분쟁 기록은 법정 분리보관 DB에 기록되고 전자상거래 3년·통신비밀 6개월 경과 후 파기된다.',
+      '고객센터 상담·분쟁 내역은 자사 DB에 저장하지 않고 위탁사(효성ITX) 시스템에서 직접 보관하며, 전자상거래 3년·통신비밀 6개월 경과 후 파기된다.',
       '알림톡·SMS 발송은 현대차·기아 공동 재위탁으로 NHN Cloud가 수행하며, 발송에 필요한 연락처·이름만 전달된다.',      '개별 서비스 연동은 별도 동의를 받은 경우에만 제3자 제공으로 이루어지며, 동의 철회 시 즉시 중단된다.'
     ],
-    risks: [
-      { tag: 'A', text: '본인인증 위탁 구간의 재위탁(나이스·KCB) 동의·공개가 처리방침에 함께 표시되어야 함 (§26⑥)' },
-      { tag: 'B', text: '개별 서비스 연동은 제3자 제공 동의를 항목별로 구분해 받아야 하며, 제공처(현대차·기아·포티투닷·현대엔지니어링)별 제공 항목·목적·보유기간이 달라 처리방침에 각사별로 기재해야 함 (§17①1)' },
-      { tag: 'C', text: 'AWS US·DE 국외이전 — 이전받는 자·국가·시기·방법·항목·목적·보유기간을 처리방침에 기재하고 계약이행 근거를 유지 (§28의8①3)' },
-      { tag: 'D', text: '수탁·재위탁사(NHN Cloud 공동 재위탁·효성ITX 상담 위탁) 사실을 처리방침에 공개하고, 접근권한 최소화·교육과 계약 종료 시 파기 확인 필요 (§26①·§26⑥)' },
-      { tag: 'E', text: 'CI 72시간 내 삭제와 파기대장 기록·연 1회 파기 점검으로 파기 이행을 입증 (§21)' },
-      { tag: 'F', text: '접속기록 위·변조 방지 및 최소 1년 보관, 국외 리전 로그의 국내 이전 경로 확인 (안전성 확보조치 기준 §8)' }
-    ]
+    risks: []
   };
 }
 
@@ -1708,7 +1699,8 @@ const RP = {
     teal: '#3D6A5F', tealSoft: '#EFF4F1', tealLine: '#CBDCD5',
     wine: '#8C3B44', wineSoft: '#F8EFF0', wineLine: '#E3CCCF',
     indigo: '#4B5170', indigoSoft: '#F1F2F6', indigoLine: '#D6D8E2',
-    chip: '#FBFBF9', chipLine: '#DFE1E5', white: '#FFFFFF'
+    chip: '#FBFBF9', chipLine: '#DFE1E5', white: '#FFFFFF',
+    db: { fill: '#FFFFFF', lid: '#F1F5F9', line: '#1E293B', ink: '#1B2530', sub: '#5A6673', chip: '#F8FAFC', chipLine: '#D3DBE5', chipInk: '#334155' }
   },
   dark: {
     paper: '#15181D', dots: '#232830',
@@ -1721,7 +1713,8 @@ const RP = {
     teal: '#7FB2A4', tealSoft: '#1A2724', tealLine: '#2C443E',
     wine: '#D79AA0', wineSoft: '#2A1D20', wineLine: '#463034',
     indigo: '#A5AAC9', indigoSoft: '#1D2030', indigoLine: '#333A52',
-    chip: '#1D222A', chipLine: '#2E3540', white: '#FFFFFF'
+    chip: '#1D222A', chipLine: '#2E3540', white: '#FFFFFF',
+    db: { fill: '#1B2027', lid: '#242E3A', line: '#A9BACB', ink: '#E9ECEF', sub: '#9AA4AF', chip: '#1F262F', chipLine: '#3A4655', chipInk: '#C2C9D1' }
   }
 };
 const rp = (force) => RP[(force || ui.theme) === 'dark' ? 'dark' : 'light'];
@@ -1771,15 +1764,21 @@ function rZoneLabel(fg, x, y, ko, ref, R, col) {
   pushText(fg, x + 10, y - 1, 320, 15, ko, { size: 8.6, weight: 700, color: R.ink, align: 'left', lh: 13 });
   if (ref) pushText(fg, x + 10 + measure(ko, 8.6, 700, false) + 9, y, 300, 15, ref, { size: 7.2, weight: 600, color: R.faint, align: 'left', lh: 13 });
 }
-/* cylinder data store — body rect stays a real card so connectors validate on its sides */
+/* cylinder data store — light body + navy rule; the body rect stays a real card so
+   connectors validate on its sides, and the arcs meet the side rules tangentially */
 function rCyl(a, x, y, w, h, R, o) {
   o = o || {};
-  const ry = o.ry || Math.min(22, Math.max(12, h * 0.13));
-  pushOval(a, x, y + h - 2 * ry, w, 2 * ry, { fill: o.fill, stroke: o.line, sw: 1 });
-  pushRect(a, x, y + ry, w, h - 2 * ry, { rx: 6, fill: o.fill, stroke: null, sw: 0 });
-  pushLine(a, x, y + ry, x, y + h - ry, { stroke: o.line, sw: 1 });
-  pushLine(a, x + w, y + ry, x + w, y + h - ry, { stroke: o.line, sw: 1 });
-  pushOval(a, x, y, w, 2 * ry, { fill: o.lid, stroke: o.line, sw: 1 });
+  const D = R.db || {};
+  const ry = o.ry || 7;
+  const fill = o.fill || D.fill || R.card;
+  const lid = o.lid || D.lid || R.cardSoft;
+  const line = o.line || D.line || R.ink;
+  const sw = o.sw || 1.4;
+  pushOval(a, x, y + h - 2 * ry, w, 2 * ry, { fill, stroke: line, sw });
+  pushRect(a, x, y + ry, w, h - 2 * ry, { rx: 6, fill, stroke: null, sw: 0 });
+  pushLine(a, x, y + ry, x, y + h - ry, { stroke: line, sw });
+  pushLine(a, x + w, y + ry, x + w, y + h - ry, { stroke: line, sw });
+  pushOval(a, x, y, w, 2 * ry, { fill: lid, stroke: line, sw });
   return ry;
 }
 function rWire(wr, pts, col, dash, o) {
@@ -1912,7 +1911,7 @@ function buildLifeSheet(force) {
   rStageTag(fg, 56, 122, 1, en ? 'Collect' : '수집', 'COLLECT', R.ink2, R);
   rStageTag(fg, 470, 122, 2, en ? 'Store' : 'DB · 저장소', 'STORE', R.navy, R);
   rStageTag(fg, 960, 122, 3, en ? 'Use · outsource · disclose' : '보유 · 이용 · 제공', 'USE', R.teal, R);
-  rStageTag(fg, 1470, 660, 4, en ? 'Destroy' : '파기', 'DESTROY', R.wine, R);
+  rStageTag(fg, 486, 662, 4, en ? 'Destroy' : '파기', 'DESTROY', R.wine, R);
 
   /* ---------- collect: one node per actor ---------- */
   const acts = doc.actors || [];
@@ -1931,23 +1930,25 @@ function buildLifeSheet(force) {
   const nm = actorAt('a_member', 262);
   const lg = actorAt('a_legacy', 322);
   const br = actorAt('a_browser', 382);
-  const cs = actorAt('a_cs', 557);
+  const cs = actorAt('a_cs', 556);
 
-  /* ---------- stores ---------- */
+  /* ---------- geometry ---------- */
   const dPleos = (doc.dbs || []).filter(d => d.id === 'd_pleos')[0] || (doc.dbs || [])[0];
-  const dLegal = (doc.dbs || []).filter(d => d.id === 'd_legal')[0] || (doc.dbs || [])[1];
-  const hub = dPleos ? { x: 470, y: 240, w: 300, h: 200, cy: 340 } : null;
-  const legal = dLegal ? { x: 470, y: 530, w: 250, h: 100, cy: 580 } : null;
+  const hub = dPleos ? { x: 486, y: 258, w: 236, h: 170, cy: 343 } : null;
+  const third = { x: 486, y: 452, w: 208, h: 52 };
+  const ZX = 960, ZW = 740;
+  const CX = 986, CW = 440, CY = 526;                       /* 상담 · 분쟁 처리 위탁 카드 */
+  const capY = 700, capH = 66;
+  const capX = [486, 1160], capW = [270, 280];
 
   /* ---------- collect edges ---------- */
   const C0 = R.ink2;
   if (nm && hub) rWire(wr, [[320, 285], [hub.x, 285]], C0, null, { sw: 1.5 });
   if (lg && hub) rWire(wr, [[320, 345], [hub.x, 345]], C0, null, { sw: 1.5 });
   if (br && hub) rWire(wr, [[320, 405], [hub.x, 405]], C0, null, { sw: 1.5 });
-  if (cs && legal) rWire(wr, [[320, 580], [legal.x, 580]], C0, '4 3', { sw: 1.4 });
+  if (cs) rWire(wr, [[320, 579], [CX, 579]], C0, '4 3', { sw: 1.4 });
 
   /* ---------- zones ---------- */
-  const ZX = 960, ZW = 740;
   rZone(bg, ZX, 168, ZW, 168, R, {});
   rZoneLabel(fg, 976, 178, en ? 'Outsourcing · re-outsourcing' : '위탁 · 재위탁', '§26① · §26⑥', R, R.teal);
   rZone(bg, ZX, 358, ZW, 132, R, { dash: '6 5', fill: R.indigoSoft, line: R.indigoLine });
@@ -2000,30 +2001,33 @@ function buildLifeSheet(force) {
       rows: [[en ? 'Purpose' : '이전 업무', aws.sub || '—']]
     });
     rNote(fg, 1356, 380, 320, [
-      en ? 'Region split by access country (KR · US · DE)' : '접속국가 기준 리전 분기 (KR · US · DE)',
-      en ? 'Check the return path of overseas-region logs' : '국외 리전 로그의 국내 이전 경로 확인'
+      en ? 'Region split by access country (KR · US · DE)' : '접속국가 기준 리전 분기 (KR · US · DE)'
     ], R, { title: en ? 'NOTE' : '참고', color: R.indigo });
   }
 
-  /* ---------- zone C ---------- */
+  /* ---------- zone C: 상담 · 분쟁 처리 위탁 — 위탁사 시스템에서 직접 보관 ---------- */
   const hyo = (doc.exts || []).filter(x => x.kind === 'trust' && (!parent || x.id !== parent.id));
   if (hyo.length) {
-    hyo.slice(0, 2).forEach((o, i) => {
-      const cy0 = 526 + i * 50;
-      rCard(nodes, 986, cy0, 300, 42, R);
-      pushOval(nodes, 998, cy0 + 9, 24, 24, { fill: R.tealSoft, stroke: null });
-      pushIcon(nodes, 998 + 6, cy0 + 15, 12, 'building', R.teal, 1.4);
-      pushText(fg, 1032, cy0 + 6, 190, 12, label(o), { size: 9.4, weight: 700, color: R.ink, align: 'left', valign: 'top', lh: 11.5 });
-      pushText(fg, 1032, cy0 + 20, 190, 10, o.sub || '', { size: 7.3, weight: 500, color: R.mute, align: 'left', valign: 'top', lh: 9.6 });
-      if (o.basis) rTag(nodes, fg, 986 + 300 - 12 - Math.round(measure(o.basis, 7, 600, false) + 10), cy0 + 8, o.basis, R, { color: R.teal, line: R.tealLine, fill: R.tealSoft });
-      const srcId = ((doc.flows || []).filter(f => f.dst === o.id)[0] || {}).src;
-      const srcBox = srcId && hub && srcId === dPleos.id ? hub : (srcId && legal && srcId === dLegal.id ? legal : null);
-      if (srcBox) rBez(wr, [srcBox.x + srcBox.w, srcBox.cy], [srcBox.x + srcBox.w + 70, srcBox.cy], [986 - 70, cy0 + 21], [986, cy0 + 21], R.teal, null, { sw: 1.4 });
+    const o = hyo[0];
+    const rows = [
+      [en ? 'Outsourced' : '위탁 업무', en ? 'inquiry · complaint · dispute handling' : '문의 · 상담 · 분쟁 처리 (상담사 응대)'],
+      [en ? 'Held by' : '보관 위치', en ? 'kept in the processor system — not in our DB' : '위탁사 시스템 내 직접 보관 · 자사 DB 미저장'],
+      [en ? 'Retention' : '보관 · 파기', en ? '3 years (e-commerce) · 6 months (telecom), then deleted' : '전자상거래 3년 · 통신비밀 6개월 후 위탁사가 파기']
+    ];
+    rEntity(nodes, fg, bg, R, {
+      x: CX, y: CY, w: CW, h: 108, icon: 'building', tint: R.tealSoft, iconCol: R.teal,
+      title: label(o), meta: o.sub || '',
+      tags: [kindLabel(o.kind), o.basis || ''].filter(Boolean),
+      tagCol: R.teal, tagLine: R.tealLine, tagFill: R.tealSoft, rows
     });
-    if (hyo.length === 1) rNote(fg, 1330, 530, 340, [
-      en ? 'Support records are kept in the segregated store' : '상담 · 분쟁 기록은 법정 분리보관 DB에 기록',
-      en ? 'Purged after 3 years (e-commerce) · 6 months (telecom)' : '전자상거래 3년 · 통신비밀 6개월 경과 후 파기'
-    ], R, { title: en ? 'NOTE' : '참고' });
+    rNote(fg, 1450, 530, 232, [
+      en ? 'Support records never enter our data store' : '상담 · 분쟁 기록은 자사 DB에 저장하지 않음'
+    ], R, { title: en ? 'NOTE' : '참고', color: R.teal });
+    if (hyo.length > 1) {
+      const extra = wrapMulti(hyo.slice(1).map(k => label(k)).join(', '), 224, 7, 500, false, 2);
+      pushText(fg, 1450, 530, 232, 13, en ? 'OTHER PROCESSORS' : '그 외 위탁사', { size: 7, weight: 700, color: R.teal, align: 'left', ls: 0.6, lh: 11 });
+      pushText(fg, 1450, 544, 232, extra.length * 10.4, extra, { size: 7, weight: 500, color: R.mute, align: 'left', valign: 'top', lh: 10.4 });
+    }
   }
 
   /* ---------- inbound edges ---------- */
@@ -2040,27 +2044,25 @@ function buildLifeSheet(force) {
 
   /* ---------- 제3자 제공 → sheet 2 (continuation node in the store column) ---------- */
   if (hub) {
-    rCard(nodes, 470, 462, 232, 52, R, { fill: R.accentSoft, line: R.accentLine, dash: '5 4' });
-    pushRect(nodes, 484, 478, 18, 18, { rx: 4, fill: R.accent, deco: true });
-    pushText(fg, 484, 477.7, 18, 18, '2', { size: 9, weight: 700, color: '#FFFFFF' });
-    pushText(fg, 510, 474, 186, 12, en ? '3rd-party provision' : '제3자 제공 4사', { size: 8.4, weight: 600, color: R.accent, align: 'left', valign: 'top', lh: 12 });
-    pushText(fg, 510, 487, 186, 18, en ? '4 companies — sheet 2' : '개별 서비스 연동 · 장표 2', { size: 7.2, weight: 500, color: R.mute, align: 'left', valign: 'top', lh: 9.8 });
-    rWire(wr, [[560, hub.y + hub.h - 17], [560, 462]], R.accent, null, { sw: 1.4 });
+    rCard(nodes, third.x, third.y, third.w, 34, R, { fill: R.accentSoft, line: R.accentLine, dash: '5 4' });
+    pushText(fg, third.x + 12, third.y + 10, third.w - 24, 14, en ? '4 companies · §17①1 · sheet 2' : '제3자 제공 4사 · §17①1 · 장표 2', { size: 7.8, weight: 600, color: R.accent, align: 'left', valign: 'top', lh: 12 });
+    rWire(wr, [[560, hub.y + hub.h - 7], [560, third.y]], R.accent, null, { sw: 1.4 });
   }
 
   /* ---------- destroy ---------- */
   const crits = (doc.destroy && doc.destroy.criteria) || [];
   const caps = crits.map((c, i) => {
-    const x = 1470, y = 700 + i * 74, w = 230, h = 62;
+    const x = capX[i] != null ? capX[i] : 1470, w = capW[i] != null ? capW[i] : 230;
+    const y = capY, h = capH;
     pushRect(nodes, x, y, w, h, { rx: 6, fill: R.wineSoft, stroke: R.wineLine, sw: 1.2 });
     pushIcon(nodes, x + 14, y + h / 2 - 8, 16, 'trash', R.wine, 1.6);
     pushText(fg, x + 38, y + 11, w - 50, 12, c.title || '', { size: 8.8, weight: 700, color: R.wine, align: 'left', valign: 'top', lh: 11.5 });
-    const db = (doc.dbs || []).filter(d => d.id === c.db)[0];
-    pushText(fg, x + 38, y + 25, w - 50, 22, [db ? label(db) : '', c.sub || ''].filter(Boolean), { size: 7, weight: 500, color: R.mute, align: 'left', valign: 'top', lh: 9.8 });
+    const tgt = (doc.dbs || []).concat(doc.exts || []).filter(d => d.id === c.db)[0];
+    pushText(fg, x + 38, y + 25, w - 50, 22, [tgt ? label(tgt) : '', c.sub || ''].filter(Boolean), { size: 7, weight: 500, color: R.mute, align: 'left', valign: 'top', lh: 9.8 });
     return { c, x, y, w, h, cy: y + h / 2 };
   });
-  if (hub && caps[0]) rWire(wr, [[756, hub.y + hub.h - 17], [756, caps[0].cy], [caps[0].x, caps[0].cy]], R.wine, '5 4', { sw: 1.2, r: 8 });
-  if (legal && caps[1]) rWire(wr, [[legal.x + 110, legal.y + legal.h - 13], [legal.x + 110, caps[1].cy], [caps[1].x, caps[1].cy]], R.wine, '5 4', { sw: 1.2, r: 8 });
+  if (hub && caps[0]) rWire(wr, [[710, hub.y + hub.h - 7], [710, caps[0].y]], R.wine, '5 4', { sw: 1.2, r: 8 });
+  if (hyo.length && caps[1]) rWire(wr, [[1300, CY + 108], [1300, caps[1].y]], R.wine, '5 4', { sw: 1.2, r: 8 });
   const method = (doc.destroy && doc.destroy.method) || '';
   rHair(bg, 56, 846, 1700, R);
   if (method) {
@@ -2069,21 +2071,21 @@ function buildLifeSheet(force) {
     pushText(fg, 132, 856, 1100, 14, method, { size: 7.8, weight: 500, color: R.mute, align: 'left', lh: 12 });
   }
 
-  /* ---------- data stores ---------- */
+  /* ---------- data store ---------- */
   if (hub) {
-    rCyl(nodes, hub.x, hub.y, hub.w, hub.h, R, { fill: R.navy, lid: R.navyLid, line: R.navyLine, ry: 17 });
-    pushRect(nodes, hub.x + 10, hub.y + 36, hub.w - 20, hub.h - 58, { rx: 8, fill: R.navyPanel, stroke: null, sw: 0, deco: true });
-    const iy = hub.y + 46;
-    pushRect(nodes, hub.x + 18, iy, 26, 26, { rx: 7, fill: R.navyChip, stroke: R.navyChipLine, sw: 0.9, deco: true });
-    pushIcon(nodes, hub.x + 24.5, iy + 6.5, 13, 'db', R.navySub, 1.5);
-    pushText(fg, hub.x + 54, iy - 2, hub.w - 74, 14, label(dPleos), { size: 11.4, weight: 700, color: R.navyInk, align: 'left', valign: 'top', lh: 13.5 });
-    pushText(fg, hub.x + 54, iy + 14, hub.w - 74, 11, dPleos.retention || '', { size: 7.9, weight: 600, color: R.navySub, align: 'left', valign: 'top', lh: 10.5 });
-    pushLine(bg, hub.x + 18, iy + 38, hub.x + hub.w - 18, iy + 38, { stroke: R.navyLine, sw: 1 });
-    let cx = hub.x + 18;
+    const D = R.db;
+    rCyl(nodes, hub.x, hub.y, hub.w, hub.h, R, { ry: 7 });
+    const ix = hub.x + 16, iy = hub.y + 44;
+    pushRect(nodes, ix, iy, 26, 26, { rx: 7, fill: D.chip, stroke: D.chipLine, sw: 0.9, deco: true });
+    pushIcon(nodes, ix + 6.5, iy + 6.5, 13, 'db', D.line, 1.5);
+    pushText(fg, ix + 38, iy - 3, hub.w - 56, 14, label(dPleos), { size: 10.6, weight: 700, color: D.ink, align: 'left', valign: 'top', lh: 13 });
+    pushText(fg, ix + 38, iy + 13, hub.w - 56, 11, dPleos.retention || '', { size: 7.4, weight: 600, color: D.sub, align: 'left', valign: 'top', lh: 10 });
+    pushLine(bg, ix, iy + 34, hub.x + hub.w - 16, iy + 34, { stroke: D.chipLine, sw: 1 });
+    let cx = ix;
     String(dPleos.note || '').split(/\s*·\s*/).filter(Boolean).forEach(t => {
       const tw = Math.round(measure(t, 7, 600, false) + 14);
-      pushRect(nodes, cx, iy + 48, tw, 16, { rx: 3, fill: R.navyChip, stroke: R.navyChipLine, sw: 0.8, deco: true });
-      pushText(fg, cx, iy + 47.7, tw, 16, t, { size: 7, weight: 600, color: R.navyInk });
+      pushRect(nodes, cx, iy + 42, tw, 16, { rx: 3, fill: D.chip, stroke: D.chipLine, sw: 0.8, deco: true });
+      pushText(fg, cx, iy + 41.7, tw, 16, t, { size: 7, weight: 600, color: D.chipInk });
       cx += tw + 5;
     });
     /* which collected sets live here */
@@ -2091,36 +2093,26 @@ function buildLifeSheet(force) {
     (doc.flows || []).forEach(f => { if (f.dst === (dPleos || {}).id && Number(f.set) && used.indexOf(Number(f.set)) < 0) used.push(Number(f.set)); });
     used.sort();
     if (used.length) {
-      pushText(fg, hub.x + 18, iy + 78, 70, 12, en ? 'Sets' : '수집 세트', { size: 7, weight: 600, color: R.navySub, align: 'left', lh: 11 });
-      let sx = hub.x + 18 + measure(en ? 'Sets' : '수집 세트', 7, 600, false) + 8;
+      pushText(fg, ix, iy + 68, 70, 12, en ? 'Sets' : '수집 세트', { size: 7, weight: 600, color: D.sub, align: 'left', lh: 11 });
+      let sx = ix + measure(en ? 'Sets' : '수집 세트', 7, 600, false) + 8;
       used.forEach(n => {
-        pushRect(nodes, sx, iy + 76, 15, 15, { rx: 3.5, fill: 'none', stroke: R.navyChipLine, sw: 0.8, deco: true });
-        pushText(fg, sx, iy + 75.7, 15, 15, String(n), { size: 7.4, weight: 600, color: R.navyInk });
+        pushRect(nodes, sx, iy + 66, 15, 15, { rx: 3.5, fill: 'none', stroke: D.chipLine, sw: 0.8, deco: true });
+        pushText(fg, sx, iy + 65.7, 15, 15, String(n), { size: 7.4, weight: 600, color: D.ink });
         sx += 19;
       });
     }
-  }
-  if (legal) {
-    rCyl(nodes, legal.x, legal.y, legal.w, legal.h, R, { fill: R.card, lid: R.cardSoft, line: R.cardLine, ry: 13 });
-    const iy = legal.y + 24;
-    pushRect(nodes, legal.x + 14, iy, 22, 22, { rx: 6, fill: R.chip, stroke: R.chipLine, sw: 0.9, deco: true });
-    pushIcon(nodes, legal.x + 19.5, iy + 5.5, 11, 'db', R.ink2, 1.5);
-    pushText(fg, legal.x + 44, iy - 2, legal.w - 58, 13, label(dLegal), { size: 9.8, weight: 700, color: R.ink, align: 'left', valign: 'top', lh: 12 });
-    pushText(fg, legal.x + 44, iy + 12, legal.w - 58, 10, dLegal.retention || '', { size: 7.4, weight: 500, color: R.mute, align: 'left', valign: 'top', lh: 9.6 });
-    pushText(fg, legal.x + 14, legal.y + legal.h - 22, legal.w - 28, 10, dLegal.note || '', { size: 7.2, weight: 600, color: R.faint, align: 'left', valign: 'top', lh: 9.6 });
   }
 
   /* ---------- edge labels ---------- */
   const L1 = 328, L2 = 798;
   const fl = (src, dst) => (doc.flows || []).filter(f => f.src === src && f.dst === dst)[0] || {};
-  const e1 = fl('a_member', 'd_pleos'), e2 = fl('a_legacy', 'd_pleos'), e3 = fl('a_browser', 'd_pleos'), e8 = fl('a_cs', 'd_legal');
-  const e6 = fl('d_pleos', 'x_hk'), e9 = (legal && hyo) ? (doc.flows || []).filter(f => f.dst === hyo.id)[0] || {} : null;
+  const e1 = fl('a_member', 'd_pleos'), e2 = fl('a_legacy', 'd_pleos'), e3 = fl('a_browser', 'd_pleos'), e8 = fl('a_cs', 'x_hyo');
+  const e6 = fl('d_pleos', 'x_hk');
   if (e1) rEdge(fg, L1, 285, e1.set, e1.module || '', e1.label || '', R, { w: 138 });
   if (e2) rEdge(fg, L1, 345, e2.set, e2.module || '', e2.label || '', R, { w: 138 });
   if (e3) rEdge(fg, L1, 405, e3.set, e3.module || '', e3.label || '', R, { w: 138 });
-  if (e8) rEdge(fg, L1, 580, e8.set, e8.module || '', e8.label || '', R, { w: 138 });
+  if (e8) rEdge(fg, L1, 579, e8.set, e8.module || '', e8.label || '', R, { w: 138 });
   if (e6) rEdge(fg, L2, 285, e6.set, e6.module || '', e6.label || '', R, { w: 152 });
-  if (e9 && e9.set) rEdge(fg, L2, 547, e9.set, e9.module || '', e9.label || '', R, { w: 152 });
 
   rLegend(892, R, { W, bg, fg });
   return { W, H: 950, items: bg.concat(wr, nodes, fg) };
@@ -2160,10 +2152,9 @@ function buildThirdSheet(force) {
   pushText(fg, 70, 426, 236, 24, [en ? 'only linked services · §17①1' : '연동한 서비스에 한해 제공', en ? 'withdrawal stops provision' : '동의 철회 시 즉시 중단'], { size: 7.2, weight: 500, color: R.mute, align: 'left', valign: 'top', lh: 10.2 });
 
   /* hub */
-  const HX = 430, HW = 320, HY = 320, HH = 180;
+  const HX = 430, HW = 236, HY = 330, HH = 124;
   const hub = { x: HX, y: HY, w: HW, h: HH, cy: HY + HH / 2 };
   rWire(wr, [[320, 350], [HX, 350]], R.accent, null, { sw: 1.5 });
-  rEdge(fg, 330, 350, flowThird.set || 2, '', '', R, { w: 60 });
 
   /* group frame */
   const tw = 408;
@@ -2204,54 +2195,36 @@ function buildThirdSheet(force) {
   rBez(wr, [hub.x + hub.w, hub.cy], [hub.x + hub.w + 58, hub.cy], [GX - 58, GY2], [GX, GY2], R.accent, null, { sw: 1.5 });
 
   /* hub visuals */
-  rCyl(nodes, hub.x, hub.y, hub.w, hub.h, R, { fill: R.navy, lid: R.navyLid, line: R.navyLine, ry: 16 });
-  const iy = hub.y + 42;
-  pushRect(nodes, hub.x + 18, iy, 26, 26, { rx: 7, fill: R.navyChip, stroke: R.navyChipLine, sw: 0.9, deco: true });
-  pushIcon(nodes, hub.x + 24.5, iy + 6.5, 13, 'db', R.navySub, 1.5);
-  pushText(fg, hub.x + 54, iy - 2, hub.w - 74, 14, label(dPleos), { size: 11.4, weight: 700, color: R.navyInk, align: 'left', valign: 'top', lh: 13.5 });
-  pushText(fg, hub.x + 54, iy + 14, hub.w - 74, 11, en ? 'single account · single identifier' : '단일 계정 · 단일 식별번호', { size: 7.9, weight: 600, color: R.navySub, align: 'left', valign: 'top', lh: 10.5 });
-  pushLine(bg, hub.x + 18, iy + 40, hub.x + hub.w - 18, iy + 40, { stroke: R.navyLine, sw: 1 });
-  pushText(fg, hub.x + 18, iy + 50, hub.w - 36, 24, [en ? 'Account hub for every linked service' : '연동된 모든 서비스의 계정 기준점', en ? 'no separate credential per service' : '서비스별 별도 계정 없이 연동'], { size: 7.4, weight: 500, color: R.navySub, align: 'left', valign: 'top', lh: 10.5 });
+  const D = R.db;
+  rCyl(nodes, hub.x, hub.y, hub.w, hub.h, R, { ry: 7 });
+  const iy = hub.y + 24;
+  pushRect(nodes, hub.x + 16, iy, 26, 26, { rx: 7, fill: D.chip, stroke: D.chipLine, sw: 0.9, deco: true });
+  pushIcon(nodes, hub.x + 22.5, iy + 6.5, 13, 'db', D.line, 1.5);
+  pushText(fg, hub.x + 54, iy - 3, hub.w - 72, 14, label(dPleos), { size: 10.6, weight: 700, color: D.ink, align: 'left', valign: 'top', lh: 13 });
+  pushText(fg, hub.x + 54, iy + 13, hub.w - 72, 11, en ? 'single account · single identifier' : '단일 계정 · 단일 식별번호', { size: 7.4, weight: 600, color: D.sub, align: 'left', valign: 'top', lh: 10 });
+  pushLine(bg, hub.x + 16, iy + 34, hub.x + hub.w - 16, iy + 34, { stroke: D.chipLine, sw: 1 });
+  pushText(fg, hub.x + 16, iy + 41, hub.w - 32, 12, en ? 'no separate credential per service' : '서비스별 별도 계정 없이 연동', { size: 7.4, weight: 500, color: D.sub, align: 'left', valign: 'top', lh: 10.5 });
 
-  /* notes */
-  rNote(fg, 56, 508, 310, [
-    en ? 'A user links only the services they choose.' : '이용자는 원하는 서비스만 선택해 연동합니다.',
-    en ? 'Items, purpose and retention differ by company.' : '제공 항목 · 목적 · 보유기간은 회사별로 다릅니다.',
-    en ? 'Each company states them in its own policy.' : '각사 처리방침에 회사별로 기재합니다. (§17①1)'
-  ], R, { title: en ? 'HOW TO READ' : '읽는 법' });
-  rNote(fg, 56, 604, 310, [
+  /* §17①1 disclosure fields each company must state — legend for the tile rows */
+  rNote(fg, 56, 480, 264, [
     en ? 'recipient · linked service' : '제공받는 자 · 연동 서비스',
     en ? 'items provided (differ per company)' : '제공 항목 (회사별 상이)',
     en ? 'purpose of provision' : '제공 목적',
     en ? 'retention · legal basis' : '보유기간 · 법적 근거'
-  ], R, { title: en ? 'WHAT EACH COMPANY MUST STATE' : '각사 처리방침 기재 항목', color: R.ink2 });
+  ], R, { title: en ? 'WHAT EACH COMPANY MUST STATE' : '각사 처리방침 기재 항목 · §17①1', color: R.ink2 });
 
   /* consent card hangs off the user node */
   pushLine(wr, 188, 376, 188, 396, { stroke: R.accentLine, sw: 1.2, tag: null });
-  /* withdrawal path */
+  /* withdrawal path — kept in the gutter right of the field list so no text is crossed */
   const by = GY + 44 + th * 2 + 16 + 34;
-  rWire(wr, [[188, 462], [188, by], [GX + 300, by], [GX + 300, GY + 44 + th * 2 + 16]], R.wine, '5 4', { sw: 1.2, r: 10 });
-  pushText(fg, 202, by - 17, 320, 12, en ? 'consent withdrawal · unlink' : '동의 철회 · 연동 해제', { size: 7.6, weight: 600, color: R.wine, align: 'left', lh: 11 });
-  pushText(fg, 202, by + 5, 420, 12, en ? 'provision stops immediately for that company' : '해당 회사에 대한 제공이 즉시 중단됩니다', { size: 7.4, weight: 500, color: R.mute, align: 'left', lh: 11 });
+  rWire(wr, [[320, 429], [340, 429], [340, by], [GX + 300, by], [GX + 300, GY + 44 + th * 2 + 16]], R.wine, '5 4', { sw: 1.2, r: 10 });
+  pushText(fg, 354, by - 17, 320, 12, en ? 'consent withdrawal · unlink' : '동의 철회 · 연동 해제', { size: 7.6, weight: 600, color: R.wine, align: 'left', lh: 11 });
 
-  /* reading guide — what one account means here */
-  const sy = by + 54;
+  /* footer — rule + legend */
+  const sy = by + 36;
   rHair(bg, 56, sy, 1700, R);
-  const steps = [
-    [en ? 'One account' : '통합계정 1개', en ? 'one sign-in covers every linked service' : '한 번의 로그인으로 연동 서비스 이용'],
-    [en ? 'Consent by service' : '서비스별 선택 동의', en ? 'only the services the user links' : '이용자가 연동한 서비스에만 적용'],
-    [en ? 'Items per company' : '회사별 항목 · 기간', en ? 'stated by each company in its policy' : '제공 항목 · 보유기간은 각사 처리방침']
-  ];
-  steps.forEach((st, i) => {
-    const sx = 56 + i * 566;
-    pushRect(nodes, sx, sy + 20, 15, 15, { rx: 3.5, fill: R.accentSoft, stroke: R.accentLine, sw: 0.8, deco: true });
-    pushText(fg, sx, sy + 19.8, 15, 15, String(i + 1), { size: 8, weight: 700, color: R.accent });
-    pushText(fg, sx + 23, sy + 18, 300, 14, st[0], { size: 9, weight: 700, color: R.ink, align: 'left', lh: 12 });
-    pushText(fg, sx + 23, sy + 32, 480, 12, st[1], { size: 7.6, weight: 500, color: R.mute, align: 'left', lh: 11 });
-  });
-
-  rLegend(sy + 76, R, { W, bg, fg });
-  return { W, H: Math.round(sy + 118), items: bg.concat(wr, nodes, fg) };
+  rLegend(sy + 30, R, { W, bg, fg });
+  return { W, H: Math.round(sy + 74), items: bg.concat(wr, nodes, fg) };
 }
 
 /* ============================================================
@@ -2264,12 +2237,12 @@ function buildRefSheet(force) {
   const svc = (en ? (doc.meta.enName || doc.meta.service) : doc.meta.service) || '';
   reportHead({
     R, W, bg, fg, idx: en ? 'SHEET 3 / 3' : '도식 3 / 3',
-    eyebrow: en ? 'REFERENCE — DATA SETS & REVIEW POINTS' : '참고 · 처리 개인정보 항목표',
-    title: (svc ? svc + ' ' : '') + (en ? 'Data sets & review points' : '처리 개인정보 항목 · 검토 포인트')
+    eyebrow: en ? 'REFERENCE — DATA SETS & WORKFLOW' : '참고 · 처리 개인정보 항목표',
+    title: (svc ? svc + ' ' : '') + (en ? 'Data sets & workflow notes' : '처리 개인정보 항목 · 업무 흐름')
   });
 
-  const TX = 56, TW = 1080;
-  const cols = [46, 236, 430, 368];
+  const TX = 56, TW = 1644;
+  const cols = [56, 320, 700, 568];
   const head = [en ? 'No.' : '번호', en ? 'Where collected' : '수집 상황', en ? 'Required' : '필수 항목', en ? 'Optional' : '선택 항목'];
   let ty = 140;
   pushRect(bg, TX, ty, TW, 26, { rx: 4, fill: R.zone, stroke: R.zoneLine, sw: 1, deco: true });
@@ -2298,36 +2271,22 @@ function buildRefSheet(force) {
     ? 'Required ' + reqN + ' · Optional ' + optN + ' — ' + (reqN + optN) + ' items in ' + (doc.sets || []).length + ' sets'
     : '필수 ' + reqN + ' · 선택 ' + optN + ' — 총 ' + (reqN + optN) + '개 항목 · ' + (doc.sets || []).length + '개 세트',
     { size: 7.8, weight: 700, color: R.ink2, align: 'left', lh: 12 });
-  pushText(fg, TX + 12, ty + 26, TW - 24, 12, en ? 'Numbers match the badges on sheets 1–2.' : '번호는 장표 1·2의 화살표 배지와 대응합니다.', { size: 7.4, weight: 500, color: R.faint, align: 'left', lh: 12 });
 
   const notes = (doc.notes || []).filter(n => String(n || '').trim());
-  let ny = ty + 76;
+  let ny = ty + 78;
+  rHair(bg, TX, ny - 26, TX + TW, R);
   pushText(fg, TX, ny, 300, 14, en ? 'WORKFLOW NOTES' : '업무 흐름 메모', { size: 7.6, weight: 700, color: R.mute, align: 'left', ls: 1.1, lh: 12 });
   ny += 20;
-  const ncolW = (TW - 30) / 2;
+  const ncolW = (TW - 40) / 2;
   notes.forEach((n, i) => {
     const col = i % 2, row = Math.floor(i / 2);
     const lines = wrapMulti(n, ncolW - 24, 8.3, 500, false, 4);
-    const yy = ny + row * 62;
-    pushText(fg, TX + col * (ncolW + 30), yy + 1, 14, 12, String(i + 1), { size: 7.6, weight: 700, color: R.faint, align: 'left', lh: 11 });
-    pushText(fg, TX + col * (ncolW + 30) + 14, yy, ncolW - 24, lines.length * 11.4, lines, { size: 8.3, weight: 500, color: R.ink2, align: 'left', valign: 'top', lh: 11.4 });
+    const yy = ny + row * 44;
+    pushText(fg, TX + col * (ncolW + 40), yy + 1, 14, 12, String(i + 1), { size: 7.6, weight: 700, color: R.faint, align: 'left', lh: 11 });
+    pushText(fg, TX + col * (ncolW + 40) + 14, yy, ncolW - 24, lines.length * 11.4, lines, { size: 8.4, weight: 500, color: R.ink2, align: 'left', valign: 'top', lh: 11.4 });
   });
 
-  const RX = 1180, RW = 520;
-  pushText(fg, RX, 140, 300, 14, en ? 'REVIEW POINTS' : '검토 포인트', { size: 7.6, weight: 700, color: R.mute, align: 'left', ls: 1.1, lh: 12 });
-  let ry = 162;
-  (doc.risks || []).filter(r => r && String(r.text || '').trim()).forEach((r, i) => {
-    const rp2 = riskParts(r);
-    const lines = wrapMulti(rp2.body, RW - 30, 8.4, 500, false, 5);
-    const h = 30 + lines.length * 11.8 + (rp2.ref ? 15 : 0);
-    pushLine(bg, RX, ry, RX + RW, ry, { stroke: R.line2, sw: 1 });
-    pushText(fg, RX, ry + 9, 16, 14, r.tag || String.fromCharCode(65 + i), { size: 8, weight: 700, color: R.wine, align: 'left', lh: 12 });
-    pushText(fg, RX + 16, ry + 9, RW - 30, lines.length * 11.6, lines, { size: 8.4, weight: 500, color: R.ink2, align: 'left', valign: 'top', lh: 11.6 });
-    if (rp2.ref) pushText(fg, RX + 16, ry + 11 + lines.length * 11.6, RW - 30, 12, rp2.ref, { size: 7.4, weight: 600, color: R.faint, align: 'left', lh: 10 });
-    ry += h;
-  });
-
-  const bottom = Math.max(ny + Math.ceil(notes.length / 2) * 62 + 6, ry) + 26;
+  const bottom = ny + Math.max(1, Math.ceil(notes.length / 2)) * 44 + 14;
   rLegend(bottom, R, { W, bg, fg });
   return { W, H: Math.round(bottom + 42), items: bg.concat(nodes, fg) };
 }
@@ -2388,7 +2347,7 @@ function xlsxBuild() {
     ['사용법 2', 'ID 열은 기존 항목의 식별자입니다. 비우면 새 항목으로 추가됩니다.', '이름을 바꾸려면 이름 열만 고치면 됩니다.'],
     ['사용법 3', '수정한 파일을 앱의 [엑셀 불러오기]로 올리면 흐름도가 다시 그려집니다.', 'PPTX·PNG·SVG로 바로 내보낼 수 있습니다.']
   ];
-  const s2 = [['세트번호', '수집 상황', '이용자 구분', '이용자 유형', '수집 채널', '행위', '저장 저장소', '필수 항목', '선택 항목', '전송 방식', '검토 태그']];
+  const s2 = [['세트번호', '수집 상황', '이용자 구분', '이용자 유형', '수집 채널', '행위', '저장 위치', '필수 항목', '선택 항목', '전송 방식', '검토 태그']];
   (doc.flows || []).filter(f => f.src[0] === 'a').forEach(f => {
     const a = (doc.actors || []).filter(x => x.id === f.src)[0] || {};
     const s = setOf(f.set);
@@ -2398,7 +2357,7 @@ function xlsxBuild() {
   const s3 = [['ID', '저장소명', '유형', '보관 기준', '보안 조치']];
   (doc.dbs || []).forEach(d => s3.push([d.id, d.name || '', d.id === 'd_legal' ? '분리보관 DB' : '통합·업무 DB', d.retention || '', d.note || '']));
 
-  const s4 = [['ID', '구분', '수탁·이전사', '상위 위탁사', '국가', '법적 근거', '업무 내용', '행위', '보내는 저장소', '전송 방식', '검토 태그']];
+  const s4 = [['ID', '구분', '수탁·이전사', '상위 위탁사', '국가', '법적 근거', '업무 내용', '행위', '보내는 주체', '전송 방식', '검토 태그']];
   (doc.exts || []).filter(x => x.kind !== 'third').forEach(x => {
     const fs = (doc.flows || []).filter(q => q.dst === x.id);
     if (!fs.length) {
@@ -2600,13 +2559,15 @@ function docFromXlsx(book) {
     if (/위탁|오프라인|재위탁/.test(t)) return 'offline';
     return 'online';
   };
-  s2.forEach(r => {
+  /* collection flows resolve their destination after 위탁·제공 rows are read */
+  const addCollectFlows = () => s2.forEach(r => {
     const actor = pick(r, ['이용자 유형']);
-    const dstName = pick(r, ['저장 저장소']);
+    const dstName = pick(r, ['저장 위치', '저장 저장소']);
     const no = Number(pick(r, ['세트번호'])) || 0;
     if (!actor || !dstName) return;
     const src = actorOf(actor, pick(r, ['이용자 구분']));
-    const dst = dByName[dstName] ? dByName[dstName].id : (dbs[0] && dbs[0].id);
+    const dstHit = dByName[dstName] || xByName[dstName];
+    const dst = dstHit ? dstHit.id : (dbs[0] && dbs[0].id);
     if (!dst) return;
     flows.push({ id: 'f' + (flows.length + 1), stage: 1, src, module: pick(r, ['수집 채널']), label: pick(r, ['행위']), mode: modeOf(pick(r, ['전송 방식'])), set: no, tags: pick(r, ['검토 태그']), dst });
   });
@@ -2633,7 +2594,7 @@ function docFromXlsx(book) {
     if (parentName && xByName[parentName]) { x.parent = xByName[parentName].id; x.kind = 'retrust'; }
     xByName[name] = x; xByName[x.id] = x;
     /* only a flow that leaves a data store becomes an edge; collection edges come from sheet 2 */
-    const srcName = pick(r, ['보내는 저장소']);
+    const srcName = pick(r, ['보내는 주체', '보내는 저장소']);
     const srcId = dByName[srcName] ? dByName[srcName].id : '';
     if (srcId) {
       flows.push({ id: 'f' + (flows.length + 1), stage: 2, src: srcId, module: pick(r, ['업무 내용']), label: pick(r, ['행위']) || pick(r, ['업무 내용']), mode: modeOf(pick(r, ['전송 방식'])), set: 0, tags: pick(r, ['검토 태그']), dst: x.id });
@@ -2644,6 +2605,7 @@ function docFromXlsx(book) {
   s4.filter(r => !pick(r, ['상위 위탁사'])).forEach(r => addExt(r));
   s4.filter(r => pick(r, ['상위 위탁사'])).forEach(r => addExt(r));
   s5.forEach(r => addExt(r, 'third', pick(r, ['로고키'])));
+  addCollectFlows();
   const crit = [];
   let method = (doc.destroy && doc.destroy.method) || '';
   s6.forEach(r => {
@@ -2651,7 +2613,8 @@ function docFromXlsx(book) {
     if (!t) return;
     if (t === '파기 방법') { method = pick(r, ['파기 방법']); return; }
     const dbName = pick(r, ['대상 저장소']);
-    crit.push({ id: pick(r, ['ID']) || 'c' + (crit.length + 1), title: t, sub: pick(r, ['파기 기준']), db: dByName[dbName] ? dByName[dbName].id : '', tags: '' });
+    const tgt = dByName[dbName] || xByName[dbName];
+    crit.push({ id: pick(r, ['ID']) || 'c' + (crit.length + 1), title: t, sub: pick(r, ['파기 기준']), db: tgt ? tgt.id : '', tags: '' });
   });
   return normalise({
     meta, actors: actors.length ? actors : base.actors, dbs: dbs.length ? dbs : base.dbs,
@@ -3785,10 +3748,6 @@ function renderEditor(keepView) {
     <textarea class="f" data-list="notes" rows="7">${E((d.notes || []).join('\n'))}</textarea>
   </div></details>`;
 
-  h += `<details class="sec"><summary>우려사항 · 체크포인트<span class="cnt">${(d.risks || []).length}</span></summary><div class="secBody">
-    <p class="note">한 줄에 하나씩, "A. 내용" 형식으로 입력하면 흐름도의 A 배지와 연결됩니다.</p>
-    <textarea class="f" data-list="risks" rows="8">${E((d.risks || []).map(r => r.tag + '. ' + r.text).join('\n'))}</textarea>
-  </div></details>`;
 
   h += `<p class="note" style="margin:18px 0 0">${E(d.meta.service || '')} · ${E(d.meta.version || '')} · 저장됨</p>`;
 
