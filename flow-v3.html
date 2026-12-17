@@ -1049,6 +1049,54 @@ function drawFlowPill(fg, x, y, f, sp, p) {
   }
   if (sp.ll.length) pushText(fg, tx, ty, sp.tw, sp.ll.length * sp.lh2, sp.ll, { size: 7.9, weight: 500, color: p.pillSub, align: 'left', lh: sp.lh2, valign: 'top' });
 }
+/* ---------- grouped flow connectors ----------
+   같은 출발 노드에서 같은 기능(모듈·라벨·번호 배지·모드)의 화살표가 여러 대상 카드로 뻗으면,
+   화살표는 하나의 공통 줄기에서 수직 버스로 갈라져 각 대상 카드에 닿고
+   캡슐 라벨은 그룹 전체에 하나만(그룹 세로 중앙) 놓는다. 재위탁 화살표는 서로 다른 관계라 묶지 않는다. */
+function flowFnKey(f) {
+  return [Number(f.stage) || 0, f.src, (f.src || '')[0] + '>' + (f.dst || '')[0],
+    f.module || '', f.label || '', Number(f.set) || 0, f.mode || 'online'].join('\u0001');
+}
+function flowGroups(rows) {
+  /* 같은 키라도 행이 떨어져 있으면(사이에 다른 라벨의 행이 끼면) 연속 구간마다 따로 묶는다 */
+  const out = [], open = {};
+  rows.forEach((f, i) => {
+    const k = flowFnKey(f);
+    let g = open[k];
+    if (!g || g.idx[g.idx.length - 1] !== i - 1) {
+      g = open[k] = { key: k, uid: k + '#' + i, idx: [], f: f };
+      out.push(g);
+    }
+    g.idx.push(i);
+  });
+  out.forEach(g => {
+    g.on = g.idx.length > 1;
+    if (g.on) {
+      const ds = {};
+      g.idx.forEach(i => { ds[rows[i].dst] = 1; });
+      g.on = Object.keys(ds).length > 1;
+    }
+  });
+  return out;
+}
+/* x1(출발 카드 오른쪽 모서리) → 공통 줄기 → 수직 버스 → 각 대상 왼쪽 모서리로 분기.
+   라벨 캡슐은 채널 가로 중앙, 그룹 세로 중앙에 1개만 놓는다. */
+function drawFlowGroup(mid, fg, p, o) {
+  const xs = o.x1, xe = o.x2, rys = o.rys, midY = o.midY;
+  const pillX = Math.round(xs + (xe - xs - o.sp.w) / 2);
+  const busX = Math.max(xs + 2, pillX - 5);
+  const mode = o.f.mode || 'online';
+  const hasMid = rys.some(y => Math.abs(y - midY) < 1.5);
+  rys.forEach(ry => {
+    if (Math.abs(ry - midY) < 1.5) pushArrow(mid, [[xs, ry], [xe, ry]], mode, 1.5, 'flow');
+    /* duplicated vertex at the bus junction keeps the trunk T-junction crisp (no tiny chevron) */
+    else pushRail(mid, [[xs, midY], [busX, midY], [busX, midY], [busX, ry], [xe, ry]], mode, 1.5, 'flow', 10);
+  });
+  /* 공통 줄기: 출발 카드 모서리에서 라벨 캡슐 왼쪽까지 (가운데 행이 있으면 그 행의 직선이 줄기를 겸한다) */
+  if (!hasMid) pushLine(mid, xs, midY, pillX, midY, { stroke: modeColor(mode, p), sw: 1.5, dash: (MODE[mode] || {}).dash || null, tag: 'trunk' });
+  const pillTop = hasMid ? (midY - 5 - o.sp.h) : (midY - o.sp.h / 2);
+  drawFlowPill(fg, pillX, pillTop, o.f, o.sp, p);
+}
 /* header KPI chips */
 function kpiSpec(p, en) {
   const flows = liveFlows();
@@ -1303,6 +1351,7 @@ function drawStage(stage, y0, rows, o) {
     groups.push({ from: i, to: j, id: f.src });
     i = j;
   }
+  const actBoxes = [];
   groups.forEach(g => {
     const act = (doc.actors || []).filter(a => a.id === g.id)[0];
     if (!act) return;
@@ -1323,6 +1372,7 @@ function drawStage(stage, y0, rows, o) {
       }
     }
     drawActorCard(mid, fg, G.A[0], y, G.A[1] - G.A[0], h, act, p);
+    actBoxes.push({ from: g.from, to: g.to, y: y, h: h });
   });
 
   /* --- db cards --- */
@@ -1343,7 +1393,32 @@ function drawStage(stage, y0, rows, o) {
     drawDbCard(mid, fg, G.C[0], top, cw, hh, db, p, hh > 120, ui.extras ? tagsFor(run.id, stage) : []);
   });
 
-  /* --- connectors + capsule labels --- */
+  /* --- connectors + capsule labels (같은 출발지·같은 기능의 화살표 묶음은 라벨 1개 + 공통 버스) --- */
+  const vGroups = flowGroups(rows);
+  const vGrpAt = {};
+  vGroups.forEach(g => { if (g.on) g.idx.forEach(i => { vGrpAt[i] = g; }); });
+  const vGrpDone = {};
+  const vGroup = g => {
+    const f0 = g.f;
+    const srcDb = f0.src[0] === 'd';
+    const dstDb = f0.dst[0] === 'd';
+    const x1 = srcDb ? G.C[1] : G.A[1];
+    const x2 = dstDb ? G.C[0] : G.D[0];
+    if (x2 <= x1 + 12) return false;
+    const box = srcDb ? null : actBoxes.filter(b => b.from <= g.idx[0] && b.to >= g.idx[0])[0];
+    if (!srcDb) {
+      if (!box || g.idx[g.idx.length - 1] > box.to) return false;
+      if (g.idx.some(i => (startX[i] != null ? startX[i] : G.A[1]) !== G.A[1])) return false;
+    }
+    const pw = Math.max(120, Math.min(240, x2 - x1 - 24));
+    const sp = flowPillSpec(f0, pw, o.en);
+    if (x2 - x1 - sp.w < 10) return false;
+    const rys = g.idx.map(i => lineY[i]);
+    const midY = (rys[0] + rys[rys.length - 1]) / 2;
+    if (box && (midY < box.y - 0.75 || midY > box.y + box.h + 0.75)) return false;
+    drawFlowGroup(mid, fg, p, { f: f0, x1: x1, x2: x2, rys: rys, midY: midY, sp: sp });
+    return true;
+  };
   rows.forEach((f, i) => {
     const ry = lineY[i];
     const srcDb = f.src[0] === 'd';
@@ -1351,6 +1426,11 @@ function drawStage(stage, y0, rows, o) {
     const x1 = srcDb ? G.C[1] : (startX[i] != null ? startX[i] : G.A[1]);
     const x2 = dstDb ? G.C[0] : G.D[0];
     if (x2 <= x1 + 12) return;
+    const g = vGrpAt[i];
+    if (g) {
+      if (vGrpDone[g.uid] == null) vGrpDone[g.uid] = vGroup(g);
+      if (vGrpDone[g.uid]) return;
+    }
     pushArrow(mid, [[x1, ry], [x2, ry]], f.mode, 1.5, 'flow');
     const pw = Math.max(120, Math.min(240, x2 - x1 - 24));
     const sp = flowPillSpec(f, pw, o.en);
@@ -1832,11 +1912,45 @@ function buildFlowH(p) {
     drawActorCard(mid, fg, L1a, Math.round((cy1 + cy2) / 2 - h / 2), LW1, Math.round(h), g.act, p);
   });
 
-  /* ---- flow connectors + capsule labels ---- */
-  info.forEach(it => {
+  /* ---- flow connectors + capsule labels (같은 출발지·같은 기능의 화살표 묶음은 라벨 1개 + 공통 버스) ---- */
+  const hGroups = flowGroups(info.map(it => it.f));
+  const hGrpAt = {};
+  hGroups.forEach(g => { if (g.on) g.idx.forEach(i => { hGrpAt[i] = g; }); });
+  const hGrpDone = {};
+  const hGroup = g => {
+    const f0 = g.f;
+    const sA = f0.src[0] === 'a', sD = f0.src[0] === 'd';
+    const dD = f0.dst[0] === 'd', dX = f0.dst[0] === 'x';
+    let x1 = 0, x2 = 0;
+    if (sD && dX) { x1 = L2b; x2 = L3a; }
+    else if (sA && dD) { x1 = L1b; x2 = L2a; }
+    else if (sA && dX) { x1 = L1b; x2 = L3a; }
+    else return false;
+    if (x2 <= x1 + 12) return false;
+    const rys = g.idx.map(i => info[i].cy);
+    const sp = info[g.idx[0]].pill;
+    if (x2 - x1 - sp.w < 10) return false;
+    const midY = (rys[0] + rys[rys.length - 1]) / 2;
+    if (sA && dX) {
+      /* a DB card blocking any member row (or the bus line) would be crossed by the branch */
+      const pillX0 = Math.round(x1 + (x2 - x1 - sp.w) / 2), busX0 = Math.max(x1 + 2, pillX0 - 5);
+      const hitRow = rys.some(ry => segs.some(s => s.box && ry > s.box.y + 1 && ry < s.box.y + s.box.h - 1));
+      const hitBus = segs.some(s => s.box && busX0 > s.box.x - 1 && busX0 < s.box.x + s.box.w + 1 &&
+        !(rys[rys.length - 1] + 1 < s.box.y || rys[0] - 1 > s.box.y + s.box.h));
+      if (hitRow || hitBus) return false;
+    }
+    drawFlowGroup(mid, fg, p, { f: f0, x1: x1, x2: x2, rys: rys, midY: midY, sp: sp });
+    return true;
+  };
+  info.forEach((it, i) => {
     const f = it.f, ry = it.cy;
     const sA = f.src[0] === 'a', sD = f.src[0] === 'd';
     const dD = f.dst[0] === 'd', dX = f.dst[0] === 'x';
+    const g = hGrpAt[i];
+    if (g) {
+      if (hGrpDone[g.uid] == null) hGrpDone[g.uid] = hGroup(g);
+      if (hGrpDone[g.uid]) return;
+    }
     let pillX = HZ.g1 + 6;
     if (sA && dD) {
       if (L2a - L1b > 12) pushArrow(mid, [[L1b, ry], [L2a, ry]], f.mode, 1.5, 'flow');
