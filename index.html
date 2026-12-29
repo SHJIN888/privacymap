@@ -2,34 +2,53 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>글로벌 프라이버시 법제 비교표 v4</title>
-<meta name="description" content="글로벌 프라이버시 법제 비교표 v4 — 14개 관할 법제 비교·개정 타임라인·제재 사례집. 공유용 3탭 버전도 함께 제공합니다.">
-<link rel="canonical" href="privacy-v4.html">
-<meta http-equiv="refresh" content="0; url=privacy-v4.html">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>글로벌 프라이버시 규제 DB &amp; 업무 툴킷</title>
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="글로벌 프라이버시 규제 DB(4탭)와 프라이버시 업무 툴킷(5탭) — 공개 법령·감독기구 자료를 정리한 오프라인 단일 HTML 도구.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
 <style>
-  html,body{margin:0;height:100%}
-  body{display:grid;place-items:center;background:#F8FAFC;color:#0F172A;
-       font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR",sans-serif}
-  main{max-width:520px;padding:28px 24px;text-align:center}
-  h1{margin:0 0 8px;font-size:19px;letter-spacing:-.2px}
-  p{margin:0 0 18px;font-size:13px;line-height:1.7;color:#475569}
-  a{display:inline-block;margin:4px 4px 0;padding:9px 14px;border:1px solid #CBD5E1;border-radius:8px;
-    background:#fff;color:#0F172A;text-decoration:none;font-size:13px;font-weight:600}
-  a:hover{border-color:#1D4ED8;color:#1D4ED8}
-  .sub{font-size:11.5px;color:#64748B;margin-top:14px}
+:root{--bg:#F8FAFC;--panel:#FFFFFF;--ink:#0F172A;--muted:#334155;--muted2:#64748B;--line:#E2E8F0;--line3:#CBD5E1;--accent:#1D4ED8;--panel2:#F1F5F9}
+@media (prefers-color-scheme:dark){:root{--bg:#0B0F17;--panel:#111827;--ink:#E5E7EB;--muted:#94A3B8;--muted2:#8494AB;--line:#1F2937;--line3:#334155;--accent:#60A5FA;--panel2:#0F172A}}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{min-height:100vh;background:var(--bg);color:var(--ink);font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Segoe UI","Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  display:flex;align-items:center;justify-content:center;padding:24px 16px calc(24px + env(safe-area-inset-bottom))}
+main{width:100%;max-width:680px}
+h1{margin:0 0 6px;font-size:22px;font-weight:700;letter-spacing:-.3px;line-height:1.35}
+.lead{margin:0 0 22px;font-size:13px;line-height:1.7;color:var(--muted2);word-break:keep-all}
+.cards{display:grid;grid-template-columns:1fr;gap:10px}
+.card{display:block;padding:16px 16px 15px;border:1px solid var(--line);border-radius:6px;background:var(--panel);text-decoration:none;color:var(--ink);
+  box-shadow:0 1px 2px rgba(15,23,42,.04)}
+.card:hover,.card:focus-visible{border-color:var(--accent)}
+.card .t{display:block;font-size:15px;font-weight:700;letter-spacing:-.2px}
+.card .d{display:block;margin-top:5px;font-size:12px;line-height:1.65;color:var(--muted2);word-break:keep-all}
+.card .go{display:inline-block;margin-top:9px;font-size:12px;font-weight:600;color:var(--accent)}
+.sub{margin:16px 0 0;font-size:11.5px;color:var(--muted2)}
+.sub a{color:var(--muted2);text-decoration:underline;text-underline-offset:2px}
+.sub a:hover{color:var(--accent)}
+.foot{margin:22px 0 0;padding-top:10px;border-top:1px solid var(--line);font-size:11px;line-height:1.7;color:var(--muted2);word-break:keep-all}
 </style>
 </head>
 <body>
 <main>
-  <h1>글로벌 프라이버시 법제 비교표 v4</h1>
-  <p>잠시 후 전체 7탭 버전으로 이동합니다. 아래에서 원하는 판을 바로 열 수 있습니다.</p>
-  <a href="privacy-v4.html">전체 7탭 (v4)</a>
-  <a href="privacy-v4-share.html">공유용 3탭</a>
-  <a href="privacy-v3.html">v3</a>
-  <a href="privacy-v2.html">v2</a>
-  <a href="privacy.html">v1</a>
-  <p class="sub">모든 계산·검색·내보내기는 브라우저 안에서만 실행되며 외부로 전송되지 않습니다.</p>
+  <h1>글로벌 프라이버시 규제 DB &amp; 업무 툴킷</h1>
+  <p class="lead">공개된 법령·감독기구 자료를 정리한 오프라인 단일 HTML 도구입니다. 아래에서 원하는 화면을 고르세요.</p>
+  <div class="cards">
+    <a class="card" href="privacy-db.html">
+      <span class="t">글로벌 프라이버시 규제 DB (4탭)</span>
+      <span class="d">16개 관할 법제 비교표 · 개정·시행 타임라인(208건) · 제재·과징금 사례집(109건) · AI 규제</span>
+      <span class="go">열기 →</span>
+    </a>
+    <a class="card" href="privacy-toolkit.html">
+      <span class="t">프라이버시 업무 툴킷 (5탭)</span>
+      <span class="d">정보주체 권리보장 · 상황별 체크리스트 · 통합계정 요건 추출 · 실무 가이드 · 개인정보 흐름도</span>
+      <span class="go">열기 →</span>
+    </a>
+  </div>
+  <p class="sub">이전 통합판: <a href="privacy-v5.html">통합본 (v5)</a></p>
+  <p class="foot">기준일 2026-12-28. 이 자료는 공개 자료를 요약한 참고자료이며 법률 자문이 아닙니다. 조문·시행일·과징금 상한은 개정으로 바뀌므로 인용 전 원문을 확인하세요.</p>
 </main>
 </body>
 </html>
