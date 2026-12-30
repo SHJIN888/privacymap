@@ -17,7 +17,6 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%231E3A8A'/%3E%3Cg stroke='%23E0E7FF' stroke-width='3.2' stroke-linecap='round'%3E%3Cpath d='M17 20h30M17 32h30M17 44h18'/%3E%3Cpath d='M27 14v32' opacity='.5'/%3E%3C/g%3E%3C/svg%3E">
 
 <style>
-<style>
 /* 국기 — 국가명 앞에 붙는 작은 그림(data URI). 이모지 글꼴이 없는 기기에서도 같은 모양으로 보인다. */
 .fl{display:inline-block;width:1.35em;height:.9em;flex:0 0 auto;border-radius:2px;background-size:100% 100%;background-repeat:no-repeat;background-position:50% 50%;box-shadow:0 0 0 1px rgba(15,61,62,.16);vertical-align:-.06em;margin-right:.14em}
 .fl-kr{background-image:url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI5MDAiIGhlaWdodD0iNjAwIiB2aWV3Qm94PSItNzIgLTQ4IDE0NCA5NiI+PHBhdGggZmlsbD0iI2ZmZiIgZD0iTS03Mi00OHY5Nkg3MnYtOTZ6Ii8+PGcgc3Ryb2tlPSIjMDAwIiBzdHJva2Utd2lkdGg9IjQiPjxwYXRoIGQ9Ik0tMzQuOTQ2LTM3LjcyLTQ4LjI2LTE3Ljc1bTQuOTkyIDMuMzI4IDEzLjMxMy0xOS45N200Ljk5MiAzLjMyOS0xMy4zMTIgMTkuOTY5bTYzLjIzNiA0Mi4xNTcgNi4xMDEtOS4xNTJtMS4xMS0xLjY2NCA2LjEwMS05LjE1M200Ljk5MyAzLjMyOC02LjEwMiA5LjE1M20tMS4xMSAxLjY2NC02LjEwMSA5LjE1Mm00Ljk5MiAzLjMyOSA2LjEwMi05LjE1M20xLjExLTEuNjY0IDYuMS05LjE1M00tNDguMjU5IDE3Ljc1bDEzLjMxMyAxOS45N200Ljk5Mi0zLjMyOS02LjEwMi05LjE1Mm0tMS4xMDktMS42NjQtNi4xMDItOS4xNTNtNC45OTMtMy4zMjggMTMuMzEyIDE5Ljk3bTYzLjIzNi00Mi4xNTgtNi4xMDEtOS4xNTNtLTEuMTEtMS42NjQtNi4xMDEtOS4xNTJtNC45OTItMy4zMjggMTMuMzEzIDE5Ljk2OW00Ljk5Mi0zLjMyOC02LjEwMi05LjE1M20tMS4xMS0xLjY2NC02LjEtOS4xNTMiLz48L2c+PHBhdGggZmlsbD0iI2NkMmUzYSIgZD0iTTkuOTg1IDYuNjU2QTE4IDE4IDAgMSAxLTE5Ljk3LTEzLjMxM2EyNCAyNCAwIDEgMSAzOS45MzggMjYuNjI2Ii8+PHBhdGggZmlsbD0iIzAwNDdhMCIgZD0iTTAgMGExMiAxMiAwIDEgMSAxOS45NyAxMy4zMTMgMjQgMjQgMCAxIDEtMzkuOTQtMjYuNjI2QTEyIDEyIDAgMSAwIDAgMCIvPjwvc3ZnPg==")}
@@ -1011,6 +1010,52 @@ html[data-theme="dark"] .toast{background:#E2E8F0;color:#0B0F17}
 a.btn{text-decoration:none}
 .btn.xlink{color:var(--muted);border-style:dashed}
 .btn.xlink:hover{color:var(--ink);border-style:solid}
+
+/* ---------- 사용 안내 (첫 화면) ---------- */
+.guidebar{padding:8px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+.guidebox{border:1px solid var(--line3);border-radius:6px;background:var(--alt)}
+.guidebox>summary{display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;padding:8px 12px;cursor:pointer;list-style:none;font-size:12px;user-select:none}
+.guidebox>summary::-webkit-details-marker{display:none}
+.guidebox>summary::before{content:"?";flex:0 0 auto;display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--navy);color:var(--panel);font-family:var(--mono);font-size:11px;font-weight:700;line-height:1}
+.guidebox[open]>summary::before{background:var(--accent);color:var(--panel)}
+.gb-title{font-size:12.5px;font-weight:700;color:var(--ink);letter-spacing:-.1px}
+.gb-sub{font-size:11px;color:var(--muted2);min-width:0}
+.gb-badges{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin-left:auto;min-width:0}
+.gb-badge{display:inline-flex;align-items:center;height:20px;padding:0 7px;border:1px solid var(--line);border-radius:999px;background:var(--panel);font-size:10px;font-weight:600;color:var(--muted);white-space:nowrap}
+.gb-toggle{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--accent);white-space:nowrap}
+.gb-toggle::after{content:"▾";display:inline-block;font-size:9px;line-height:1;transition:transform .15s}
+.guidebox[open] .gb-toggle::after{transform:rotate(180deg)}
+.gb-close{display:none}
+.guidebox[open] .gb-open{display:none}
+.guidebox[open] .gb-close{display:inline}
+.gb-body{padding:2px 12px 12px;border-top:1px solid var(--line)}
+.gb-lead{margin:10px 0 8px;font-size:12.5px;color:var(--ink);line-height:1.55}
+.gb-lead b{font-weight:700}
+.gb-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.gb-item{display:flex;flex-direction:column;gap:1px;min-width:0;padding:7px 9px;border:1px solid var(--line);border-radius:4px;background:var(--panel)}
+.gb-item b{font-size:11.5px;font-weight:700;color:var(--ink)}
+.gb-item span{font-size:11px;line-height:1.5;color:var(--muted);word-break:keep-all}
+.gb-item em{font-style:normal;font-weight:600;color:var(--ink)}
+.gb-meta{display:grid;gap:4px;margin:9px 0 0;padding:8px 9px;border:1px solid var(--line);border-radius:4px;background:var(--panel);font-size:11px;line-height:1.5;color:var(--muted)}
+.gb-meta>div{display:flex;align-items:baseline;gap:7px}
+.gb-meta dt{flex:0 0 auto;min-width:46px;font-size:10px;font-weight:700;color:var(--accent);letter-spacing:.02em}
+.gb-meta dd{margin:0;min-width:0}
+.gb-meta b{color:var(--ink)}
+.gb-meta code{font-family:var(--mono);font-size:10px;padding:1px 4px;border:1px solid var(--line);border-radius:3px;background:var(--band);color:var(--ink)}
+.gb-note{margin:7px 0 0;font-size:10.5px;color:var(--muted2);line-height:1.5}
+@media (max-width:900px){
+  .guidebar{padding:7px 14px}
+  .gb-sub{display:none}
+  .gb-badges{order:5;flex-basis:100%;margin-left:0}
+  .gb-opt{display:none}
+  .gb-toggle{margin-left:auto}
+  .guidebox>summary{gap:4px 8px}
+  .gb-grid{grid-template-columns:1fr}
+  .gb-body{padding:2px 10px 10px}
+  .gb-meta>div{flex-direction:column;gap:0}
+  .gb-meta dt{min-width:0}
+}
+@media print{.guidebar{display:none!important}}
 </style>
 
 </head>
@@ -1031,6 +1076,39 @@ a.btn{text-decoration:none}
     <button class="btn icon" type="button" id="btnTheme" aria-label="다크 모드로 전환" title="다크/라이트 전환"><svg class="ic-moon" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><path d="M13.2 9.7A5.3 5.3 0 0 1 6.3 2.8a5.4 5.4 0 1 0 6.9 6.9Z"/></svg><svg class="ic-sun" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="3"/><path d="M8 1.4v1.7M8 12.9v1.7M1.4 8h1.7M12.9 8h1.7M3.4 3.4l1.2 1.2M11.4 11.4l1.2 1.2M12.6 3.4l-1.2 1.2M4.6 11.4l-1.2 1.2"/></svg></button>
   </div>
 </header>
+
+<!-- 사용 안내 (첫 화면) -->
+<section class="guidebar" aria-label="사용 안내">
+  <details class="guidebox" id="guideBox">
+    <summary>
+      <span class="gb-title">사용 안내</span>
+      <span class="gb-sub">16개 관할 프라이버시 법제를 1차 원문으로 대조한 참고 DB</span>
+      <span class="gb-badges">
+        <span class="gb-badge gb-opt">1차 공식 원문 대조</span>
+        <span class="gb-badge">16개 관할 · 41개 쟁점</span>
+        <span class="gb-badge gb-opt">5축 강도 히트맵</span>
+        <span class="gb-badge">기준일 2026-12-30</span>
+      </span>
+      <span class="gb-toggle"><span class="gb-open">안내서 펼치기</span><span class="gb-close">접기</span></span>
+    </summary>
+    <div class="gb-body">
+      <p class="gb-lead"><b>이 화면은?</b> 16개 관할(한국·미국·캐나다·EU·인도 등)의 프라이버시 법령을 비교표·타임라인·제재 사례·AI 규제로 정리한 참고 DB입니다.</p>
+      <div class="gb-grid">
+        <div class="gb-item"><b>법제 비교표</b><span>관할 칩으로 나라를 고르고 41개 쟁점을 나란히 비교합니다. 칸의 근거를 누르면 조문과 원문이 열리고, 위쪽 <em>규제 강도 히트맵</em>에서 5개 축 점수를 한눈에 봅니다.</span></div>
+        <div class="gb-item"><b>개정·시행 타임라인</b><span>219건의 공포·시행 일정을 최신순·예정순·국가별로 보고, 입법 단계 칩으로 거릅니다.</span></div>
+        <div class="gb-item"><b>제재·과징금 사례집</b><span>109건의 감독기구 공표 제재를 국가·위반 유형·금액순으로 찾습니다.</span></div>
+        <div class="gb-item"><b>AI 규제</b><span>16개 관할 AI 법령 현황과 ‘AI 도구 도입 30개 항목’ 체크리스트. 상단 <em>기한·과징금 계산기</em>로 신고·응답 기한과 과징금 상한도 계산합니다.</span></div>
+      </div>
+      <dl class="gb-meta">
+        <div><dt>근거</dt><dd>1차 공식 원문(법령·감독기구 보도자료·결정문)만 사용 · 확인 못 한 값은 <code>원문 확인 필요</code>, 시행 전 법령은 <code>△</code>로 표시 · 로펌 코멘트는 ‘로펌 시각’으로만 보조</dd></div>
+        <div><dt>기준</dt><dd>기준일 <b>2026-12-30</b> · 16개 관할 · 41개 쟁점 · 타임라인 219건 · 제재 사례 109건</dd></div>
+        <div><dt>개인정보</dt><dd>100% 브라우저 로컬 실행(검색·계산·저장 모두 기기 안) · 실서비스 정보·회사명 없음</dd></div>
+      </dl>
+      <p class="gb-note">공개 자료를 요약한 참고 도구이며 법률 자문이 아닙니다. 최종 판단은 공식 원문과 전문가 확인을 거치세요.</p>
+    </div>
+  </details>
+</section>
+
 
 <section class="controls" aria-label="비교 설정">
   <div class="rowline viewrow">
