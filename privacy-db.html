@@ -533,7 +533,7 @@ html[data-theme="dark"] .aidl input{accent-color:#60A5FA}
 .jai:hover{border-style:solid;border-color:#94A3B8;color:var(--ink)}
 
 /* ---------- table ---------- */
-.tablearea{flex:1 1 auto;min-width:0;padding:18px 20px 28px;max-width:1100px;margin:0 auto}
+.tablearea{flex:1 1 auto;min-width:0;padding:18px 20px 28px;max-width:none;margin:0}
 .scrollhint{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:11.5px;color:var(--muted2)}
 .scrollhint .ln{flex:1;height:1px;background:var(--line2)}
 .tablewrap{overflow:auto;max-height:74vh;overscroll-behavior:contain;
@@ -975,8 +975,8 @@ html[data-theme="dark"] .toast{background:#E2E8F0;color:#0B0F17}
   .switch{height:26px;padding:0 2px;font-size:11.5px}
   .chip{height:26px;font-size:11.5px}
   #jurRow{flex-wrap:wrap;row-gap:6px}
-  #jurRow .chips{order:1;flex-basis:100%}
-  #jurRow .jurbtns{order:2;margin-left:auto;flex-basis:100%;justify-content:flex-end;display:flex}
+  #jurRow .jurbtns{order:1;margin-left:0;flex-basis:auto;justify-content:flex-start;display:flex}
+  #jurRow .chips{order:2;flex-basis:100%}
   #jurRow .jurbtns .ckmini{height:24px;font-size:11px}
   .cswrap{padding-left:0}
   .cswrap::before{display:none}
@@ -1107,11 +1107,11 @@ a.btn{text-decoration:none}
   </div>
   <div class="rowline nowrap" id="jurRow">
     <span class="lbl">관할</span>
-    <div class="chips" id="jurChips" role="group" aria-label="관할 선택"></div>
     <div class="jurbtns" role="group" aria-label="관할 일괄 선택">
       <button class="ckmini" type="button" id="jurAll">전체 선택</button>
       <button class="ckmini" type="button" id="jurNone">전체 해제</button>
     </div>
+    <div class="chips" id="jurChips" role="group" aria-label="관할 선택"></div>
   </div>
   <div class="searchrow">
     <div class="searchbox">
