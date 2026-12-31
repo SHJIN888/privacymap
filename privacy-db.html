@@ -430,24 +430,27 @@ html[data-theme="dark"] .t-sensitive{background:transparent;color:var(--muted);b
 .aihead p{margin:0;max-width:860px;font-size:11.5px;line-height:1.7;color:var(--muted2);word-break:keep-all}
 .aihead p b{color:var(--ink);font-weight:600}
 .aiacts{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto}
-.aisum-cap{margin:0 0 6px;font-size:10.5px;line-height:1.5;color:var(--muted2)}
+.aisum-cap{margin:0 0 5px;font-size:10.5px;line-height:1.5;color:var(--muted2)}
 .aisum-cap b{color:var(--muted);font-weight:600}
-.aisum{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px;margin:0 0 12px}
-.aisum .sc{border:1px solid var(--line);border-left:2px solid #0F172A;border-radius:0 3px 3px 0;background:var(--panel2);padding:8px 10px}
-.aisum .sc b{display:block;font-size:11px;font-weight:650;color:var(--ink);margin:0 0 3px;letter-spacing:-.1px}
-.aisum .sc span{display:block;font-size:10.5px;line-height:1.65;color:var(--muted2);word-break:keep-all}
-.aifilter{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 8px}
-.aifilter .lbl{font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted2)}
-.airow{display:flex;gap:5px;flex-wrap:wrap;flex:1 1 auto;min-width:0}
-.aichip{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 9px;border:1px solid var(--line);
-  border-radius:3px;background:var(--panel);font-size:11.5px;color:var(--muted);white-space:nowrap}
-.aichip:hover{border-color:#94A3B8;color:var(--ink)}
-.aichip[aria-pressed="true"]{border-color:#0F172A;background:var(--sel-bg);color:var(--ink);font-weight:600}
-.aichip b{font-family:var(--mono);font-weight:600;font-size:10px;color:var(--muted2)}
-.aichip[aria-pressed="true"] b{color:var(--ink)}
-.aisearch{flex:0 1 320px;min-width:180px;display:flex;align-items:center;gap:6px;border:1px solid var(--line3);border-radius:3px;background:var(--panel);padding:0 8px;height:28px}
+.aisum{display:grid;grid-template-columns:repeat(auto-fit,minmax(235px,1fr));gap:6px;margin:0 0 11px}
+.aisum .sc{border:1px solid var(--line);border-left:2px solid #0F172A;border-radius:0 3px 3px 0;background:var(--panel2);padding:7px 9px}
+.aisum .sc b{display:block;font-size:10.5px;font-weight:650;color:var(--ink);margin:0 0 2px;letter-spacing:-.1px}
+.aisum .sc span{display:block;font-size:10px;line-height:1.58;color:var(--muted2);word-break:keep-all}
+/* 규제 상태 필터 박스(.tlstage 골격) 부속 검색줄 */
+.aistage .aifilter{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:8px 0 0;padding:8px 0 0;border-top:1px solid var(--line2)}
+.aisearch{flex:1 1 300px;max-width:420px;min-width:180px;display:flex;align-items:center;gap:6px;border:1px solid var(--line3);border-radius:3px;background:var(--panel);padding:0 8px;height:28px}
 .aisearch input{flex:1 1 auto;min-width:0;border:0;background:none;outline:none;font-size:11.5px;color:var(--ink);height:26px}
 .aisearch input::placeholder{color:var(--muted2)}
+/* AI 규제 상태 색 — 표 배지(.aistat)와 같은 계열: 상단 상태 칩 점 · 좌측 국가 사이드바 점 */
+:root{--ai-law:#1D4ED8;--ai-promo:#15803D;--ai-sector:#A16207;--ai-guide:#64748B;--ai-bill:#9333EA;--ai-none:#B91C1C}
+html[data-theme="dark"]{--ai-law:#60A5FA;--ai-promo:#34D399;--ai-sector:#F0B56A;--ai-guide:#94A3B8;--ai-bill:#C4B5FD;--ai-none:#F87171}
+.tlstage-chips .cschip[data-st="law"],.aidot.s-law{--sg:var(--ai-law)}
+.tlstage-chips .cschip[data-st="promo"],.aidot.s-promo{--sg:var(--ai-promo)}
+.tlstage-chips .cschip[data-st="sector"],.aidot.s-sector{--sg:var(--ai-sector)}
+.tlstage-chips .cschip[data-st="guide"],.aidot.s-guide{--sg:var(--ai-guide)}
+.tlstage-chips .cschip[data-st="bill"],.aidot.s-bill{--sg:var(--ai-bill)}
+.tlstage-chips .cschip[data-st="none"],.aidot.s-none{--sg:var(--ai-none)}
+.aidot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--sg,var(--muted2));vertical-align:middle}
 .aimeta{margin:2px 0 9px;font-size:11.5px;color:var(--muted2)}
 .aimeta b{color:var(--ink);font-weight:650;font-variant-numeric:tabular-nums}
 .aiwrap{border:1px solid var(--line);border-radius:4px;overflow:auto;background:var(--panel);max-height:none}
@@ -480,7 +483,7 @@ html[data-theme="dark"] .t-sensitive{background:transparent;color:var(--muted);b
 .aistat.s-none::before{background:#B91C1C}
 html[data-theme="dark"] .aistat{background:transparent}
 html[data-theme="dark"] .aisum .sc{border-left-color:#93C5FD}
-html[data-theme="dark"] .aichip[aria-pressed="true"],html[data-theme="dark"] .aitbl thead th{background:var(--panel2)}
+html[data-theme="dark"] .aitbl thead th{background:var(--panel2)}
 .aitbl .alaw{color:var(--ink);font-weight:500}
 .aitbl .aeff{font-family:var(--mono);font-size:10px;line-height:1.6;color:var(--muted2)}
 .aitbl .anote{display:block;margin-top:5px;padding-top:4px;border-top:1px dotted var(--line3);font-size:9.5px;color:var(--muted2);line-height:1.55}
@@ -931,6 +934,8 @@ html[data-theme="dark"] .toast{background:#E2E8F0;color:#0B0F17}
   .aihead{gap:10px;margin-bottom:10px}
   .aihead h2{font-size:15px}
   .aihead p{font-size:11px}
+  .aistage .aifilter{margin-top:7px;padding-top:7px}
+  .aisearch{flex:1 1 100%;max-width:none}
   .tlstage{padding:9px 10px 8px;margin-bottom:12px}
   .tlstage-chart{grid-template-columns:1fr;gap:1px}
   .tlstage-chips .cschip{height:24px;font-size:10.5px}
@@ -1226,13 +1231,19 @@ a.btn{text-decoration:none}
         <button class="ckmini" type="button" id="aiReset" title="상태 필터와 검색을 초기화합니다">필터 초기화</button>
       </div>
     </div>
+    <div class="tlstage aistage" id="aiStatBox" aria-label="규제 상태 분포">
+      <div class="tlstage-head">
+        <span class="tlstage-title">규제 상태</span>
+        <span class="tlstage-sub">칩을 누르면 그 상태만 표시됩니다 (다시 누르면 해제) · 좌측 국가 필터와 함께 적용 · 기준일 2026-12-31</span>
+        <span class="tlstage-count" id="aiStatCount" aria-live="polite"></span>
+      </div>
+      <div class="tlstage-chips" id="aiStat" role="group" aria-label="규제 상태 필터"></div>
+      <div class="aifilter">
+        <div class="aisearch"><input id="aiQ" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="검색: AI Act · 고위험 · 학습데이터 · 과징금" aria-label="AI 규제 검색"></div>
+      </div>
+    </div>
     <p class="aisum-cap" id="aiSumCap"></p>
     <div class="aisum" id="aiSum"></div>
-    <div class="aifilter">
-      <span class="lbl">규제 상태</span>
-      <div class="airow" id="aiStat" role="group" aria-label="규제 상태 필터"></div>
-      <div class="aisearch"><input id="aiQ" type="search" inputmode="search" autocomplete="off" spellcheck="false" placeholder="검색: AI Act · 고위험 · 학습데이터 · 과징금" aria-label="AI 규제 검색"></div>
-    </div>
     <div class="aimeta" id="aiMeta" aria-live="polite"></div>
     <div class="aihintbar hidden" id="aiHint">옆으로 밀어 ‘제재 상한’·‘출처’ 열까지 비교</div>
     <div class="aiwrap" id="aiWrap"></div>
@@ -1429,7 +1440,7 @@ function heatBind(){
 }
 const state = {sel:new Set(REQ), cat:"all", q:"", onlyMatch:true, diff:false, cards:false,
   view:"table", tlJur:"all", tlStage:"all", tlSort:"recent",
-  csReg:"all", csType:"all", csSort:"recent"};
+  csReg:"all", csType:"all", csSort:"recent", aiJur:"all"};
 
 const $ = s=>document.querySelector(s);
 const pad = n=>String(n).padStart(2,"0");
@@ -1585,6 +1596,7 @@ function pillBtn(id,name,n,active,extra){
     const m=pillWrap.dataset.mode;
     if(m==="jur"){ state.tlJur=id; renderTimeline(); renderCards(); }
     else if(m==="csreg"){ state.csReg=id; renderCsFilters(); renderCases(); renderCards(); syncURL(); }
+    else if(m==="aireg"){ state.aiJur=id; renderAi(); renderCards(); syncURL(); }
     else { state.cat=id; render(); }
   });
   pillWrap.appendChild(b);
@@ -1616,6 +1628,7 @@ function syncPills(){
   pillWrap.querySelectorAll(".pill").forEach(b=>{
     if(m==="jur") b.setAttribute("aria-pressed", b.dataset.jur===state.tlJur?"true":"false");
     else if(m==="csreg") b.setAttribute("aria-pressed", b.dataset.csreg===state.csReg?"true":"false");
+    else if(m==="aireg") b.setAttribute("aria-pressed", b.dataset.aireg===state.aiJur?"true":"false");
     else b.setAttribute("aria-pressed", b.dataset.cat===state.cat?"true":"false");
   });
 }
@@ -2045,10 +2058,35 @@ const AI_STAT = {}; AI.status.forEach(s=>{ AI_STAT[s.id]=s.name; });
 const aiState = {stat:"all", q:""};
 function aiEsc(s){ return String(s==null?"":s).replace(/[&<>\"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 function aiFlag(id){ return '<span class="fl fl-'+id+'" aria-hidden="true"></span>'; }
+function aiSearchHay(r){
+  return [r.name,r.law,r.eff,r.model,r.high,r.fine,r.auth,r.note].concat(r.priv).join(" ").toLowerCase();
+}
+function aiScoped(){
+  const toks=aiState.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return AI.juris.filter(r=>{
+    if(state.aiJur!=="all" && r.id!==state.aiJur) return false;
+    if(!toks.length) return true;
+    const hay=aiSearchHay(r);
+    return toks.every(t=>hay.indexOf(t)>=0);
+  });
+}
+function renderAiRegPills(){
+  pillWrap.dataset.mode="aireg"; pillWrap.innerHTML="";
+  $("#sideLabel").textContent="국가";
+  $("#sideCount").textContent=JUR.length+"개국·"+AI.juris.length+"개 관할";
+  const all=pillBtn("all","전체",AI.juris.length,state.aiJur==="all"); all.dataset.aireg="all"; all.title="전체 · "+AI.juris.length+"개 관할";
+  JUR.forEach(j=>{
+    const r=AI_BY[j.id], st=r?r.stat:"none";
+    const dot='<span class="aidot s-'+st+'" aria-hidden="true"></span>';
+    const b=pillBtn(j.id,j.name,dot,state.aiJur===j.id,FLAG(j.id));
+    b.dataset.aireg=j.id;
+    b.title=j.name+" · AI 규제"+(r?" · "+(AI_STAT[st]||""):" · 자료 없음");
+    b.setAttribute("aria-label", j.name+" — AI 규제"+(r?" "+(AI_STAT[st]||""):" 자료 없음")+" (누르면 이 국가만 표시)");
+  });
+}
 function renderAi(){
   const toks=aiState.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const aiHay=r=>[r.name,r.law,r.eff,r.model,r.high,r.fine,r.auth,r.note].concat(r.priv).join(" ").toLowerCase();
-  const searched=AI.juris.filter(r=> toks.every(t=>aiHay(r).indexOf(t)>=0));
+  const scoped=aiScoped();
   const sum=$("#aiSum");
   if(sum && !sum.dataset.init){
     sum.innerHTML = AI.summary.map(x=>'<div class="sc"><b>'+aiEsc(x[0])+'</b><span>'+aiEsc(x[1])+'</span></div>').join("");
@@ -2056,19 +2094,21 @@ function renderAi(){
   }
   const cap=$("#aiSumCap");
   if(cap){
-    const note = toks.length ? ' · 아래 상태 칩 건수와 표는 검색어 “'+aiEsc(aiState.q)+'” 적용 결과'
-      : aiState.stat!=="all" ? ' · 아래 표는 상태 필터 적용 결과' : '';
-    cap.innerHTML='<b>AI 규제 개관</b> · 전체 '+AI.juris.length+'개 관할 기준 고정 요약'+note;
+    const notes=[];
+    if(state.aiJur!=="all" && JURMAP[state.aiJur]) notes.push('좌측 국가 선택('+JURMAP[state.aiJur].name+')과 무관한 전체 관할 기준');
+    if(toks.length) notes.push('아래 상태 칩 건수와 표는 검색어 “'+aiEsc(aiState.q)+'” 적용 결과');
+    else if(aiState.stat!=="all") notes.push('아래 표는 상태 필터 적용 결과');
+    cap.innerHTML='<b>AI 규제 개관</b> · 전체 '+AI.juris.length+'개 관할 기준 고정 요약'+(notes.length?' · '+notes.join(' · '):'');
   }
   const host=$("#aiStat");
+  const counts={}; scoped.forEach(r=>{ counts[r.stat]=(counts[r.stat]||0)+1; });
   if(host){
-    const counts={}; searched.forEach(r=>{ counts[r.stat]=(counts[r.stat]||0)+1; });
-    let h='<button type="button" class="aichip" data-st="all" title="전체 '+AI.juris.length+'개 관할">전체 <b>'+searched.length+'</b></button>';
-    AI.status.forEach(s=>{ h+='<button type="button" class="aichip" data-st="'+s.id+'">'+aiEsc(s.name)+' <b>'+(counts[s.id]||0)+'</b></button>'; });
-    host.innerHTML=h;
-    host.querySelectorAll(".aichip").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.st===aiState.stat)));
+    host.innerHTML='<button type="button" class="cschip" data-st="all" aria-pressed="'+(aiState.stat==="all")+'" title="전체 — 상태 필터 해제">전체<b>'+scoped.length+'</b></button>'+
+      AI.status.map(s=>'<button type="button" class="cschip" data-st="'+s.id+'" aria-pressed="'+(aiState.stat===s.id)+'" title="'+aiEsc(s.name)+' — 누르면 이 상태만 표시 (다시 누르면 해제)"><span class="sgd"></span>'+aiEsc(s.name)+'<b>'+(counts[s.id]||0)+'</b></button>').join("");
   }
-  const rows=searched.filter(r=> aiState.stat==="all" || r.stat===aiState.stat);
+  const rows=scoped.filter(r=> aiState.stat==="all" || r.stat===aiState.stat);
+  const scnt=$("#aiStatCount");
+  if(scnt) scnt.textContent=(aiState.stat==="all" && scoped.length===AI.juris.length) ? ("전체 "+AI.juris.length+"개 관할") : ("표시 "+rows.length+"개 관할 / 전체 "+AI.juris.length+"개 관할");
   const cols=[104,236,186,176,246,262,176,134];
   let h='<table class="aitbl"><caption class="sr">16개 관할 AI 규제 비교표. 법령·시행일·고위험 AI·프라이버시 교차 의무·제재 상한·출처.</caption><colgroup>'+
         cols.map(w=>'<col style="width:'+w+'px">').join("")+'</colgroup><thead><tr><th scope="col">관할</th>'+
@@ -2094,9 +2134,10 @@ function renderAi(){
   const hb=$("#aiWrap"), hint=$("#aiHint");
   if(hint && hb) hint.classList.toggle("hidden", hb.scrollWidth <= hb.clientWidth + 8);
   const mt=$("#aiMeta");
-  if(mt) mt.innerHTML='<b>'+rows.length+'</b>개 관할 표시 · 전체 '+AI.juris.length+'개 · 근거 링크 '+rows.reduce((a,r)=>a+r.src.length,0)+'개'+(toks.length?' · 검색어 “'+aiEsc(aiState.q)+'”':'');
+  if(mt) mt.innerHTML='<b>'+rows.length+'</b>개 관할 표시 · 전체 '+AI.juris.length+'개 · 근거 링크 '+rows.reduce((a,r)=>a+r.src.length,0)+'개'+(state.aiJur!=="all"&&JURMAP[state.aiJur]?' · 국가 '+aiEsc(JURMAP[state.aiJur].name):'')+(toks.length?' · 검색어 “'+aiEsc(aiState.q)+'”':'');
   const nt=$("#aiNote"); if(nt) nt.textContent=AI.note;
   aiDutyRender();
+  if(pillWrap.dataset.mode==="aireg") syncPills();
 }
 /* ---- AI 툴 도입·활용 실무 고려사항 ---- */
 const AI_DUTY_KEY="pc-ai-duty-v1";
@@ -2156,12 +2197,14 @@ function aiShowTable(id){
 }
 $("#aiStat").addEventListener("click",e=>{
   const b=e.target.closest("button[data-st]"); if(!b) return;
-  aiState.stat=b.dataset.st; renderAi();
+  const st=b.dataset.st;
+  aiState.stat=(st!=="all" && aiState.stat===st)?"all":st;
+  renderAi(); syncURL();
 });
-$("#aiQ").addEventListener("input",e=>{ aiState.q=e.target.value||""; renderAi(); });
+$("#aiQ").addEventListener("input",e=>{ aiState.q=e.target.value||""; renderAi(); syncURL(); });
 $("#aiReset").addEventListener("click",()=>{
-  aiState.stat="all"; aiState.q=""; const q=$("#aiQ"); if(q) q.value="";
-  renderAi(); toast("AI 규제 필터를 초기화했습니다");
+  state.aiJur="all"; aiState.stat="all"; aiState.q=""; const q=$("#aiQ"); if(q) q.value="";
+  renderAiRegPills(); renderAi(); syncURL(); toast("AI 규제 필터를 초기화했습니다");
 });
 $("#aiWrap").addEventListener("click",e=>{
   const b=e.target.closest("button[data-to]"); if(!b) return;
@@ -2169,10 +2212,11 @@ $("#aiWrap").addEventListener("click",e=>{
 });
 document.addEventListener("click",e=>{
   const b=e.target.closest("button.jai"); if(!b) return;
-  aiShowTable(b.dataset.ai);
-  aiState.q=AI_BY[b.dataset.ai] ? AI_BY[b.dataset.ai].name : "";
-  const q=$("#aiQ"); if(q) q.value=aiState.q;
-  setView("ai"); renderAi();
+  const id=b.dataset.ai; if(!JURMAP[id]) return;
+  state.aiJur=id; aiState.stat="all"; aiState.q="";
+  const q=$("#aiQ"); if(q) q.value="";
+  setView("ai");
+  toast(JURMAP[id].name+" AI 규제를 보고 있습니다 — 좌측 ‘전체’를 누르면 전체 국가 표시");
 });
 
 function setView(v){
@@ -2187,7 +2231,6 @@ function setView(v){
   $("#timeline").classList.toggle("hidden", !tl);
   $("#cases").classList.toggle("hidden", !cs);
   $("#ai").classList.toggle("hidden", !ai);
-  $(".cat-sidebar").classList.toggle("hidden", ai);
   $(".controls .searchrow").classList.toggle("hidden", ai);
   document.querySelector(".tablearea").classList.toggle("hidden", off);
   $("#jurRow").classList.toggle("hidden", off);
@@ -2201,7 +2244,7 @@ function setView(v){
     : "조문 검색: 72시간 · 아동 · SCC · 매출액 · 18세";
   if(tl){ renderJurPills(); renderTimeline(); }
   else if(cs){ renderCsRegPills(); renderCsFilters(); renderCases(); }
-  else if(ai){ renderAi(); }
+  else if(ai){ renderAiRegPills(); renderAi(); }
   else { renderCatPills(); render(); }
   renderCards();
   window.scrollTo(0,0);
@@ -2687,6 +2730,7 @@ function readShare(){
   const out = {view: p.get("view")||""};
   if(p.has("reg")) out.reg = p.get("reg")||"";
   if(p.has("type")) out.type = p.get("type")||"";
+  if(p.has("stat")) out.stat = p.get("stat")||"";
   if(p.has("sort")) out.sort = p.get("sort")||"";
   if(p.has("cat")) out.cat = p.get("cat")||"";
   if(p.has("fn")) out.fn = p.get("fn")||"";
@@ -2705,14 +2749,14 @@ function readShare(){
 }
 function shareJur(){
   if(state.view==="timeline") return state.tlJur==="all" ? "all" : state.tlJur;
-  if(state.view==="ai") return "all";
+  if(state.view==="ai") return state.aiJur==="all" ? "all" : state.aiJur;
   return [...state.sel].join(",");
 }
 function shareState(){
   if(state.view==="cases")
     return "view=cases&reg="+state.csReg+"&type="+state.csType+"&sort="+state.csSort;
   if(state.view==="ai")
-    return "view=ai&jur=all"+(aiState.q?"&q="+encodeURIComponent(aiState.q):"");
+    return "view=ai&jur="+shareJur()+"&stat="+aiState.stat+(aiState.q?"&q="+encodeURIComponent(aiState.q):"");
   const cat = (state.view==="table" && state.cat && state.cat!=="all") ? "&cat="+state.cat : "";
   return "view="+state.view+"&jur="+shareJur()+cat;
 }
@@ -2729,13 +2773,14 @@ function applyShare(s){
   if(s.type && CSFMAP[s.type]) state.csType = s.type;
   if(s.sort==="amount" || s.sort==="recent") state.csSort = s.sort;
   if(s.cat && CATMAP[s.cat]){ state.cat = s.cat; renderCatPills(); }
-  if(s.jur){
+  if(s.view==="ai"){
+    state.aiJur = (s.raw && s.raw!=="all" && JURMAP[s.raw]) ? s.raw : "all";
+    aiState.stat = (s.stat && AI_STAT[s.stat]) ? s.stat : "all";
+    aiState.q = (s.q !== undefined) ? s.q : "";
+    const aq=$("#aiQ"); if(aq) aq.value = aiState.q;
+  } else if(s.jur){
     state.sel = new Set(s.jur);
     state.tlJur = (s.raw==="all" || s.jur.length!==1) ? "all" : s.jur[0];
-  }
-  if(s.q !== undefined && s.view==="ai"){
-    aiState.stat="all"; aiState.q = s.q;
-    const q=$("#aiQ"); if(q) q.value = s.q;
   }
   setView(SHAREVIEW[s.view] ? s.view : "table");
   return true;
