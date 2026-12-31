@@ -119,6 +119,13 @@ html[data-theme="dark"] #btnTheme .ic-moon{display:none}
 .localbadge svg{width:12px;height:12px;opacity:.7}
 .localbadge b{font-weight:600;color:var(--ink)}
 
+/* compact button — 타임라인 정렬 버튼과 같은 높이·톤 (필터 초기화 등) */
+.ckmini{display:inline-flex;align-items:center;justify-content:center;gap:5px;height:27px;padding:0 10px;
+  border:1px solid var(--line);border-radius:3px;background:var(--panel);color:var(--muted);
+  font-size:11.5px;font-weight:500;white-space:nowrap;transition:border-color .12s,color .12s,background .12s}
+.ckmini:hover{border-color:#94A3B8;color:var(--ink)}
+html[data-theme="dark"] .ckmini:hover{border-color:#334155}
+
 /* ---------- controls ---------- */
 .controls{position:relative;z-index:6;display:flex;flex-direction:column;gap:9px;
   padding:11px 20px 10px;background:var(--panel);border-bottom:1px solid var(--line)}
@@ -185,9 +192,10 @@ html[data-theme="dark"] .switch.on,html[data-theme="dark"] .switch:has(input:che
 .spacer{flex:1 1 auto}
 
 /* ---------- summary cards ---------- */
-.cards{padding:16px 20px 2px;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));align-items:start}
-.cards h2{grid-column:1/-1;margin:0 0 2px;font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.12em;
+.cards{padding:18px 20px 4px;display:grid;gap:10px;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));align-items:start}
+.cards h2{grid-column:1/-1;display:flex;align-items:center;flex-wrap:wrap;gap:4px 10px;margin:0 0 2px;font-family:var(--mono);font-size:10px;font-weight:600;letter-spacing:.12em;
   text-transform:uppercase;color:var(--muted2)}
+.cards h2 .ckmini{margin-left:auto;height:24px;padding:0 8px;font-family:var(--sans);font-size:11px;font-weight:600;letter-spacing:0;text-transform:none}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:4px;padding:12px 13px 11px}
 .card h3{margin:0 0 9px;padding-bottom:7px;border-bottom:1px solid var(--line3);
   font-size:12.5px;font-weight:650;line-height:1.45;letter-spacing:-.1px;color:var(--ink)}
@@ -352,7 +360,7 @@ html[data-theme="dark"]{--sg-draft:#94A3B8;--sg-bill:#60A5FA;--sg-passed:#F0B56A
 
 /* ---------- 제재·과징금 사례집 ---------- */
 .cspage{flex:1 1 auto;min-width:0;padding:18px 20px 28px;max-width:1100px;margin:0 auto}
-.cshead{display:flex;align-items:flex-start;gap:16px;justify-content:space-between;flex-wrap:wrap;margin:0 0 14px}
+.cshead{display:flex;align-items:flex-start;gap:16px;justify-content:space-between;flex-wrap:wrap;margin:0 0 12px}
 .cshead-main{min-width:0;flex:1 1 420px}
 .cshead h2{margin:0 0 5px;font-size:16px;font-weight:650;letter-spacing:-.2px}
 .cshead p{margin:0;max-width:820px;font-size:11.5px;line-height:1.7;color:var(--muted2);word-break:keep-all}
@@ -361,9 +369,6 @@ html[data-theme="dark"]{--sg-draft:#94A3B8;--sg-bill:#60A5FA;--sg-passed:#F0B56A
 .cssort{display:inline-flex;border:1px solid var(--line3);border-radius:3px;overflow:hidden;flex:0 0 auto}.cssort button{height:27px;padding:0 11px;font-size:11.5px;color:var(--muted);background:var(--panel)}
 .cssort button + button{border-left:1px solid var(--line)}
 .cssort button[aria-pressed="true"]{background:#0F172A;color:#fff;font-weight:600}
-.csfilter{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:0 0 7px}
-.csfilter .lbl{font-family:var(--mono);font-size:9.5px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--muted2)}
-.csrow{display:flex;gap:5px;flex-wrap:wrap;flex:1 1 auto;min-width:0}
 .cschip{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 8px;border:1px solid var(--line);
   border-radius:3px;background:var(--panel);font-size:11.5px;color:var(--muted);white-space:nowrap}
 .cschip .fl{width:13px;height:9px;margin:0}
@@ -371,28 +376,9 @@ html[data-theme="dark"]{--sg-draft:#94A3B8;--sg-bill:#60A5FA;--sg-passed:#F0B56A
 .cschip[aria-pressed="true"]{border-color:#0F172A;background:var(--sel-bg);color:var(--ink);font-weight:600}
 .cschip b{font-family:var(--mono);font-weight:600;font-size:10px;color:var(--muted2)}
 .cschip[aria-pressed="true"] b{color:var(--ink)}
-/* 상단 툴바: 국가·권역 + 정렬·초기화 */
-.cstoolbar{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin:0 0 15px;padding:0 0 11px;border-bottom:1px solid var(--line)}
-.cstoolbar .csfilter{margin:0;flex:1 1 300px}
-.cstoolbar .csacts{margin-left:auto;flex:0 0 auto}
-/* 2단: 좌측 위반 유형 사이드바 + 사례 목록 (분류 사이드바와 같은 톤) */
-.csbody{display:flex;align-items:stretch;margin:0}
-.cs-sidebar{position:relative;z-index:3;flex:0 0 198px;width:198px;align-self:stretch;
-  padding:2px 14px 26px 0;border-right:1px solid var(--line)}
-.cs-inner{position:sticky;top:16px}
-.cs-sidebar .csh{margin:0 0 6px;padding:0 8px 6px}
-.cspills{display:flex;flex-direction:column;gap:0;overflow:visible}
-.cspill{position:relative;display:flex;align-items:center;gap:8px;width:100%;min-height:29px;padding:0 8px;
-  border:0;border-radius:2px;background:none;color:var(--muted);font-size:12.5px;text-align:left;
-  transition:background .12s,color .12s}
-.cspill:hover{background:var(--panel2);color:var(--ink)}
-.cspill .pn{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.cspill .n{flex:0 0 auto;font-family:var(--mono);font-size:10.5px;color:var(--muted2)}
-.cspill[aria-pressed="true"]{background:var(--sel-bg);color:var(--sel-ink);font-weight:600}
-.cspill[aria-pressed="true"]::before{content:"";position:absolute;left:0;top:5px;bottom:5px;width:2px;background:#0F172A}
-.cspill[aria-pressed="true"] .n{color:var(--ink)}
-.csmain{flex:1 1 auto;min-width:0;padding:2px 0 0 18px}
-.csmain .csmeta{margin-top:0}
+/* 위반 유형 필터 바 — 타임라인 입법 단계 박스(.tlstage)와 같은 골격, 색 점은 유형별 */
+#csType .cschip .sgd{width:7px;height:7px;border-radius:2px;background:var(--muted2);flex:0 0 auto}
+#csType .cschip[data-cstype="leak"] .sgd{background:var(--bad)}
 .csmeta{margin:9px 0 12px;font-size:11.5px;color:var(--muted2)}
 .csmeta b{color:var(--ink);font-weight:650;font-variant-numeric:tabular-nums}
 .cssumx{margin-left:4px;font-size:10.5px;color:var(--muted2)}.cswrap{position:relative;padding-left:22px}
@@ -437,13 +423,15 @@ html[data-theme="dark"] .t-sensitive{background:transparent;color:var(--muted);b
   line-height:1.7;color:var(--muted2);word-break:keep-all}
 
 /* ---------- AI 규제 ---------- */
-.aipage{flex:1 1 auto;min-width:0;padding:18px 20px 28px;max-width:1280px;margin:0 auto}
+.aipage{flex:1 1 auto;min-width:0;padding:18px 20px 28px;max-width:1100px;margin:0 auto}
 .aihead{display:flex;align-items:flex-start;gap:16px;justify-content:space-between;flex-wrap:wrap;margin:0 0 12px}
 .aihead-main{min-width:0;flex:1 1 420px}
 .aihead h2{margin:0 0 5px;font-size:16px;font-weight:650;letter-spacing:-.2px}
 .aihead p{margin:0;max-width:860px;font-size:11.5px;line-height:1.7;color:var(--muted2);word-break:keep-all}
 .aihead p b{color:var(--ink);font-weight:600}
 .aiacts{display:inline-flex;align-items:center;gap:6px;flex:0 0 auto}
+.aisum-cap{margin:0 0 6px;font-size:10.5px;line-height:1.5;color:var(--muted2)}
+.aisum-cap b{color:var(--muted);font-weight:600}
 .aisum{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px;margin:0 0 12px}
 .aisum .sc{border:1px solid var(--line);border-left:2px solid #0F172A;border-radius:0 3px 3px 0;background:var(--panel2);padding:8px 10px}
 .aisum .sc b{display:block;font-size:11px;font-weight:650;color:var(--ink);margin:0 0 3px;letter-spacing:-.1px}
@@ -542,7 +530,7 @@ html[data-theme="dark"] .aidl input{accent-color:#60A5FA}
 .jai:hover{border-style:solid;border-color:#94A3B8;color:var(--ink)}
 
 /* ---------- table ---------- */
-.tablearea{flex:1 1 auto;min-width:0;padding:16px 20px 10px}
+.tablearea{flex:1 1 auto;min-width:0;padding:18px 20px 28px;max-width:1100px;margin:0 auto}
 .scrollhint{display:flex;align-items:center;gap:10px;margin:0 0 8px;font-size:11.5px;color:var(--muted2)}
 .scrollhint .ln{flex:1;height:1px;background:var(--line2)}
 .tablewrap{overflow:auto;max-height:74vh;overscroll-behavior:contain;
@@ -886,7 +874,7 @@ html[data-theme="dark"] .toast{background:#E2E8F0;color:#0B0F17}
   .pill:hover{background:none;color:var(--ink)}
   .pill[aria-pressed="true"]{background:none;border-bottom-color:#0F172A;color:var(--ink)}
   .pill[aria-pressed="true"]::before{display:none}
-  .tablearea{padding:12px 14px 8px}
+  .tablearea{padding:14px 14px 26px}
   .viewrow{gap:8px}
   .viewrow{display:block;overflow:visible}
   .viewtabs{display:flex;flex-wrap:wrap;width:100%;max-width:100%;gap:2px}
@@ -899,22 +887,7 @@ html[data-theme="dark"] .toast{background:#E2E8F0;color:#0B0F17}
   .ckpage{padding:14px 14px 26px}
   .dpiapage{padding:14px 14px 26px}
   .cspage{padding:14px 14px 26px}
-  .cstoolbar{gap:8px;margin-bottom:12px;padding-bottom:9px}
-  .cstoolbar .csfilter{flex:1 1 100%}
-  .cstoolbar .csacts{margin-left:0;width:100%;justify-content:flex-end}
-  .csbody{display:block}
-  .cs-sidebar{width:auto;flex:0 1 auto;align-self:auto;padding:0 0 10px;margin:0 0 12px;
-    border-right:0;border-bottom:1px solid var(--line)}
-  .cs-inner{position:static}
-  .cs-sidebar .csh{display:flex;margin:0 0 5px;padding:0 0 0;border-bottom:0}
-  .cspills{flex-direction:row;flex-wrap:wrap;gap:5px}
-  .cspill{width:auto;min-height:26px;padding:0 8px;border:1px solid var(--line);border-radius:3px;
-    background:var(--panel);font-size:11.5px;gap:5px}
-  .cspill:hover{background:var(--panel)}
-  .cspill .pn{flex:0 0 auto;overflow:visible}
-  .cspill[aria-pressed="true"]{border-color:#0F172A;background:var(--sel-bg);color:var(--ink)}
-  .cspill[aria-pressed="true"]::before{display:none}
-  .csmain{padding:0}
+  .aipage{padding:14px 14px 26px}
   .dphead{gap:10px;margin-bottom:10px}
   .dphead h2{font-size:15px}
   .dphead p{font-size:11px}
@@ -951,6 +924,13 @@ html[data-theme="dark"] .toast{background:#E2E8F0;color:#0B0F17}
   .tlhead h2{font-size:15px}
   .tlhead p{font-size:11px}
   .tlsort button{height:26px;padding:0 10px;font-size:11.5px}
+  .cssort button{height:26px;padding:0 10px;font-size:11.5px}
+  .cshead{gap:10px;margin-bottom:10px}
+  .cshead h2{font-size:15px}
+  .cshead p{font-size:11px}
+  .aihead{gap:10px;margin-bottom:10px}
+  .aihead h2{font-size:15px}
+  .aihead p{font-size:11px}
   .tlstage{padding:9px 10px 8px;margin-bottom:12px}
   .tlstage-chart{grid-template-columns:1fr;gap:1px}
   .tlstage-chips .cschip{height:24px;font-size:10.5px}
@@ -1002,8 +982,6 @@ html[data-theme="dark"] .toast{background:#E2E8F0;color:#0B0F17}
   .cscard{padding:10px 11px 11px}
   .cscard h3{font-size:13px}
   .csamt b{font-size:13px}
-  .cshead{gap:10px}
-  .cshead h2{font-size:16px}
   .csacts{display:flex;gap:6px;flex-wrap:wrap}
 }
 /* ---------- split apps: cross-link ---------- */
@@ -1218,9 +1196,6 @@ a.btn{text-decoration:none}
         <h2>제재·과징금 사례집</h2>
         <p>감독기구가 공식 보도자료·결정문으로 공표한 제재 <b>111건</b>을 모았습니다. 금액·처분일·기업명·근거 조문은 발표에 적힌 값만 옮겼고, 조문 번호를 밝히지 않은 사건은 추정하지 않았습니다. 외국 통화 금액은 원화 환산 참고치를 함께 적었습니다. 기준일 2026-12-31.</p>
       </div>
-    </div>
-    <div class="cstoolbar">
-      <div class="csfilter" role="group" aria-label="국가·권역 필터"><span class="lbl">국가·권역</span><div class="csrow" id="csRegion"></div></div>
       <div class="csacts">
         <button class="ckmini" type="button" id="csReset" title="국가·위반 유형·검색·정렬을 기본값으로">필터 초기화</button>
         <div class="cssort" role="group" aria-label="정렬 방식">
@@ -1229,18 +1204,16 @@ a.btn{text-decoration:none}
         </div>
       </div>
     </div>
-    <div class="csbody">
-      <aside class="cs-sidebar" aria-label="위반 유형 필터">
-        <div class="cs-inner">
-          <div class="csh"><span>위반 유형</span><span class="csc" id="csTypeCount">—</span></div>
-          <div class="cspills" id="csType" role="group" aria-label="위반 유형 필터"></div>
-        </div>
-      </aside>
-      <div class="csmain">
-        <div class="csmeta" id="csMeta" aria-live="polite"></div>
-        <div class="cswrap" id="csWrap"></div>
+    <div class="tlstage csstage" id="csTypeBox" aria-label="위반 유형 분포">
+      <div class="tlstage-head">
+        <span class="tlstage-title">위반 유형</span>
+        <span class="tlstage-sub">칩을 누르면 그 유형만 표시됩니다 (다시 누르면 해제) · 좌측 국가 필터와 함께 적용 · 기준일 2026-12-31</span>
+        <span class="tlstage-count" id="csTypeCount" aria-live="polite"></span>
       </div>
+      <div class="tlstage-chips" id="csType" role="group" aria-label="위반 유형 필터"></div>
     </div>
+    <div class="csmeta" id="csMeta" aria-live="polite"></div>
+    <div class="cswrap" id="csWrap"></div>
     <p class="csnote">환율은 EUR 1,468 · GBP 1,764 · USD 1,335 · CNY 200.08 원 (2026-11-18 기준) · CAD 941.5 · JPY 8.4341 · SGD 1,040.65 · BRL 230.86 · MXN 68.61 · RUB 16.28 · AED 365.56 · INR 14.51 · IDR 0.073 원 (2026-11-26 기준) · TRY 25.79 원 (2026-12-09 서울외국환중개 고시)을 적용했습니다. 각 사례의 ‘체크포인트’는 같은 유형의 위험이 우리 조직에서 어디에 있는지 짚기 위한 요약이며 감독기구의 판단이 아닙니다. 금액은 처분 시점의 발표 값이고, 항소·취소 소송으로 상태가 바뀔 수 있습니다(DPC 사건은 대부분 항소 계류 중이며, ICO TikTok 건은 2026.9, Reddit 건은 2026.12.4. 항소 취하로 확정). 인용 전 원문을 확인하세요. 금전 과징금이 없는 관할(캐나다 연방·퀘벡, 일본, UAE, 인도, 인도네시아)은 공표된 행정제재·명령을 적고 사유를 함께 표시했습니다.</p>
   </section>
   <section class="aipage hidden" id="ai" aria-label="AI 규제">
@@ -1253,6 +1226,7 @@ a.btn{text-decoration:none}
         <button class="ckmini" type="button" id="aiReset" title="상태 필터와 검색을 초기화합니다">필터 초기화</button>
       </div>
     </div>
+    <p class="aisum-cap" id="aiSumCap"></p>
     <div class="aisum" id="aiSum"></div>
     <div class="aifilter">
       <span class="lbl">규제 상태</span>
@@ -1608,7 +1582,9 @@ function pillBtn(id,name,n,active,extra){
   b.setAttribute("aria-pressed", active?"true":"false");
   b.innerHTML=(extra||"")+'<span class="pn">'+name+'</span><span class="n">'+n+'</span>';
   b.addEventListener("click",()=>{
-    if(pillWrap.dataset.mode==="jur"){ state.tlJur=id; renderTimeline(); }
+    const m=pillWrap.dataset.mode;
+    if(m==="jur"){ state.tlJur=id; renderTimeline(); renderCards(); }
+    else if(m==="csreg"){ state.csReg=id; renderCsFilters(); renderCases(); renderCards(); syncURL(); }
     else { state.cat=id; render(); }
   });
   pillWrap.appendChild(b);
@@ -1636,8 +1612,10 @@ function renderJurPills(){
   });
 }
 function syncPills(){
+  const m=pillWrap.dataset.mode;
   pillWrap.querySelectorAll(".pill").forEach(b=>{
-    if(pillWrap.dataset.mode==="jur") b.setAttribute("aria-pressed", b.dataset.jur===state.tlJur?"true":"false");
+    if(m==="jur") b.setAttribute("aria-pressed", b.dataset.jur===state.tlJur?"true":"false");
+    else if(m==="csreg") b.setAttribute("aria-pressed", b.dataset.csreg===state.csReg?"true":"false");
     else b.setAttribute("aria-pressed", b.dataset.cat===state.cat?"true":"false");
   });
 }
@@ -1690,7 +1668,7 @@ function render(){
   const jAll=$("#jurAll"), jNone=$("#jurNone");
   if(jAll) jAll.setAttribute("aria-pressed", String(state.sel.size===JUR.length));
   if(jNone) jNone.setAttribute("aria-pressed", String(state.sel.size===0));
-  if(pillWrap.dataset.mode!=="jur") syncPills();
+  if(pillWrap.dataset.mode==="cat") syncPills();
   const vm=$("#viewMeta");
   if(vm) vm.textContent=ROWS.length+"개 쟁점 · "+CATS.length+"개 분류 · "+state.sel.size+"개 관할";
 
@@ -1784,28 +1762,65 @@ function mark(root, tokens){
 }
 
 /* ---------------- difference cards ---------------- */
+/* 요약 카드는 현재 탭의 국가 선택을 따른다: 타임라인=tlJur, 사례집=csReg, 비교표=선택 관할 칩, AI=숨김 */
+function cardScope(){
+  if(state.view==="timeline") return state.tlJur==="all" ? null : new Set([state.tlJur]);
+  if(state.view==="cases") return state.csReg==="all" ? null : new Set([state.csReg]);
+  if(state.view==="ai") return undefined;
+  return state.sel.size===JUR.length ? null : new Set(state.sel);
+}
+/* 한 줄의 국가명 HTML을 국가별 조각으로 나눈다: [flag span + 뒤따르는 국가명·구분점] */
+function cardSegs(n){
+  const re=/<span class="fl fl-([a-z]+)"[^>]*><\/span>/g, out=[]; let m;
+  while((m=re.exec(n))) out.push({id:m[1], start:m.index, spanEnd:m.index+m[0].length});
+  out.forEach((o,i)=>{ o.text=n.slice(o.spanEnd, i+1<out.length ? out[i+1].start : n.length); });
+  return out;
+}
 function renderCards(){
-  const box=$("#cards"), sel=selected();
-  const show = state.cards;
+  const box=$("#cards");
+  const scope=cardScope();
+  const show = state.cards && scope!==undefined;
   box.classList.toggle("hidden", !show);
   const cb=$("#showCards");
   if(cb){
-    cb.checked=show;
-    const lab=cb.closest("label"); if(lab) lab.classList.toggle("on", show);
+    cb.checked=state.cards;
+    const lab=cb.closest("label"); if(lab) lab.classList.toggle("on", state.cards);
   }
   if(!show) return;
-  const cards=D.cards.filter(c=>c.jur.some(id=>state.sel.has(id)));
-  let html='<h2>차이점 요약 · 선택한 관할 기준</h2>';
-  cards.forEach(c=>{
-    html+='<article class="card"><h3>'+c.title+'</h3><ul class="facts">';
+  const all = scope===null;
+  const selList = all ? JUR.map(j=>j.id) : [...scope].filter(id=>!!JURMAP[id]);
+  const where = state.view==="timeline" ? "타임라인 국가" : state.view==="cases" ? "사례집 국가" : "선택한 관할";
+  const closeBtn = '<button type="button" class="ckmini" data-cards-close title="요약 카드 닫기">요약 카드 닫기</button>';
+  if(!all && !selList.length){
+    box.innerHTML='<h2><span>차이점 요약 · '+where+' 미선택</span>'+closeBtn+'</h2>'+
+      '<article class="card"><p>선택한 관할이 없습니다. 관할을 고르면 그 국가의 요약 카드가 표시됩니다.</p></article>';
+    return;
+  }
+  const headTxt = all ? "차이점 요약 · 전체 "+JUR.length+"개 관할 기준"
+    : "차이점 요약 · "+where+" "+selList.length+"개 기준 ("+selList.map(id=>JURMAP[id].name).join("·")+")";
+  let nCards=0, nItems=0, body='';
+  D.cards.forEach(c=>{
+    const rows=[];
     c.rows.forEach(r=>{
-      html+='<li><b>'+r.n+'</b>: '+r.t+(r.c?' <span class="cr">('+r.c+')</span>':'')+'</li>';
+      const segs=cardSegs(r.n);
+      if(all || !segs.length){ rows.push({n:r.n, t:r.t, c:r.c}); return; }
+      const keep=segs.filter(sg=>scope.has(sg.id));
+      if(!keep.length) return;
+      const partial = keep.length<segs.length;   // 같은 규칙으로 묶인 다른 국가가 빠지면 그 국가들의 근거 인용도 뺀다
+      const nm=keep.map(sg=>r.n.slice(sg.start, sg.spanEnd)+sg.text).join("").replace(/\s*·\s*$/,"");
+      rows.push({n:nm, t:r.t, c:partial?"":r.c});
     });
-    html+='</ul>'+(c.note?'<p class="note">'+c.note+'</p>':'')+
-      '<div class="tags">'+c.jur.filter(id=>state.sel.has(id)).map(id=>'<span class="tag">'+FLAG(id)+JURMAP[id].name+'</span>').join("")+'</div></article>';
+    if(!rows.length) return;
+    nCards++; nItems+=rows.length;
+    body+='<article class="card"><h3>'+c.title+'</h3><ul class="facts">';
+    rows.forEach(r=>{
+      body+='<li><b>'+r.n+'</b>: '+r.t+(r.c?' <span class="cr">('+r.c+')</span>':'')+'</li>';
+    });
+    body+='</ul>'+(c.note?'<p class="note">'+c.note+'</p>':'')+
+      '<div class="tags">'+c.jur.filter(id=>all || scope.has(id)).map(id=>'<span class="tag">'+FLAG(id)+JURMAP[id].name+'</span>').join("")+'</div></article>';
   });
-  if(!cards.length) html+='<article class="card"><p>선택한 관할에 해당하는 요약 카드가 없습니다.</p></article>';
-  box.innerHTML=html;
+  if(!nCards) body+='<article class="card"><p>선택한 관할에 해당하는 요약 카드가 없습니다.</p></article>';
+  box.innerHTML='<h2><span>'+headTxt+' · 카드 '+nCards+'개 · 항목 '+nItems+'개</span>'+closeBtn+'</h2>'+body;
 }
 
 /* ---------------- timeline ---------------- */
@@ -1956,18 +1971,40 @@ function csCardHTML(it){
       '<a class="cssrc" href="'+it.src+'" target="_blank" rel="noopener noreferrer">공식 자료 · '+it.sn+' ↗</a>'+
     '</div></article>';
 }
+function renderCsRegPills(){
+  pillWrap.dataset.mode="csreg"; pillWrap.innerHTML="";
+  $("#sideLabel").textContent="국가";
+  $("#sideCount").textContent=CSREG.filter(r=>r.id!=="all").length+"개국·"+CSITEMS.length+"건";
+  const rc={all:CSITEMS.length};
+  CSITEMS.forEach(it=>{ rc[it.reg]=(rc[it.reg]||0)+1; });
+  const all=pillBtn("all","전체",CSITEMS.length,state.csReg==="all"); all.dataset.csreg="all"; all.title="전체 · "+CSITEMS.length+"건";
+  CSREG.filter(r=>r.id!=="all").forEach(r=>{
+    const n=rc[r.id]||0;
+    const b=pillBtn(r.id,r.name,n,state.csReg===r.id,FLAG(r.id));
+    b.dataset.csreg=r.id; b.title=r.name+" · "+n+"건";
+  });
+}
+function csScope(){
+  const q=state.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  return CSITEMS.filter(it=>{
+    if(state.csReg!=="all" && it.reg!==state.csReg) return false;
+    if(!q.length) return true;
+    const hay=csHay(it);
+    return q.every(x=>hay.indexOf(x)>=0);
+  });
+}
 function renderCsFilters(){
-  const rc={all:CSITEMS.length}, tc={all:CSITEMS.length};
-  CSITEMS.forEach(it=>{ rc[it.reg]=(rc[it.reg]||0)+1; it.types.forEach(t=>{tc[t]=(tc[t]||0)+1;}); });
-  const box=$("#csRegion");
-  if(box) box.innerHTML=CSREG.map(r=>'<button class="cschip" type="button" data-csreg="'+r.id+'" aria-pressed="'+(state.csReg===r.id)+'">'+
-    (r.id==="all"?'':'<span class="fl fl-'+(CSFLAG[r.id]||r.id)+'" aria-hidden="true"></span>')+r.name+'<b>'+(rc[r.id]||0)+'</b></button>').join("");
+  const scope=csScope();
+  const tc={all:scope.length};
+  scope.forEach(it=>{ it.types.forEach(t=>{tc[t]=(tc[t]||0)+1;}); });
   const tbox=$("#csType");
-  if(tbox) tbox.innerHTML='<button class="cspill" type="button" data-cstype="all" aria-pressed="'+(state.csType==="all")+'"><span class="pn">전체 사례</span><span class="n">'+CSITEMS.length+'</span></button>'+
-    CSTYPE.map(t=>'<button class="cspill" type="button" data-cstype="'+t.id+'" aria-pressed="'+(state.csType===t.id)+'">'+
-      '<span class="pn">'+t.name+'</span><span class="n">'+(tc[t.id]||0)+'</span></button>').join("");
-  const tcnt=$("#csTypeCount"); if(tcnt) tcnt.textContent=CSTYPE.length+"종";
+  if(tbox) tbox.innerHTML='<button class="cschip" type="button" data-cstype="all" aria-pressed="'+(state.csType==="all")+'" title="전체 사례 — 위반 유형 필터 해제">전체<b>'+scope.length+'</b></button>'+
+    CSTYPE.map(t=>'<button class="cschip" type="button" data-cstype="'+t.id+'" aria-pressed="'+(state.csType===t.id)+'" title="'+t.name+' — 누르면 이 유형만 표시 (다시 누르면 해제)"><span class="sgd"></span>'+t.name+'<b>'+(tc[t.id]||0)+'</b></button>').join("");
+  const inScope=scope.filter(it=> state.csType==="all" || it.types.indexOf(state.csType)>=0);
+  const tcnt=$("#csTypeCount");
+  if(tcnt) tcnt.textContent=(state.csType==="all" && scope.length===CSITEMS.length) ? ("전체 "+CSITEMS.length+"건") : ("표시 "+inScope.length+"건 / 전체 "+CSITEMS.length+"건");
   document.querySelectorAll(".cssort button").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.csort===state.csSort)));
+  syncPills();
 }
 function renderCases(){
   const wrap=$("#csWrap"); if(!wrap) return;
@@ -1983,14 +2020,13 @@ function renderCases(){
     ? items.map(csCardHTML).join("")
     : '<p class="csempty">조건에 맞는 사례가 없습니다. 국가·위반 유형 필터를 풀거나 검색어를 지우세요.</p>';
   const vm=$("#viewMeta"); if(vm) vm.textContent="사례 "+CSITEMS.length+"건 · "+CSTYPE.length+"개 위반 유형";
+  syncPills();
 }
-$("#csRegion").addEventListener("click",e=>{
-  const b=e.target.closest("button[data-csreg]"); if(!b) return;
-  state.csReg=b.dataset.csreg; renderCsFilters(); renderCases(); syncURL();
-});
 $("#csType").addEventListener("click",e=>{
   const b=e.target.closest("button[data-cstype]"); if(!b) return;
-  state.csType=b.dataset.cstype; renderCsFilters(); renderCases(); syncURL();
+  const t=b.dataset.cstype;
+  state.csType=(t!=="all" && state.csType===t)?"all":t;
+  renderCsFilters(); renderCases(); renderCards(); syncURL();
 });
 document.querySelectorAll(".cssort button").forEach(b=>b.addEventListener("click",()=>{
   state.csSort=b.dataset.csort; renderCsFilters(); renderCases(); syncURL();
@@ -2000,7 +2036,7 @@ $("#csReset").addEventListener("click",()=>{
   state.q="";
   if($("#q")) $("#q").value="";
   if($("#qClear")) $("#qClear").classList.add("hidden");
-  renderCsFilters(); renderCases(); syncURL();
+  renderCsRegPills(); renderCsFilters(); renderCases(); renderCards(); syncURL();
 });
 /* ---------------- AI 규제 탭 ---------------- */
 const AI = D.ai;
@@ -2010,26 +2046,29 @@ const aiState = {stat:"all", q:""};
 function aiEsc(s){ return String(s==null?"":s).replace(/[&<>\"]/g, c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c])); }
 function aiFlag(id){ return '<span class="fl fl-'+id+'" aria-hidden="true"></span>'; }
 function renderAi(){
+  const toks=aiState.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const aiHay=r=>[r.name,r.law,r.eff,r.model,r.high,r.fine,r.auth,r.note].concat(r.priv).join(" ").toLowerCase();
+  const searched=AI.juris.filter(r=> toks.every(t=>aiHay(r).indexOf(t)>=0));
   const sum=$("#aiSum");
   if(sum && !sum.dataset.init){
     sum.innerHTML = AI.summary.map(x=>'<div class="sc"><b>'+aiEsc(x[0])+'</b><span>'+aiEsc(x[1])+'</span></div>').join("");
     sum.dataset.init="1";
   }
-  const host=$("#aiStat");
-  if(host && !host.dataset.init){
-    const counts={}; AI.juris.forEach(r=>{ counts[r.stat]=(counts[r.stat]||0)+1; });
-    let h='<button type="button" class="aichip" data-st="all">전체 <b>'+AI.juris.length+'</b></button>';
-    AI.status.forEach(s=>{ h+='<button type="button" class="aichip" data-st="'+s.id+'">'+aiEsc(s.name)+' <b>'+(counts[s.id]||0)+'</b></button>'; });
-    host.innerHTML=h; host.dataset.init="1";
+  const cap=$("#aiSumCap");
+  if(cap){
+    const note = toks.length ? ' · 아래 상태 칩 건수와 표는 검색어 “'+aiEsc(aiState.q)+'” 적용 결과'
+      : aiState.stat!=="all" ? ' · 아래 표는 상태 필터 적용 결과' : '';
+    cap.innerHTML='<b>AI 규제 개관</b> · 전체 '+AI.juris.length+'개 관할 기준 고정 요약'+note;
   }
-  if(host) host.querySelectorAll(".aichip").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.st===aiState.stat)));
-  const toks=aiState.q.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  const rows=AI.juris.filter(r=>{
-    if(aiState.stat!=="all" && r.stat!==aiState.stat) return false;
-    if(!toks.length) return true;
-    const hay=[r.name,r.law,r.eff,r.model,r.high,r.fine,r.auth,r.note].concat(r.priv).join(" ").toLowerCase();
-    return toks.every(t=>hay.indexOf(t)>=0);
-  });
+  const host=$("#aiStat");
+  if(host){
+    const counts={}; searched.forEach(r=>{ counts[r.stat]=(counts[r.stat]||0)+1; });
+    let h='<button type="button" class="aichip" data-st="all" title="전체 '+AI.juris.length+'개 관할">전체 <b>'+searched.length+'</b></button>';
+    AI.status.forEach(s=>{ h+='<button type="button" class="aichip" data-st="'+s.id+'">'+aiEsc(s.name)+' <b>'+(counts[s.id]||0)+'</b></button>'; });
+    host.innerHTML=h;
+    host.querySelectorAll(".aichip").forEach(b=>b.setAttribute("aria-pressed", String(b.dataset.st===aiState.stat)));
+  }
+  const rows=searched.filter(r=> aiState.stat==="all" || r.stat===aiState.stat);
   const cols=[104,236,186,176,246,262,176,134];
   let h='<table class="aitbl"><caption class="sr">16개 관할 AI 규제 비교표. 법령·시행일·고위험 AI·프라이버시 교차 의무·제재 상한·출처.</caption><colgroup>'+
         cols.map(w=>'<col style="width:'+w+'px">').join("")+'</colgroup><thead><tr><th scope="col">관할</th>'+
@@ -2148,7 +2187,7 @@ function setView(v){
   $("#timeline").classList.toggle("hidden", !tl);
   $("#cases").classList.toggle("hidden", !cs);
   $("#ai").classList.toggle("hidden", !ai);
-  $(".cat-sidebar").classList.toggle("hidden", cs||ai);
+  $(".cat-sidebar").classList.toggle("hidden", ai);
   $(".controls .searchrow").classList.toggle("hidden", ai);
   document.querySelector(".tablearea").classList.toggle("hidden", off);
   $("#jurRow").classList.toggle("hidden", off);
@@ -2161,9 +2200,10 @@ function setView(v){
     : ai ? "AI 규제 검색"
     : "조문 검색: 72시간 · 아동 · SCC · 매출액 · 18세";
   if(tl){ renderJurPills(); renderTimeline(); }
-  else if(cs){ renderCsFilters(); renderCases(); }
+  else if(cs){ renderCsRegPills(); renderCsFilters(); renderCases(); }
   else if(ai){ renderAi(); }
   else { renderCatPills(); render(); }
+  renderCards();
   window.scrollTo(0,0);
   syncURL();
 }
@@ -2265,13 +2305,13 @@ $("#q").addEventListener("input",e=>{
   state.q=e.target.value;
   $("#qClear").classList.toggle("hidden", !state.q);
   if(state.view==="timeline") renderTimeline();
-  else if(state.view==="cases") renderCases();
+  else if(state.view==="cases"){ renderCsFilters(); renderCases(); }
   else applySearch();
 });
 $("#qClear").addEventListener("click",()=>{
   state.q=""; $("#q").value=""; $("#qClear").classList.add("hidden");
   if(state.view==="timeline") renderTimeline();
-  else if(state.view==="cases") renderCases();
+  else if(state.view==="cases"){ renderCsFilters(); renderCases(); }
   else applySearch();
   $("#q").focus();
 });
@@ -2287,6 +2327,10 @@ $("#showCards").addEventListener("change",e=>{
   state.cards=e.target.checked; cardsAuto=false; renderCards();
   if(state.cards) $("#cards").scrollIntoView({behavior:"smooth",block:"start"});
 });
+$("#cards").addEventListener("click",e=>{
+  const b=e.target.closest("[data-cards-close]"); if(!b) return;
+  state.cards=false; cardsAuto=false; renderCards();
+});
 $("#btnReset").addEventListener("click",()=>{
   state.sel=new Set(REQ); state.cat="all"; state.q=""; $("#q").value="";
   $("#qClear").classList.add("hidden"); $("#onlyMatch").checked=true; state.onlyMatch=true;
@@ -2295,9 +2339,9 @@ $("#btnReset").addEventListener("click",()=>{
   state.tlJur="all"; state.tlStage="all"; state.tlSort="recent";
   state.csReg="all"; state.csType="all"; state.csSort="recent";
   document.querySelectorAll(".tlsort button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.sort==="recent")));
-  if(state.view==="timeline"){ renderJurPills(); renderTimeline(); }
-  else if(state.view==="cases"){ renderCsFilters(); renderCases(); }
-  else { renderCatPills(); render(); }
+  if(state.view==="timeline"){ renderJurPills(); renderTimeline(); renderCards(); }
+  else if(state.view==="cases"){ renderCsRegPills(); renderCsFilters(); renderCases(); renderCards(); }
+  else { renderCatPills(); render(); renderCards(); }
 });
 $("#btnTheme").addEventListener("click",()=>{
   setTheme(document.documentElement.dataset.theme==="dark"?"light":"dark");
